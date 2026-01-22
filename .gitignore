@@ -8,6 +8,8 @@
 *.swo
 *~
 .DS_Store
+*.Dotsetting.*
+
 
 # Node.js
 node_modules/
@@ -26,3 +28,8 @@ build/
 .env
 .env.local
 .env.*.local
+
+# .NET
+[Bb]in/
+[Oo]bj/
+
