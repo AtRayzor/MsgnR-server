@@ -1,0 +1,149 @@
+@scope (.authCardScope) {
+  .auth-card {
+    padding: 36px;
+    display: grid;
+    grid-template-columns: max-content minmax(220px, 480px);
+    grid-template-rows: min-content 1fr min-content;
+    min-height: 384px;
+    max-height: 80svh;
+    column-gap: 52px;
+
+    @scope (.authFormCardScope) {
+      grid-template-areas:
+        "brand nav"
+        "supporting content"
+        "none content";
+    }
+
+    @scope (.standardAuthCardScope) {
+      grid-template-areas:
+        "brand nav"
+        "supporting content"
+        "actions actions";
+
+      & .content-wrapper {
+        margin-bottom: 28px;
+      }
+
+    }
+
+    & .brand {
+      margin-bottom: 24px;
+    }
+
+    .nav-items {
+      grid-area: nav;
+      align-self: start;
+      justify-self: end;
+    }
+
+    & .header-wrapper {
+      margin-bottom: 8px;
+    }
+
+    & .submit-button-wrapper {
+      margin-left: auto;
+    }
+
+
+    & .actions {
+      justify-self: end;
+    }
+  }
+
+  .input-field {
+    width: 100%;
+    max-width: 620px;
+  }
+
+  .support-text {
+    max-width: 36ch;
+  }
+
+  .validation-item {
+    svg {
+      display: block;
+      width: 14px;
+      height: 14px;
+    }
+
+    .typographyContent {
+      text-align: center;
+    }
+  }
+
+  .error {
+    color: var(--color-error);
+
+    svg {
+      fill: var(--color-error);
+    }
+  }
+
+  .success {
+    color: var(--color-success);
+
+    svg {
+      fill: var(--color-success);
+    }
+  }
+
+  .brand {
+    grid-area: brand;
+  }
+
+  .supporting-wrapper {
+    grid-area: supporting;
+  }
+
+  .content-wrapper {
+    grid-area: content;
+
+    @scope (.authFormCardScope) {
+      grid-row: 2 / span 2;
+      align-self: stretch;
+
+      &,
+      form {
+        display: grid;
+        grid-column: span 1;
+        grid-template-columns: subgrid;
+        grid-template-rows: subgrid;
+        width: 100%;
+      }
+
+      form {
+        grid-row: span 2;
+        grid-template-areas: "form" "actions";
+      }
+    }
+  }
+
+  @scope (.authFormCardScope) {
+    .form-container {
+      grid-area: form;
+    }
+  }
+
+  .aside-wrapper {
+    grid-area: aside;
+  }
+
+  .reset-text .typographyContent > a {
+    margin-left: 16px;
+    cursor: pointer;
+
+    &:hover {
+      font-weight: 600;
+      transition: font-weight var(--spring-effect-fast);
+    }
+  }
+
+  .actions {
+    grid-area: actions;
+
+    @scope (.authFormCardScope) {
+      align-self: end;
+    }
+  }
+}

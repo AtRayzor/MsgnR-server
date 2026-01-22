@@ -1,0 +1,308 @@
+import {
+  Button,
+  Column,
+  Row,
+  TextField,
+  Typography,
+} from "@affine-ui/react/components";
+import { type ChangeEventHandler, useMemo } from "react";
+import { useSnapshot, useTransform } from "@free-state/react";
+import {
+  type PasswordFieldValidationState,
+  passwordIsValid,
+  registrationPageStore,
+  submitEmail,
+  submitPassword,
+} from "@services/accounts/register";
+import { Link, useNavigate } from "react-router";
+import { CheckCircleIcon } from "@components/icons/CheckCircleIcon.tsx";
+import { XCircleIcon } from "@components/icons/XCircleIcon.tsx";
+import { AuthFormCard } from "@components/accounts/AuthCard.tsx";
+
+const passwordHasUppercaseRegex = /^((?=.*[A-Z])).+$/;
+const passwordHasLowercaseRegex = /^((?=.*[a-z])).+$/;
+const passwordHasDigitRegex = /^((?=.*[0-9])).+/;
+const passwordHasSpecialCharRegex = /^((?=.*[^\w\s])).+$/;
+const passwordInvalidCharsRegex = /^((?=.*\s)).+$/;
+const passwordLengthRegex = /^.{8,25}$/;
+
+const emailValidationRegex =
+  /^(?<local>[\w!#$%&'*+/=?^_`{|}~\-.]+|""""[^"]+"""")(?<!.{64})@(?<domain>[\w-]+\.[A-Za-z]{2,}|(?:0|1\d{0,2}|2[0-4]\d|25[0-5])(?:.(?:0|1\d{0,2}|2[0-4]\d|25[0,5])){3}(?::\d)?)(?<!.{255})(?<!.{320})$/;
+
+export function CredentialsStep() {
+  const navigate = useNavigate();
+  const [state, transform] = useTransform(registrationPageStore);
+
+  const fieldError = useMemo(() => {
+    if (state.emailFieldError) {
+      return state.emailFieldError;
+    }
+    if (!state.email) {
+      return "Email is required";
+    }
+    return undefined;
+  }, [state]);
+
+  const handleChange: ChangeEventHandler<HTMLInputElement> = (e) => {
+    const value = e.target.value;
+
+    transform((current) => {
+      if (!value) {
+        return {
+          ...current,
+          email: value,
+          emailFieldError: "Email is required",
+        };
+      }
+
+      if (!emailValidationRegex.test(value)) {
+        return { ...current, email: value, emailFieldError: "Invalid email" };
+      }
+
+      return { ...current, email: value, emailFieldError: undefined };
+    });
+  };
+
+  const handleSubmit = () => {
+    if (!submitEmail()) {
+      return;
+    }
+
+    navigate("/public/auth/register/password");
+  };
+
+  return (
+    <AuthFormCard
+      title="User Identity"
+      headerSupportText="Please enter your email address."
+      actions={
+        <Button
+          type="submit"
+          wrapperClassName="submit-button-wrapper"
+          disabled={Boolean(fieldError)}
+        >
+          Continue
+        </Button>
+      }
+      onSubmit={handleSubmit}
+    >
+      <TextField
+        label="Email"
+        type="email"
+        value={state.email}
+        onChange={handleChange}
+        variant="outlined"
+        className="input-field"
+        error={Boolean(fieldError)}
+        errorText={fieldError}
+      />
+    </AuthFormCard>
+  );
+}
+
+function PasswordValidationItem({
+  label,
+  isValid,
+}: {
+  label: string;
+  isValid?: boolean;
+}) {
+  const Icon = isValid ? CheckCircleIcon : XCircleIcon;
+  const colorValue = isValid ? "success" : "error";
+  const colorClassName = "validation-item " + colorValue;
+
+  return (
+    <Row gap={6} className={colorClassName} alignItems="center">
+      <Icon />
+      <Typography variant="label" size="lg" color={colorValue}>
+        {label}
+      </Typography>
+    </Row>
+  );
+}
+
+function hasPasswordFieldError(
+  password: string | undefined,
+  state: PasswordFieldValidationState | undefined,
+) {
+  return Boolean(
+    !password ||
+    !state ||
+    !state.hasUppercase ||
+    !state.hasLowercase ||
+    !state.hasDigit ||
+    !state.hasSpecial ||
+    !state.hasValidLength ||
+    state.hasInvalidChars,
+  );
+}
+function PasswordValidation() {
+  const { passwordFieldValidation: validation } = useSnapshot(
+    registrationPageStore,
+  );
+  const { hasUppercase, hasLowercase, hasDigit, hasSpecial, hasValidLength } =
+    validation ?? {};
+
+  return (
+    <Column gap={10}>
+      <PasswordValidationItem
+        label="one or more upercase letters"
+        isValid={hasUppercase}
+      />
+      <PasswordValidationItem
+        label="one or more lowercase letters"
+        isValid={hasLowercase}
+      />
+      <PasswordValidationItem label="one or more digits" isValid={hasDigit} />
+      <PasswordValidationItem
+        label="one or more special characters"
+        isValid={hasSpecial}
+      />
+      <PasswordValidationItem
+        label="8 - 25 characters long"
+        isValid={hasValidLength}
+      />
+      <PasswordValidationItem label="passwords match" isValid={} />
+    </Column>
+  );
+}
+
+function PasswordStep() {
+  const navigate = useNavigate();
+  const [state, transform] = useTransform(registrationPageStore);
+  const hasFieldError = hasPasswordFieldError(
+    state.password,
+    state.passwordFieldValidation,
+  );
+
+  const handlePasswordChange: ChangeEventHandler<HTMLInputElement> = (e) => {
+    const value = e.target.value;
+    transform((current) => {
+      if (!value) {
+        return {
+          ...current,
+          password: undefined,
+          passwordFieldValidation: undefined,
+        };
+      }
+
+      const passwordFieldValidation: PasswordFieldValidationState = {
+        hasUppercase: passwordHasUppercaseRegex.test(value),
+        hasLowercase: passwordHasLowercaseRegex.test(value),
+        hasDigit: passwordHasDigitRegex.test(value),
+        hasSpecial: passwordHasSpecialCharRegex.test(value),
+        hasValidLength: passwordLengthRegex.test(value),
+        hasInvalidChars: passwordInvalidCharsRegex.test(value),
+      };
+
+      return {
+        ...current,
+        password: value,
+        passwordFieldValidation,
+      };
+    });
+  };
+
+  const handRepeatPasswordChange: ChangeEventHandler<HTMLInputElement> = (
+    e,
+  ) => {
+    const value = e.target?.value;
+    const passwordsMatch = Boolean(
+      (value || state.password) && value === state.password,
+    );
+
+    transform((current) => ({
+      ...current,
+      repeatPassword: value,
+      passwordFieldValidation: {
+        ...state.passwordFieldValidation,
+        passwordsMatch,
+      },
+    }));
+  };
+
+  const handleSubmit = () => {
+    if (!passwordIsValid() || !submitPassword()) {
+      return;
+    }
+
+    navigate("/public/auth/register/verification");
+  };
+
+  return (
+    <AuthFormCard
+      title="Password"
+      headerSupportText="Please enter your password or click the link to reset your password."
+      actions={
+        <Button
+          type="submit"
+          wrapperClassName="submit-button-wrapper"
+          disabled={hasFieldError}
+        >
+          Submit
+        </Button>
+      }
+    >
+      <Column onSubmit={handleSubmit} wrapperClassName="form-wrapper" gap={16}>
+        <Column gap={16}>
+          <TextField
+            label="Password"
+            type="password"
+            value={state.password}
+            required
+            onChange={handlePasswordChange}
+            variant="outlined"
+            className="input-field"
+            error={hasFieldError}
+            key="password"
+          />
+          <TextField
+            label="Repeat your password"
+            type="password"
+            required
+            value={state.repeatPassword}
+            onChange={handlePasswordChange}
+            variant="outlined"
+            className="input-field"
+            key="retype"
+          />
+        </Column>
+        <PasswordValidation />
+      </Column>
+    </AuthFormCard>
+  );
+}
+
+function VerificationStep() {
+  return (
+    <Typography variant="display" size="lg">
+      Verification Page
+    </Typography>
+  );
+}
+
+function RegisterSuccessStep() {
+  return (
+    <Column gap={8}>
+      <Typography variant="display">Success</Typography>
+      <Typography>Your account has been created.</Typography>
+    </Column>
+  );
+}
+
+export function Register() {
+  const state = useSnapshot(registrationPageStore);
+  if (!state.step) {
+    return null;
+  }
+
+  return (
+    <>
+      {state.step === "identity" && <CredentialsStep />}
+      {state.step === "password" && <PasswordStep />}
+      {state.step === "verification" && <VerificationStep />}
+
+      {state.step === "complete" && <RegisterSuccessStep />}
+    </>
+  );
+}
