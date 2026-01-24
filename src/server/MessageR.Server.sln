@@ -10,7 +10,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessageR.Server.Domain", "s
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessageR.Server.Infrastructure", "src\Infrastructure\MessageR.Server.Infrastructure.csproj", "{EE646C98-80B4-4B45-AA3B-5FD43CA414DC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Services", "src\Services\Services.csproj", "{003794C0-542F-46E5-BDDD-2563965555BB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessageR.Server.Application", "src\Application\MessageR.Server.Application.csproj", "{003794C0-542F-46E5-BDDD-2563965555BB}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessageR.Server.Api", "src\Api\MessageR.Server.Api.csproj", "{EBBF1807-86EA-4C58-8586-B3278F08A233}"
 EndProject
@@ -23,6 +23,14 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain.Tests", "tests\Domain.Tests\Domain.Tests.csproj", "{803D8564-B3CA-47BA-98B7-68CDBB6CE3F7}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessageR.Server.Services.Tests", "tests\MessageR.Server.Services.Tests\MessageR.Server.Services.Tests.csproj", "{B508D744-9D94-4968-9DB7-549C0951A6FB}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tools", "Tools", "{EFB4D891-879D-4A30-8C2C-85C196D5AECA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessageR.Server.Tools.EmailUtils", "tools\MessageR.Server.Tools.EmailUtils\MessageR.Server.Tools.EmailUtils.csproj", "{7632BD9C-DB5F-4C77-86D1-3DE803889849}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ServiceDefaults", "..\host\ServiceDefaults\ServiceDefaults.csproj", "{C9E5122D-D4AB-49E5-A74B-AF1CD1CCA9CF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessageR.Server.Startup", "src\MessageR.Server.Startup\MessageR.Server.Startup.csproj", "{468DE799-E955-4689-8BF6-6EEB1CC99BF5}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -62,6 +70,18 @@ Global
 		{B508D744-9D94-4968-9DB7-549C0951A6FB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B508D744-9D94-4968-9DB7-549C0951A6FB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B508D744-9D94-4968-9DB7-549C0951A6FB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7632BD9C-DB5F-4C77-86D1-3DE803889849}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7632BD9C-DB5F-4C77-86D1-3DE803889849}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7632BD9C-DB5F-4C77-86D1-3DE803889849}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7632BD9C-DB5F-4C77-86D1-3DE803889849}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C9E5122D-D4AB-49E5-A74B-AF1CD1CCA9CF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C9E5122D-D4AB-49E5-A74B-AF1CD1CCA9CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C9E5122D-D4AB-49E5-A74B-AF1CD1CCA9CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C9E5122D-D4AB-49E5-A74B-AF1CD1CCA9CF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{468DE799-E955-4689-8BF6-6EEB1CC99BF5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{468DE799-E955-4689-8BF6-6EEB1CC99BF5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{468DE799-E955-4689-8BF6-6EEB1CC99BF5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{468DE799-E955-4689-8BF6-6EEB1CC99BF5}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{0EBD7455-01F3-408D-9006-FCA0BC7F0A39} = {3E4A87DE-1FB5-40C2-9FAC-A2797DA22071}
@@ -72,5 +92,8 @@ Global
 		{746DA893-8531-49DD-BB6D-2AB9803E6EFD} = {C5E2C688-1D90-49AD-9394-CB84783B00E1}
 		{803D8564-B3CA-47BA-98B7-68CDBB6CE3F7} = {1B94AB02-60FE-4324-8125-9C42A8BF0069}
 		{B508D744-9D94-4968-9DB7-549C0951A6FB} = {1B94AB02-60FE-4324-8125-9C42A8BF0069}
+		{7632BD9C-DB5F-4C77-86D1-3DE803889849} = {EFB4D891-879D-4A30-8C2C-85C196D5AECA}
+		{C9E5122D-D4AB-49E5-A74B-AF1CD1CCA9CF} = {C5E2C688-1D90-49AD-9394-CB84783B00E1}
+		{468DE799-E955-4689-8BF6-6EEB1CC99BF5} = {3E4A87DE-1FB5-40C2-9FAC-A2797DA22071}
 	EndGlobalSection
 EndGlobal

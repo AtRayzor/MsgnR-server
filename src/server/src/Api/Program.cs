@@ -1,48 +1,84 @@
+using MessageR.Server.Api.Endpoints;
+using MessageR.Server.Api.Endpoints.Account;
+using MessageR.Server.Api.ExceptionHandlers;
+using MessageR.Server.Api.Messages;
+using MessageR.Server.Api.Services;
+using MessageR.Server.Api.Startup;
+using MessageR.Server.Infrastructure;
+using MessageR.Server.Startup;
+using MessageR.Server.Tools.EmailUtils;
+using MessengeR.Server.Services;
+using MessengeR.Server.Services.Account;
+using Scalar.AspNetCore;
+
+const string corsPolicyName = "MessageRCorsPolicy";
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+#if DEBUG
+builder.AddServiceDefaults();
+#endif
+
+var clientUrl =
+    builder.Configuration.GetValue<string>("ClientUrl")
+    ?? throw new InvalidOperationException("The client URL is not available.");
+
 builder.Services.AddOpenApi();
 
+// Framework services
+builder.Services.AddProblemDetails();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(
+        corsPolicyName,
+        policyBuilder =>
+        {
+            policyBuilder.WithOrigins(clientUrl);
+            policyBuilder.AllowAnyHeader();
+            policyBuilder.AllowAnyMethod();
+            policyBuilder.AllowCredentials();
+        }
+    );
+});
+
+// Local lib services
+builder.Services.AddAppAuthentication();
+builder.Services.AddAppAuthorization();
+builder.Services.AddDatabase();
+builder.Services.AddDomainRepositories();
+builder.Services.AddUseCases();
+builder.Services.AddEmailMessages(config =>
+{
+    config.AddEmailClientService(EmailClientKeys.AccountsClientKey);
+});
+builder.Services.AddMessageGenerator(bld =>
+{
+    bld.AddMessageType<VerifyAccountMessageModel, AccountVerificationMessage>();
+    bld.AddMessageType<ResetPasswordMessageModel, PasswordResetMessage>();
+});
+builder.Services.AddDefaultTasks();
+builder.Services.AddDataServices();
+
+// Local services
+builder.Services.AddSingleton<IBaseUrlProvider, BaseUrlProvider>();
+builder.Services.AddHostedService<PreStartupService>();
+builder.Services.AddExceptionHandler<BadHttpRequestExceptionHandler>();
+
 var app = builder.Build();
+
+app.UseStatusCodePages();
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference("/");
 }
 
-app.UseHttpsRedirection();
-
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot",
-    "Sweltering", "Scorching"
-};
-
-app
-    .MapGet(
-        "/weatherforecast",
-        () =>
-        {
-            var forecast = Enumerable
-                .Range(1, 5)
-                .Select(index =>
-                    new WeatherForecast(
-                        DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-                        Random.Shared.Next(-20, 55),
-                        summaries[Random.Shared.Next(summaries.Length)]
-                    )
-                )
-                .ToArray();
-            return forecast;
-        }
-    )
-    .WithName("GetWeatherForecast");
+app.UseCors(corsPolicyName);
+app.UseAuthentication();
+app.UseAuthorization();
+app.ApiEndpoints.MapAuthEndpoints();
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
