@@ -32,4 +32,6 @@ build/
 # .NET
 [Bb]in/
 [Oo]bj/
+*.DotSettings
+*.DotSettings.*
 
