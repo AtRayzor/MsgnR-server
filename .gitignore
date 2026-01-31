@@ -35,3 +35,4 @@ build/
 *.DotSettings
 *.DotSettings.*
 
+ServerEnvironmentConfig.cs
