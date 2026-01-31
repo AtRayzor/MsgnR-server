@@ -1,22 +1,22 @@
 <Project Sdk="Aspire.AppHost.Sdk/13.1.0">
-
-    <PropertyGroup>
-        <OutputType>Exe</OutputType>
-        <TargetFramework>net10.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
-        <UserSecretsId>db3ba6da-dccf-464f-a66a-33a9344f16c9</UserSecretsId>
-        <RootNamespace>AppHost</RootNamespace>
-    </PropertyGroup>
-
-    <ItemGroup>
-      <ProjectReference Include="..\..\server\src\Api\MessageR.Server.Api.csproj" />
-      <ProjectReference Include="..\..\server\src\Hub\MessageR.Server.Hub.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <PackageReference Include="Aspire.Hosting.JavaScript" Version="13.1.0" />
-      <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.1.0" />
-    </ItemGroup>
-    
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>db3ba6da-dccf-464f-a66a-33a9344f16c9</UserSecretsId>
+    <RootNamespace>AppHost</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\server\src\Api\MessageR.Server.Api.csproj" />
+    <ProjectReference Include="..\..\server\src\Hub\MessageR.Server.Hub.csproj" />
+    <ProjectReference Include="..\ServiceDefaults\ServiceDefaults.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.JavaScript" Version="13.1.0" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.1.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Integrations\" />
+  </ItemGroup>
 </Project>
