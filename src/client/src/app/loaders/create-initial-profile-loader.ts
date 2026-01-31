@@ -3,7 +3,7 @@ import {
   type CreateProfileFlowPageStep,
   createProfileFlowPageSteps,
   createProfileFlowPageStore,
-} from "@services/accounts/create-profile-flow.tsx";
+} from "@services/accounts/create-profile-flow.ts";
 
 export function createInitialProfileLoader({
   params: { step },

@@ -1,4 +1,7 @@
 import { createStore } from "free-state";
+import type { NotificationInfo } from "@core/types/notification-info.ts";
+import { sendRequest } from "@infrastructure/http-client.ts";
+import type { RegistrationEndpointSignature } from "@services/accounts/account-endpoint-signatures.ts";
 
 export type RegistrationPageStep =
   | "identity"
@@ -26,18 +29,63 @@ export interface RegistrationPageState {
   repeatPassword?: string;
   repeatPasswordFieldError?: string;
   passwordStepComplete?: boolean;
+  notification?: NotificationInfo;
 }
 
 export const registrationPageStore = createStore<RegistrationPageState>({});
 
-export function submitEmail() {
-  const state = registrationPageStore.getSnapshot();
-  return Boolean(state.email);
+export async function submitEmail() {
+  const state = registrationPageStore.getProxy();
+  if (!state.email) return;
+
+  const response = await sendRequest<RegistrationEndpointSignature>({
+    route: "/registration",
+    method: "POST",
+    body: { stage: "Identity", email: state.email },
+    credentials: "include",
+  });
+
+  if (response.status === "SUCCESS") {
+    return true;
+  }
+
+  state.notification = {
+    title: "Error",
+    severity: "error",
+    message: "Something went wrong.",
+  };
+
+  return false;
 }
 
-export function submitPassword() {
-  const state = registrationPageStore.getSnapshot();
-  return Boolean(state.password);
+export async function submitPassword() {
+  const state = registrationPageStore.getProxy();
+  if (!state.email || !state.password) return;
+
+  const response = await sendRequest<RegistrationEndpointSignature>({
+    route: "/registration",
+    method: "POST",
+    body: {
+      stage: "Password",
+      email: state.email,
+      password: state.password,
+      repeatedPassword: state.repeatPassword,
+    },
+    credentials: "include",
+  });
+
+  if (response.status === "SUCCESS") {
+    return true;
+
+  }
+
+  state.notification = {
+    title: "Error",
+    severity: "error",
+    message: "Something went wrong.",
+  };
+
+  return false;
 }
 
 export function passwordIsValid() {

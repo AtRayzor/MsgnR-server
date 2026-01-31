@@ -1,4 +1,12 @@
 import { createStore } from "free-state";
+import { sendRequest } from "@infrastructure/http-client.ts";
+import type { SignInEndpointSignature } from "@services/accounts/account-endpoint-signatures.ts";
+import type { NotificationInfo } from "@core/types/notification-info.ts";
+import type { SignInEndpointResponseModel } from "@services/accounts/account-models.ts";
+import {
+  startUserStateLoaders,
+  userStore,
+} from "@services/accounts/account-loaders.ts";
 
 export type SignInFlowStep = "identity" | "password" | "success";
 
@@ -19,20 +27,112 @@ export interface SignInPageState {
   passwordError?: string;
   passwordFieldError?: string;
   passwordAccepted?: string;
+  notification?: NotificationInfo;
 }
 
 export const signInPageStore = createStore<SignInPageState>({});
 
-export function submitSignInEmail() {
+export async function submitSignInEmail() {
   const { email } = signInPageStore.getSnapshot();
+  if (!email) return false;
 
-  return Boolean(email);
+  const respsonse = await sendRequest<SignInEndpointSignature>({
+    route: "/signin",
+    method: "POST",
+    body: { stage: "Identity", email },
+    credentials: "include",
+  });
+
+  if (respsonse.status === "FAILURE") {
+    const proxy = signInPageStore.getProxy();
+    proxy.notification = {
+      severity: "error",
+      title: "Error",
+      message: "Something went wrong.",
+    };
+    return false;
+  }
+
+  return true;
 }
 
-export function submitSignInPassword() {
-  const { password } = signInPageStore.getSnapshot();
+export async function submitSignInPassword() {
+  const { email, password } = signInPageStore.getSnapshot();
 
-  return Boolean(password);
+  if (!email || !password) return;
+
+  const response = await sendRequest<SignInEndpointSignature>({
+    route: "/signin",
+    method: "POST",
+    body: { stage: "Password", email, password },
+    credentials: "include",
+  });
+
+  if (response.status !== "FAILURE" && response.statusCode === 200) {
+    updateUserState(response.payload);
+    startUserStateLoaders();
+    return true;
+  }
+
+  const proxy = signInPageStore.getProxy();
+  proxy.notification = {
+    severity: "error",
+    title: "Error",
+    message: "Something went wrong.",
+  };
+
+  return false;
+}
+
+function updateUserState({
+  accessToken,
+  email,
+  status: accountStatus,
+  emailStatus,
+  displayName,
+}: SignInEndpointResponseModel) {
+  if (!accessToken || !email) {
+    throw Error("The user's information could not be updated.");
+  }
+  const state = {
+    isAuthenticated: true,
+    accessToken,
+  };
+
+  if (
+    displayName &&
+    accountStatus !== "Created" &&
+    (emailStatus === "Modified" || emailStatus == "Verified")
+  ) {
+    userStore.update({
+      ...state,
+      info: {
+        email,
+        displayName,
+        accountStatus,
+        emailStatus,
+      },
+    });
+    return;
+  }
+
+  if (
+    accountStatus === "Created" &&
+    (emailStatus === "Unverified" || emailStatus == "Verified")
+  ) {
+    userStore.update({
+      ...state,
+      info: {
+        email,
+        accountStatus,
+        emailStatus,
+      },
+    });
+
+    return;
+  }
+
+  throw Error("The user's information was not successfully loaded.");
 }
 
 export function updateSignInStep(targetStep: string | undefined) {
@@ -42,5 +142,5 @@ export function updateSignInStep(targetStep: string | undefined) {
 
   const state = signInPageStore.getProxy();
   state.previousStep = state.currentStep;
-  state.currentStep = targetStep;
+  state.currentStep = targetStep as SignInFlowStep;
 }

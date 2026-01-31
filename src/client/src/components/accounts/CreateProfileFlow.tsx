@@ -9,7 +9,7 @@ import { useSnapshot, useTransform } from "@free-state/react";
 import {
   createProfileFlowPageStore,
   submitUserInfo,
-} from "@services/accounts/create-profile-flow.tsx";
+} from "@services/accounts/create-profile-flow.ts";
 import { type ChangeEventHandler, useMemo } from "react";
 import { useNavigate } from "react-router";
 

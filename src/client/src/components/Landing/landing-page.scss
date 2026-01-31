@@ -1,0 +1,22 @@
+.landing-page-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: min-content min-content 1fr;
+  grid-template-areas:
+    "nav"
+    "header"
+    "main";
+}
+
+.layout-nav {
+  grid-area: nav;
+}
+
+.layout-header {
+  grid-area: header;
+}
+
+.layout-main {
+  grid-area: main;
+  height: 100%;
+}

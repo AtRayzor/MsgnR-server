@@ -1,23 +1,19 @@
-import { AuthFormCard } from "@components/accounts/AuthCard.tsx";
+import {AuthFormCard} from "@components/accounts/AuthCard.tsx";
+import {Alert, Button, Column, TextField, Typography,} from "@affine-ui/react/components";
+import {useSnapshot, useTransform} from "@free-state/react";
 import {
-  Button,
-  Column,
-  TextField,
-  Typography,
-} from "@affine-ui/react/components";
-import { useSnapshot, useTransform } from "@free-state/react";
-import {
+  type SignInFlowStep,
   signInPageStore,
   submitSignInEmail,
   submitSignInPassword,
 } from "@services/accounts/sign-in.ts";
-import { type ChangeEventHandler, type FormEventHandler, useMemo } from "react";
-import { Link, useNavigate } from "react-router";
+import {type ChangeEventHandler, type SubmitEventHandler, useMemo} from "react";
+import {useNavigate} from "react-router";
+import "./auth-card.scss";
+import {requestPasswordReset} from "@services/accounts/password-reset.ts";
 
 const EMAIL_REQUIRED_FIELD_ERROR = "Email is required";
 const PASSWORD_REQUIRED_FIELD_ERROR = "Password is required";
-import "./auth-card.scss";
-import {requestPasswordReset} from "@services/accounts/password-reset.ts";
 
 function SignInIdentityStep() {
   const [state, transform] = useTransform(signInPageStore);
@@ -36,7 +32,9 @@ function SignInIdentityStep() {
     transform((current) => ({ ...current, email, emailFieldError }));
   };
 
-  const handleSubmit: FormEventHandler<HTMLFormElement> = () => {
+  const handleSubmit: SubmitEventHandler<HTMLFormElement> = (e) => {
+    e.preventDefault();
+
     if (!submitSignInEmail()) {
       return;
     }
@@ -90,18 +88,20 @@ function SignInPasswordStep() {
     transform((current) => ({ ...current, password, passwordFieldError }));
   };
 
-  const handleSubmit: FormEventHandler<HTMLFormElement> = () => {
-    if (!submitSignInPassword()) {
+  const handleSubmit: SubmitEventHandler<HTMLFormElement> = async (e) => {
+    e.preventDefault();
+
+    if (!await submitSignInPassword()) {
       return;
     }
 
     navigate("/public/auth/sign-in/success");
   };
 
-  const handlePasswordResetRequest = () =>{
+  const handlePasswordResetRequest = () => {
     requestPasswordReset();
-    navigate("/public/password-reset")
-  }
+    navigate("/public/password-reset");
+  };
 
   return (
     <AuthFormCard
@@ -114,7 +114,7 @@ function SignInPasswordStep() {
       }
       onSubmit={handleSubmit}
       authActions={
-        <Button size="md" onClick={} variant="text">
+        <Button size="md" onClick={handlePasswordResetRequest} variant="text">
           Forgot your password?
         </Button>
       }
@@ -143,10 +143,8 @@ function SignInSuccessNotificationStep() {
   );
 }
 
-export function SignIn() {
-  const state = useSnapshot(signInPageStore);
-
-  switch (state.currentStep) {
+function SignInContent({ step }: { step?: SignInFlowStep }) {
+  switch (step) {
     case "identity": {
       return <SignInIdentityStep />;
     }
@@ -159,4 +157,22 @@ export function SignIn() {
     default:
       return null;
   }
+}
+
+export function SignIn() {
+  const state = useSnapshot(signInPageStore);
+
+  return (
+    <Column>
+      {state.notification && (
+        <Alert
+          title={state.notification.title}
+          color={state.notification.severity}
+        >
+          {state.notification.message}
+        </Alert>
+      )}
+      <SignInContent step={state.currentStep} />
+    </Column>
+  );
 }

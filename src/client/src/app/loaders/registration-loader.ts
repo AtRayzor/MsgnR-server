@@ -6,7 +6,7 @@ const steps = ["complete", "identity","password", 'verification'] satisfies Regi
 export function registrationLoader({params: {step}}: LoaderFunctionArgs){
     const proxy = registrationPageStore.getProxy();
     if(!step) {
-        throw redirect(proxy.step ?? "identity");
+        throw redirect(proxy?.step ?? "identity");
     }
     if(!(steps.includes((step)))){
         throw Error("Invalid step");

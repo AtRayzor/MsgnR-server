@@ -1,0 +1,44 @@
+@scope (.landingPageScope) {
+  .landing-page-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: min-content min-content 1fr;
+    grid-template-areas:
+    "nav"
+    "header"
+    "main";
+  }
+
+  .layout-nav {
+    grid-area: nav;
+  }
+
+  .layout-header {
+    grid-area: header;
+  }
+
+  .layout-main {
+    grid-area: main;
+    height: 100%;
+  }
+}
+
+
+@scope (.landingPageScope .headerContentScope, .landingPageScope .mainContentScope) {
+  header, main {
+    padding: 24px;
+  }
+}
+
+@scope (.landingPageScope .headerContentScope) {
+  header {
+  }
+}
+
+@scope (.landingPageScope .mainContentScope) {
+  main {
+    width: 100%;
+    height: 100%;
+    padding: 24px;
+  }
+}

@@ -1,0 +1,11 @@
+@scope (.topNavbarScope) {
+  .top-navbar-wrapper {
+  }
+
+  .top-navbar {
+    width: 100vw;
+    min-height: 72px;
+    padding: 0 24px;
+    border-bottom: 2px solid var(--color-outline-variant);
+  }
+}

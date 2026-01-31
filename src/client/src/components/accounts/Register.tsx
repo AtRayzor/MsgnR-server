@@ -1,23 +1,31 @@
 import {
+  Alert,
   Button,
   Column,
   Row,
   TextField,
   Typography,
 } from "@affine-ui/react/components";
-import { type ChangeEventHandler, useMemo } from "react";
+import {
+  type ChangeEventHandler,
+  type SubmitEventHandler,
+  useMemo,
+} from "react";
 import { useSnapshot, useTransform } from "@free-state/react";
 import {
   type PasswordFieldValidationState,
   passwordIsValid,
+  type RegistrationPageStep,
   registrationPageStore,
   submitEmail,
   submitPassword,
 } from "@services/accounts/register";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { CheckCircleIcon } from "@components/icons/CheckCircleIcon.tsx";
 import { XCircleIcon } from "@components/icons/XCircleIcon.tsx";
 import { AuthFormCard } from "@components/accounts/AuthCard.tsx";
+import { useServerEvents } from "@infrastructure/server-event-hook.ts";
+import type { EmailMessageEvent } from "@components/accounts/email-message-event.ts";
 
 const passwordHasUppercaseRegex = /^((?=.*[A-Z])).+$/;
 const passwordHasLowercaseRegex = /^((?=.*[a-z])).+$/;
@@ -63,8 +71,10 @@ export function CredentialsStep() {
     });
   };
 
-  const handleSubmit = () => {
-    if (!submitEmail()) {
+  const handleSubmit: SubmitEventHandler<HTMLFormElement> = async (e) => {
+    e.preventDefault();
+
+    if (!(await submitEmail())) {
       return;
     }
 
@@ -140,8 +150,14 @@ function PasswordValidation() {
   const { passwordFieldValidation: validation } = useSnapshot(
     registrationPageStore,
   );
-  const { hasUppercase, hasLowercase, hasDigit, hasSpecial, hasValidLength } =
-    validation ?? {};
+  const {
+    hasUppercase,
+    hasLowercase,
+    hasDigit,
+    hasSpecial,
+    hasValidLength,
+    passwordsMatch,
+  } = validation ?? {};
 
   return (
     <Column gap={10}>
@@ -162,7 +178,10 @@ function PasswordValidation() {
         label="8 - 25 characters long"
         isValid={hasValidLength}
       />
-      <PasswordValidationItem label="passwords match" isValid={} />
+      <PasswordValidationItem
+        label="passwords match"
+        isValid={passwordsMatch}
+      />
     </Column>
   );
 }
@@ -174,7 +193,9 @@ function PasswordStep() {
     state.password,
     state.passwordFieldValidation,
   );
-
+  const hasRepeatPasswordFieldError = Boolean(
+    state.password && state.repeatPassword !== state.password,
+  );
   const handlePasswordChange: ChangeEventHandler<HTMLInputElement> = (e) => {
     const value = e.target.value;
     transform((current) => {
@@ -203,7 +224,7 @@ function PasswordStep() {
     });
   };
 
-  const handRepeatPasswordChange: ChangeEventHandler<HTMLInputElement> = (
+  const handleRepeatPasswordChange: ChangeEventHandler<HTMLInputElement> = (
     e,
   ) => {
     const value = e.target?.value;
@@ -221,8 +242,9 @@ function PasswordStep() {
     }));
   };
 
-  const handleSubmit = () => {
-    if (!passwordIsValid() || !submitPassword()) {
+  const handleSubmit: SubmitEventHandler<HTMLFormElement> = async (e) => {
+    e.preventDefault();
+    if (!passwordIsValid() || !(await submitPassword())) {
       return;
     }
 
@@ -233,17 +255,18 @@ function PasswordStep() {
     <AuthFormCard
       title="Password"
       headerSupportText="Please enter your password or click the link to reset your password."
+      onSubmit={handleSubmit}
       actions={
         <Button
           type="submit"
           wrapperClassName="submit-button-wrapper"
-          disabled={hasFieldError}
+          disabled={hasFieldError || hasRepeatPasswordFieldError}
         >
           Submit
         </Button>
       }
     >
-      <Column onSubmit={handleSubmit} wrapperClassName="form-wrapper" gap={16}>
+      <Column wrapperClassName="form-wrapper" gap={16}>
         <Column gap={16}>
           <TextField
             label="Password"
@@ -261,9 +284,10 @@ function PasswordStep() {
             type="password"
             required
             value={state.repeatPassword}
-            onChange={handlePasswordChange}
+            onChange={handleRepeatPasswordChange}
             variant="outlined"
             className="input-field"
+            error={hasRepeatPasswordFieldError}
             key="retype"
           />
         </Column>
@@ -274,10 +298,29 @@ function PasswordStep() {
 }
 
 function VerificationStep() {
+  const navigate = useNavigate();
+
+  useServerEvents<EmailMessageEvent>("/accounts/messages/events", {
+    onEvent(event) {
+      if (!event.successful || event.kind !== "Verification" || !navigate) {
+        return;
+      }
+      navigate("/public/auth/register/complete");
+    },
+  });
+
   return (
-    <Typography variant="display" size="lg">
-      Verification Page
-    </Typography>
+    <Column gap={8}>
+      <Typography variant="display" size="lg">
+        Account Verification
+      </Typography>
+      <Typography variant="body" color="onSurfaceVariant">
+        A confirmation email has been sent to address you provided.
+      </Typography>
+      <Button type="submit" variant="text">
+        Resend email
+      </Button>
+    </Column>
   );
 }
 
@@ -290,6 +333,18 @@ function RegisterSuccessStep() {
   );
 }
 
+export function RegistrationContent({ step }: { step: RegistrationPageStep }) {
+  return (
+    <>
+      {step === "identity" && <CredentialsStep />}
+      {step === "password" && <PasswordStep />}
+      {step === "verification" && <VerificationStep />}
+
+      {step === "complete" && <RegisterSuccessStep />}
+    </>
+  );
+}
+
 export function Register() {
   const state = useSnapshot(registrationPageStore);
   if (!state.step) {
@@ -297,12 +352,16 @@ export function Register() {
   }
 
   return (
-    <>
-      {state.step === "identity" && <CredentialsStep />}
-      {state.step === "password" && <PasswordStep />}
-      {state.step === "verification" && <VerificationStep />}
-
-      {state.step === "complete" && <RegisterSuccessStep />}
-    </>
+    <Column gap={24}>
+      {state.notification && (
+        <Alert
+          title={state.notification.title}
+          color={state.notification.severity}
+        >
+          {state.notification.message}
+        </Alert>
+      )}
+      <RegistrationContent step={state.step} />
+    </Column>
   );
 }
