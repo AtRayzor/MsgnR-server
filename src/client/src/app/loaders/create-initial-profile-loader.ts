@@ -1,9 +1,9 @@
-import { type LoaderFunctionArgs, redirect } from "react-router";
 import {
-  type CreateProfileFlowPageStep,
-  createProfileFlowPageSteps,
-  createProfileFlowPageStore,
-} from "@services/accounts/create-profile-flow.ts";
+    type CreateProfileFlowPageStep,
+    createProfileFlowPageSteps,
+    createProfileFlowPageStore,
+} from "@services/accounts/create-profile-flow";
+import {type LoaderFunctionArgs, redirect} from "react-router";
 
 export function createInitialProfileLoader({
   params: { step },

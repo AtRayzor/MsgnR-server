@@ -1,20 +1,22 @@
+import { createInitialProfileLoader } from "@app/loaders/create-initial-profile-loader";
+import { signInLoader } from "@app/loaders/sign-in-loader";
+import { AuthLayout } from "@components/accounts/AuthLayout";
+import { CreateProfileFlow } from "@components/accounts/CreateProfileFlow";
+import { Register } from "@components/accounts/Register";
+import { SignIn } from "@components/accounts/SignIn";
+import { AppLayout } from "@components/common/AppLayout";
+import { LandingPage } from "@components/landing/LandingPage";
+import { MessagesPage } from "@components/pages/MessagesPage";
 import {
   createBrowserRouter,
   createRoutesFromElements,
   Route,
 } from "react-router";
-import { AuthLayout } from "@components/accounts/AuthLayout.tsx";
-import { Register } from "@components/accounts/Register.tsx";
-import { registrationLoader } from "./loaders/registration-loader.ts";
-import { SignIn } from "@components/accounts/SignIn.tsx";
-import { signInLoader } from "@app/loaders/sign-in-loader.ts";
-import { createInitialProfileLoader } from "@app/loaders/create-initial-profile-loader.ts";
-import { CreateProfileFlow } from "@components/accounts/CreateProfileFlow.tsx";
-import { LandingPage } from "@components/landing/LandingPage.tsx";
+import { registrationLoader } from "./loaders/registration-loader";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
-    <>
+    <Route path="/" element={<AppLayout />}>
       <Route index element={<LandingPage />} />
       <Route path="public/auth" element={<AuthLayout />}>
         <Route
@@ -36,6 +38,9 @@ export const router = createBrowserRouter(
           loader={createInitialProfileLoader}
         />
       </Route>
-    </>,
+      <Route path="app">
+        <Route path="messages" element={<MessagesPage />}  />
+      </Route>
+    </Route>,
   ),
 );

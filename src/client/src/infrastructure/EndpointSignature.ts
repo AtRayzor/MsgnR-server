@@ -1,4 +1,4 @@
-import type { ProblemDetails } from "@core//types/ProblemDetails";
+import type {ProblemDetails} from "@core//types/ProblemDetails";
 
 export type HTTPMethod =
   | "GET"

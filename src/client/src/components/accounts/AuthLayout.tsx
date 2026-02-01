@@ -1,9 +1,9 @@
-import { Link, Outlet } from "react-router";
+import {IconButton, Row, Tooltip} from "@affine-ui/react/components";
+import {HomeIcon} from "@components/icons/HomeIcon";
+import {LoginIcon} from "@components/icons/LoginIcon";
+import {PersonAddIcon} from "@components/icons/PersonAddIcon";
+import {Link, Outlet} from "react-router";
 import "./auth-layout.scss";
-import { IconButton, Row, Tooltip } from "@affine-ui/react/components";
-import { HomeIcon } from "@components/icons/HomeIcon.tsx";
-import { PersonAddIcon } from "@components/icons/PersonAddIcon.tsx";
-import { LoginIcon } from "@components/icons/LoginIcon.tsx";
 
 export function AuthLayout() {
   return (

@@ -13,10 +13,10 @@ importers:
         version: 0.1.0-alpha0.4.5(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@free-state/react':
         specifier: ^0.1.0-alpha2.1.1
-        version: 0.1.0-alpha2.1.2(free-state@0.1.0-alpha0.2.10)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tslib@2.8.1)
+        version: 0.1.0-alpha2.1.2(free-state@0.1.0-alpha1.0.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tslib@2.8.1)
       free-state:
-        specifier: ^0.1.0-alpha0.2.10
-        version: 0.1.0-alpha0.2.10
+        specifier: ^0.1.0-alpha1.0.1
+        version: 0.1.0-alpha1.0.1
       react:
         specifier: ^19.2.4
         version: 19.2.4
@@ -1619,8 +1619,8 @@ packages:
     resolution: {integrity: sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg==}
     engines: {node: '>= 0.4'}
 
-  free-state@0.1.0-alpha0.2.10:
-    resolution: {integrity: sha512-Uk5fHv2qFH7weBJMvOjz+oSqccta/+wIPdfTJcrYRWgC7eMTV5Tq9Y5nhqAtTJALzJS5rZ1WpNLvifaejntvQw==}
+  free-state@0.1.0-alpha1.0.1:
+    resolution: {integrity: sha512-h7aV1X6L4xV7JB8Ni8R1QsjpKvaVS3qmt6lrc+G9h4THEm/xZZMrY1JPSeMW4nqhjfaqCCU9Q10SFgWwSEFm2A==}
 
   fs.realpath@1.0.0:
     resolution: {integrity: sha512-OO0pH2lK6a0hZnAdau5ItzHPI6pUlvI7jMVnxUQRtw4owF2wk8lOSabtGDCTP4Ggrg2MbGnWO9X8K1t4+fGMDw==}
@@ -3349,9 +3349,9 @@ snapshots:
 
   '@fontsource/roboto@5.2.9': {}
 
-  '@free-state/react@0.1.0-alpha2.1.2(free-state@0.1.0-alpha0.2.10)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tslib@2.8.1)':
+  '@free-state/react@0.1.0-alpha2.1.2(free-state@0.1.0-alpha1.0.1)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(tslib@2.8.1)':
     dependencies:
-      free-state: 0.1.0-alpha0.2.10
+      free-state: 0.1.0-alpha1.0.1
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
       tslib: 2.8.1
@@ -4665,7 +4665,7 @@ snapshots:
     dependencies:
       is-callable: 1.2.7
 
-  free-state@0.1.0-alpha0.2.10: {}
+  free-state@0.1.0-alpha1.0.1: {}
 
   fs.realpath@1.0.0: {}
 

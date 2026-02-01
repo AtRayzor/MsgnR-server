@@ -1,5 +1,5 @@
 import "./landing-page.scss";
-import { Column, Typography } from "@affine-ui/react/components";
+import {Column, Typography} from "@affine-ui/react/components";
 
 export function LandingPageHeader() {
   return (

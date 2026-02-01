@@ -1,13 +1,13 @@
-import { createStore } from "free-state";
-import { sendRequest } from "@infrastructure/http-client.ts";
+import { sendRequest } from "@infrastructure/http-client";
 import type {
   FetchUserInfoEndpointSignature,
   RefreshTokensEndpointSignature,
-} from "@services/accounts/account-endpoint-signatures.ts";
+} from "@services/accounts/account-endpoint-signatures";
 import {
   type AccountStatus,
   EmailStatus,
-} from "@services/accounts/account-models.ts";
+} from "@services/accounts/account-models";
+import { createStore } from "free-state";
 
 let refreshTokensIntervalId: number | null = null;
 let userInfoIntervalId: number | null = null;
@@ -33,23 +33,30 @@ export interface ActivatedUserInfo extends UserInfoBase {
 
 export type UserInfo = NewUserInfo | ActivatedUserInfo;
 
+export interface UnloadedUserState {
+  isAuthenticated?: undefined;
+  isLoaded: boolean;
+}
+
 export interface AuthenticatedUserState {
+  isLoaded: true;
   isAuthenticated: true;
   info?: UserInfo;
   accessToken: string;
 }
 
 interface UnauthenticatedUserState {
+  isLoaded: true;
   isAuthenticated: false;
 }
 
-export type UserState = AuthenticatedUserState | UnauthenticatedUserState;
+export type UserState = UnloadedUserState | AuthenticatedUserState | UnauthenticatedUserState;
 
-export const userStore = createStore<UserState>({ isAuthenticated: false });
+export const userStore = createStore<UserState>({ isLoaded: false });
 
 async function fetchUserInfo() {
   const user = userStore.getProxy();
-  if (!user.isAuthenticated) {
+  if (!user.isLoaded || !user.isAuthenticated) {
     return;
   }
 
@@ -120,7 +127,7 @@ async function refreshTokens() {
   });
 
   if (response.status === "FAILURE") {
-    userStore.transform(() => ({ isAuthenticated: false }));
+    userStore.transform(() => ({ isLoaded: true, isAuthenticated: false }));
     return;
   }
 
@@ -129,6 +136,7 @@ async function refreshTokens() {
   }
 
   userStore.update({
+    isLoaded: true,
     isAuthenticated: true,
     accessToken: response.payload.accessToken,
   });
@@ -148,7 +156,7 @@ export function resetUserState() {
     clearInterval(userInfoIntervalId);
   }
 
-  userStore.transform(() => ({ isAuthenticated: false }));
+  userStore.transform(() => ({ isLoaded: true, isAuthenticated: false }));
   refreshTokensIntervalId = null;
   userInfoIntervalId = null;
 }

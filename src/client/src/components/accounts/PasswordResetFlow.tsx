@@ -1,5 +1,5 @@
-import {Button, Column, TextField, Typography} from "@affine-ui/react/components";
-import {AuthCard, AuthFormCard} from "@components/accounts/AuthCard.tsx";
+import {Button, Column, Typography} from "@affine-ui/react/components";
+import {AuthFormCard} from "@components/accounts/AuthCard";
 
 function CheckEmailPrompt(){
     return (<div>

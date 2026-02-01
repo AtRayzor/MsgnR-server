@@ -1,6 +1,6 @@
 import "./landing-page.scss";
-import { TopNavbar } from "@components/common/TopNavbar.tsx";
-import {LandingPageHeader} from "@components/landing/LandingPageHeader.tsx";
+import {TopNavbar} from "@components/common/TopNavbar";
+import {LandingPageHeader} from "@components/landing/LandingPageHeader";
 
 export function LandingPage() {
   return (

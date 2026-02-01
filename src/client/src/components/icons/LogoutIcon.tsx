@@ -1,4 +1,4 @@
-import type { IconType } from "react-icons";
+import type {IconType} from "react-icons";
 
 export const LogoutIcon: IconType = (props) => {
   return (

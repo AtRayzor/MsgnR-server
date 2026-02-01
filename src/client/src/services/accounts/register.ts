@@ -1,7 +1,7 @@
+import type { NotificationInfo } from "@core/types/notification-info";
+import { sendRequest } from "@infrastructure/http-client";
+import type { RegistrationEndpointSignature } from "@services/accounts/account-endpoint-signatures";
 import { createStore } from "free-state";
-import type { NotificationInfo } from "@core/types/notification-info.ts";
-import { sendRequest } from "@infrastructure/http-client.ts";
-import type { RegistrationEndpointSignature } from "@services/accounts/account-endpoint-signatures.ts";
 
 export type RegistrationPageStep =
   | "identity"
@@ -36,26 +36,39 @@ export const registrationPageStore = createStore<RegistrationPageState>({});
 
 export async function submitEmail() {
   const state = registrationPageStore.getProxy();
-  if (!state.email) return;
-
-  const response = await sendRequest<RegistrationEndpointSignature>({
-    route: "/registration",
-    method: "POST",
-    body: { stage: "Identity", email: state.email },
-    credentials: "include",
-  });
-
-  if (response.status === "SUCCESS") {
-    return true;
+  if (!state.email) {
+    return false;
   }
 
-  state.notification = {
-    title: "Error",
-    severity: "error",
-    message: "Something went wrong.",
-  };
+  try {
+    const response = await sendRequest<RegistrationEndpointSignature>({
+      route: "/registration",
+      method: "POST",
+      body: { stage: "Identity", email: state.email },
+      credentials: "include",
+    });
 
-  return false;
+    if (response.status === "SUCCESS") {
+      return true;
+    }
+
+    state.notification = {
+      title: "Error",
+      severity: "error",
+      message: "Something went wrong.",
+    };
+
+    return false;
+  } catch (e) {
+    if (e instanceof Error) console.error(e.message);
+    state.notification = {
+      title: "Error",
+      severity: "error",
+      message: "Something went wrong.",
+    };
+
+    return false;
+  }
 }
 
 export async function submitPassword() {
@@ -75,8 +88,8 @@ export async function submitPassword() {
   });
 
   if (response.status === "SUCCESS") {
+    registrationPageStore.update({});
     return true;
-
   }
 
   state.notification = {

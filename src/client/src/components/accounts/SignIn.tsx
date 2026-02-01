@@ -1,16 +1,17 @@
-import {AuthFormCard} from "@components/accounts/AuthCard.tsx";
 import {Alert, Button, Column, TextField, Typography,} from "@affine-ui/react/components";
+import {AuthFormCard} from "@components/accounts/AuthCard";
+import {HomeIcon} from "@components/icons/HomeIcon";
 import {useSnapshot, useTransform} from "@free-state/react";
+import {requestPasswordReset} from "@services/accounts/password-reset";
 import {
   type SignInFlowStep,
   signInPageStore,
   submitSignInEmail,
   submitSignInPassword,
-} from "@services/accounts/sign-in.ts";
+} from "@services/accounts/sign-in";
 import {type ChangeEventHandler, type SubmitEventHandler, useMemo} from "react";
-import {useNavigate} from "react-router";
+import {Link, useNavigate} from "react-router";
 import "./auth-card.scss";
-import {requestPasswordReset} from "@services/accounts/password-reset.ts";
 
 const EMAIL_REQUIRED_FIELD_ERROR = "Email is required";
 const PASSWORD_REQUIRED_FIELD_ERROR = "Password is required";
@@ -136,10 +137,15 @@ function SignInPasswordStep() {
 
 function SignInSuccessNotificationStep() {
   return (
-    <Column gap={8}>
-      <Typography variant="display">Success</Typography>
-      <Typography>You have been signed into your account.</Typography>
-    </Column>
+      <Column gap={32} alignItems="center">
+        <Column gap={8} alignItems="center">
+          <Typography variant="display">Success</Typography>
+          <Typography>You have been signed into your account.</Typography>
+        </Column>
+        <Button to="/" component={Link} icon={<HomeIcon />} variant="tonal">
+          Home page
+        </Button>
+      </Column>
   );
 }
 
@@ -163,11 +169,12 @@ export function SignIn() {
   const state = useSnapshot(signInPageStore);
 
   return (
-    <Column>
+    <Column gap={24}>
       {state.notification && (
         <Alert
           title={state.notification.title}
           color={state.notification.severity}
+          variant="tonal"
         >
           {state.notification.message}
         </Alert>

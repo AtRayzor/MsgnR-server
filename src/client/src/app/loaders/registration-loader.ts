@@ -1,5 +1,5 @@
+import {type RegistrationPageStep, registrationPageStore} from "@services/accounts/register";
 import {type LoaderFunctionArgs, redirect} from "react-router";
-import {type RegistrationPageStep, registrationPageStore} from "@services/accounts/register.ts";
 
 const steps = ["complete", "identity","password", 'verification'] satisfies RegistrationPageStep[] as string[];
 

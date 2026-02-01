@@ -1,22 +1,23 @@
-import { AuthCard } from "@components/accounts/AuthCard.tsx";
 import {
   Button,
   Column,
   TextField,
   Typography,
 } from "@affine-ui/react/components";
+import { AuthCard } from "@components/accounts/AuthCard";
 import { useSnapshot, useTransform } from "@free-state/react";
 import {
   createProfileFlowPageStore,
   submitUserInfo,
-} from "@services/accounts/create-profile-flow.ts";
-import { type ChangeEventHandler, useMemo } from "react";
+} from "@services/accounts/create-profile-flow";
+import {type ChangeEventHandler, type SubmitEventHandler, useMemo} from "react";
 import { useNavigate } from "react-router";
 
 const createRequiredError = (field: string) => `${field} is required.`;
 
 const nameInvalidError = "Only letters characters are allowed";
 const nameRegex = /^[a-zA-Z]+$/;
+const displayNameRegex = /^\w/;
 const birthdateRestrictionRegext = /^(?:\d{1,2}|(?:\d{1,2}\/){1,2}\d{0,4})$/;
 const birthdateRegex =
   /^(?:02\/(?:0[1-9]|[1-2]\d)|(?:04|06|09|11)\/(?:0[1-9]|[1-2]\d|30)|(?:01|03|05|07|08|10|12)\/(?:0[1-9]|[1-2]\d|3[0-1]))\/(?:19|20)\d\d/;
@@ -27,6 +28,7 @@ export function BasicUserInformationStep() {
   const {
     givenNameFieldError,
     familyNameFieldError,
+    displayNameFieldError,
     birthdateFieldError,
     phoneNumberFieldError,
   } = useMemo(() => {
@@ -43,11 +45,17 @@ export function BasicUserInformationStep() {
         state.birthdateFieldError ||
         (!state.birthdate && createRequiredError("Birthdate")) ||
         undefined,
+      displayNameFieldError:
+        state.displayNameFieldError ||
+        (!state.displayName && createRequiredError("Display name")) ||
+        undefined,
       phoneNumberFieldError: state.phoneNumberFieldError,
     };
   }, [
     state.birthdate,
     state.birthdateFieldError,
+    state.displayName,
+    state.displayNameFieldError,
     state.familyName,
     state.familyNameFieldError,
     state.givenName,
@@ -89,6 +97,30 @@ export function BasicUserInformationStep() {
     }));
   };
 
+  const handleDisplayNameChange: ChangeEventHandler<HTMLInputElement> = (e) => {
+    const value = e.target?.value;
+
+    transform((current) => {
+      if (!value) {
+        return {
+          ...current,
+          displayName: value,
+          displayNameFieldError: "Display name is required.",
+        };
+      }
+
+      const displayName = displayNameRegex.test(value)
+        ? value
+        : current.displayName;
+
+      return {
+        ...current,
+        displayName,
+        displayNameFieldError: undefined,
+      };
+    });
+  };
+
   const handlePhoneNumberChange: ChangeEventHandler<HTMLInputElement> = (e) => {
     const value = e.target?.value;
 
@@ -126,11 +158,13 @@ export function BasicUserInformationStep() {
     });
   };
 
-  const onSubmit = () => {
+  const onSubmit: SubmitEventHandler<HTMLFormElement> = (e) => {
+    e?.preventDefault();
+
     if (!submitUserInfo()) {
       return;
     }
-    navigate("/account/profile/success");
+    navigate("/account/profile/new/success");
   };
 
   return (
@@ -153,7 +187,6 @@ export function BasicUserInformationStep() {
           onChange={handleGivenNameChanged}
           error={Boolean(givenNameFieldError)}
           errorText={givenNameFieldError}
-          key="gName"
         />
         <TextField
           className="input-field"
@@ -165,8 +198,17 @@ export function BasicUserInformationStep() {
           onChange={handleFamilyNameChanged}
           error={Boolean(familyNameFieldError)}
           errorText={familyNameFieldError}
-          key="fName"
         />
+        <TextField
+          className="input-field"
+          type="text"
+          variant="outlined"
+          required
+          value={state.displayName}
+          onChange={handleDisplayNameChange}
+          error={Boolean(displayNameFieldError)}
+          errorText={displayNameFieldError}
+        ></TextField>
         <TextField
           className="input-field"
           label="Phone number"
@@ -177,7 +219,6 @@ export function BasicUserInformationStep() {
           onChange={handlePhoneNumberChange}
           error={Boolean(phoneNumberFieldError)}
           errorText={phoneNumberFieldError}
-          key="phone"
         />
         <TextField
           className="input-field"
@@ -190,7 +231,6 @@ export function BasicUserInformationStep() {
           error={Boolean(phoneNumberFieldError)}
           errorText={birthdateFieldError}
           supportingText="mm/dd/yyyy"
-          key="bd"
         />
       </Column>
     </AuthCard>

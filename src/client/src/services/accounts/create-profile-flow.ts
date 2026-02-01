@@ -1,6 +1,6 @@
+import {sendRequest} from "@infrastructure/http-client";
+import type {CreateProfileEndpointSignature} from "@services/accounts/account-endpoint-signatures";
 import {createStore} from "free-state";
-import {sendRequest} from "@infrastructure/http-client.ts";
-import type {CreateProfileEndpointSignature} from "@services/accounts/account-endpoint-signatures.ts";
 
 export type CreateProfileFlowPageStep = "info" | "success";
 
@@ -85,6 +85,7 @@ export async function submitUserInfo() {
       birthdate,
       phoneNumber: phoneNumber?.number,
     },
+    secure: true,
   });
 
   return response.status === "SUCCESS";

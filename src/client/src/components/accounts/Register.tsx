@@ -1,17 +1,10 @@
-import {
-  Alert,
-  Button,
-  Column,
-  Row,
-  TextField,
-  Typography,
-} from "@affine-ui/react/components";
-import {
-  type ChangeEventHandler,
-  type SubmitEventHandler,
-  useMemo,
-} from "react";
-import { useSnapshot, useTransform } from "@free-state/react";
+import {Alert, Button, Column, Row, TextField, Typography,} from "@affine-ui/react/components";
+import {AuthFormCard} from "@components/accounts/AuthCard";
+import type {EmailMessageEvent} from "@components/accounts/email-message-event";
+import {CheckCircleIcon} from "@components/icons/CheckCircleIcon";
+import {XCircleIcon} from "@components/icons/XCircleIcon";
+import {useSnapshot, useTransform} from "@free-state/react";
+import {useServerEvents} from "@infrastructure/server-event-hook";
 import {
   type PasswordFieldValidationState,
   passwordIsValid,
@@ -20,12 +13,9 @@ import {
   submitEmail,
   submitPassword,
 } from "@services/accounts/register";
-import { useNavigate } from "react-router";
-import { CheckCircleIcon } from "@components/icons/CheckCircleIcon.tsx";
-import { XCircleIcon } from "@components/icons/XCircleIcon.tsx";
-import { AuthFormCard } from "@components/accounts/AuthCard.tsx";
-import { useServerEvents } from "@infrastructure/server-event-hook.ts";
-import type { EmailMessageEvent } from "@components/accounts/email-message-event.ts";
+import {createSignInRoute} from "@services/accounts/sign-in";
+import {type ChangeEventHandler, type SubmitEventHandler, useMemo,} from "react";
+import {Link, useNavigate} from "react-router";
 
 const passwordHasUppercaseRegex = /^((?=.*[A-Z])).+$/;
 const passwordHasLowercaseRegex = /^((?=.*[a-z])).+$/;
@@ -326,9 +316,17 @@ function VerificationStep() {
 
 function RegisterSuccessStep() {
   return (
-    <Column gap={8}>
-      <Typography variant="display">Success</Typography>
-      <Typography>Your account has been created.</Typography>
+    <Column gap={32}>
+      <Column gap={8}>
+        <Typography variant="display">Success</Typography>
+        <Typography>Your account has been created.</Typography>
+      </Column>
+      <Row gap={4}>
+        <Button to="/" component={Link} variant="text">Home page</Button>
+        <Button to={createSignInRoute('identity')} component={Link} variant="tonal">
+          Sign in now
+        </Button>
+      </Row>
     </Column>
   );
 }
@@ -357,6 +355,7 @@ export function Register() {
         <Alert
           title={state.notification.title}
           color={state.notification.severity}
+          variant="tonal"
         >
           {state.notification.message}
         </Alert>

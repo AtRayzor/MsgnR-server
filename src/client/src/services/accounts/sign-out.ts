@@ -1,6 +1,6 @@
-import {resetUserState, userStore} from "@services/accounts/account-loaders.ts";
-import { sendRequest } from "@infrastructure/http-client.ts";
-import type { SignOutEndpointSignature } from "@services/accounts/account-endpoint-signatures.ts";
+import {sendRequest} from "@infrastructure/http-client";
+import type {SignOutEndpointSignature} from "@services/accounts/account-endpoint-signatures";
+import {resetUserState, userStore} from "@services/accounts/account-loaders";
 
 export async function handleSignOut() {
   const state = userStore.getProxy();

@@ -1,7 +1,7 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import App from './App.tsx'
-import {bootstrapUserState} from "@services/accounts/account-loaders.ts";
+import {bootstrapUserState} from "@services/accounts/account-loaders";
+import {StrictMode} from 'react'
+import {createRoot} from 'react-dom/client'
+import App from "./App";
 
 
 bootstrapApp();

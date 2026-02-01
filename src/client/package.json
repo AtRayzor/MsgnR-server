@@ -12,7 +12,7 @@
   "dependencies": {
     "@affine-ui/react": "0.1.0-alpha0.4.5",
     "@free-state/react": "^0.1.0-alpha2.1.1",
-    "free-state": "^0.1.0-alpha0.2.10",
+    "free-state": "^0.1.0-alpha1.0.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-icons": "^5.5.0",

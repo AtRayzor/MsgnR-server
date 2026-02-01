@@ -1,12 +1,9 @@
-import { createStore } from "free-state";
-import { sendRequest } from "@infrastructure/http-client.ts";
-import type { SignInEndpointSignature } from "@services/accounts/account-endpoint-signatures.ts";
-import type { NotificationInfo } from "@core/types/notification-info.ts";
-import type { SignInEndpointResponseModel } from "@services/accounts/account-models.ts";
-import {
-  startUserStateLoaders,
-  userStore,
-} from "@services/accounts/account-loaders.ts";
+import type {NotificationInfo} from "@core/types/notification-info";
+import {sendRequest} from "@infrastructure/http-client";
+import type {SignInEndpointSignature} from "@services/accounts/account-endpoint-signatures";
+import {startUserStateLoaders, userStore,} from "@services/accounts/account-loaders";
+import type {SignInEndpointResponseModel} from "@services/accounts/account-models";
+import {createStore} from "free-state";
 
 export type SignInFlowStep = "identity" | "password" | "success";
 
@@ -28,6 +25,12 @@ export interface SignInPageState {
   passwordFieldError?: string;
   passwordAccepted?: string;
   notification?: NotificationInfo;
+}
+
+const SIGN_IN_ROUTE_BASE = "/public/auth/sign-in";
+
+export function createSignInRoute(step: SignInFlowStep){
+  return `${SIGN_IN_ROUTE_BASE}/${step}`;
 }
 
 export const signInPageStore = createStore<SignInPageState>({});
@@ -71,6 +74,7 @@ export async function submitSignInPassword() {
   if (response.status !== "FAILURE" && response.statusCode === 200) {
     updateUserState(response.payload);
     startUserStateLoaders();
+    signInPageStore.update({});
     return true;
   }
 

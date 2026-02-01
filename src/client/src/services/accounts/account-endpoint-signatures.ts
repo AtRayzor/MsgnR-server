@@ -1,4 +1,4 @@
-import type {EndpointSignature} from "@infrastructure/EndpointSignature.ts";
+import type {EndpointSignature} from "@infrastructure/EndpointSignature";
 import type {
     CreateProfileEndpointRequestModel,
     CreateProfileEndpointResponseModel,
@@ -7,7 +7,7 @@ import type {
     RegistrationEndpointModel,
     SignInEndpointRequestModel,
     SignInEndpointResponseModel
-} from "@services/accounts/account-models.ts";
+} from "@services/accounts/account-models";
 
 export interface RegistrationEndpointSignature extends EndpointSignature {
     apiRoute: `/registration`;
@@ -35,6 +35,7 @@ export interface CreateProfileEndpointSignature extends EndpointSignature{
     method: "POST";
     request: CreateProfileEndpointRequestModel;
     response: CreateProfileEndpointResponseModel;
+    secure: true,
 }
 
 export interface RefreshTokensEndpointSignature extends EndpointSignature{

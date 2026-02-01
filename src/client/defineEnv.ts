@@ -1,5 +1,5 @@
 import "globals";
-import type {EnvConfigurations} from "./config.ts";
+import type {EnvConfigurations} from "./config";
 
 export function defineEnv(): EnvConfigurations {
   const env = process.env;

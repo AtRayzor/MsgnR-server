@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import {useEffect} from "react";
 
 export interface ServerEventCallbacks<Event, Error = unknown> {
   onEvent?: (event: Event) => void | Promise<void>;

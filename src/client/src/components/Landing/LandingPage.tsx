@@ -1,5 +1,5 @@
 import "./landing-page.scss";
-import { TopNavbar } from "@components/common/TopNavbar.tsx";
+import {TopNavbar} from "@components/common/TopNavbar";
 
 export function LandingPage() {
   return (

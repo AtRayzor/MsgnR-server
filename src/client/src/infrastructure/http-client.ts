@@ -1,10 +1,6 @@
-import type {
-  EndpointRequestParams,
-  EndpointResponse,
-  EndpointSignature,
-} from "./EndpointSignature.ts";
-import type { ProblemDetails } from "@core/types/ProblemDetails.ts";
-import { userStore } from "@services/accounts/account-loaders.ts";
+import type {ProblemDetails} from "@core/types/ProblemDetails";
+import {userStore} from "@services/accounts/account-loaders";
+import type {EndpointRequestParams, EndpointResponse, EndpointSignature,} from "./EndpointSignature";
 
 type HttpRequestParams<Signature extends EndpointSignature> =
   EndpointRequestParams<Signature> &

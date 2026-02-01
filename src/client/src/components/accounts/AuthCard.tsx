@@ -1,6 +1,6 @@
 import "./auth-card.scss";
-import { type FormEventHandler, type ReactNode } from "react";
-import { Card, Column, Row, Typography } from "@affine-ui/react/components";
+import {Card, Column, Row, Typography} from "@affine-ui/react/components";
+import {type FormEventHandler, type ReactNode} from "react";
 
 interface AuthCardPropsBase {
   title?: string;
