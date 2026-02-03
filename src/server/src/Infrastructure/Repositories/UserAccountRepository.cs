@@ -2,7 +2,6 @@ using Fyxr.Server.Infrastructure.Extensions.Upsert;
 using MessageR.Server.Core;
 using MessageR.Server.Core.Accounts;
 using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Utils;
 using MessageR.Server.Core.Values;
 using MessageR.Server.Domain.Accounts;
 using MessageR.Server.Infrastructure.Db;
@@ -59,6 +58,7 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
             GivenName = aggregateRoot.Profile?.Name.GivenName,
             FamilyName = aggregateRoot.Profile?.Name.FamilyName,
             DisplayName = aggregateRoot.Profile?.DisplayName.Value,
+            Birthdate = aggregateRoot.Profile?.Birthdate.Value,
             PhoneCountryCode = aggregateRoot.Profile?.PhoneNumber?.CountryCode,
             PhoneAreaCode = aggregateRoot.Profile?.PhoneNumber?.AreaCode,
             SubscriberNumber = aggregateRoot.Profile?.PhoneNumber?.SubscriberNumber,
@@ -68,13 +68,13 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
         {
             case AccountStatus.Active:
             {
-                account.ActivatedAt = timeData?.ActivatedAt ?? DateTime.UtcNow;
+                account.ActivatedAt = timeData?.ActivatedAt ?? DateTimeOffset.UtcNow;
                 account.SuspendedAt = null;
                 break;
             }
             case AccountStatus.Suspended:
             {
-                account.SuspendedAt = timeData?.SuspendedAt ?? DateTime.UtcNow;
+                account.SuspendedAt = timeData?.SuspendedAt ?? DateTimeOffset.UtcNow;
                 break;
             }
         }
@@ -96,10 +96,10 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
                 Id = tokenId,
                 AccountId = aggregateRoot.Id.Value,
                 Token = tokenValue,
-                RevokedAt = isRevoked ? DateTime.UtcNow.ToUnspecified() : null,
-                IssuedAt = issuedAt.ToUnspecified(),
-                ExpiresAt = expiresAt.ToUnspecified(),
-                UsedAt = wasUsed ? DateTime.UtcNow.ToUnspecified() : null,
+                RevokedAt = isRevoked ? DateTimeOffset.UtcNow : null,
+                IssuedAt = ((DateTimeOffset)issuedAt).ToUniversalTime(),
+                ExpiresAt = ((DateTimeOffset)expiresAt).ToUniversalTime(),
+                UsedAt = wasUsed ? DateTimeOffset.UtcNow : null,
             };
 
             await dbContext.RefreshTokens.AddOrUpdateAsync(
@@ -135,7 +135,6 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
                         e.UpdatedAt,
                         e.Id,
                         e.UserId,
-                        e.ProfileId,
                         e.AccountNumber,
                     })
         );
@@ -176,7 +175,7 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
             UserCredentialsId.Create(userId),
             [],
             emailValue,
-            DetermineAccountStatus(activatedAt, suspendedAt),
+            DetermineAccountStatus(activatedAt?.DateTime, suspendedAt?.DateTime),
             DetermineEmailStatus(emailConfirmed, emailModified)
         );
 
@@ -216,7 +215,9 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
         }
 
         if (
-            refreshTokens.OrderBy(t => t.ExpiresAt).LastOrDefault(t => t.AccountId == aggRoot.Id.Value) is
+            refreshTokens
+                .OrderBy(t => t.ExpiresAt)
+                .LastOrDefault(t => t.AccountId == aggRoot.Id.Value) is
             {
                 Id: var tokenId,
                 Token: { } token,
@@ -230,10 +231,10 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
             aggRoot.SetRefreshToken(
                 tokenId,
                 token,
-                expiresAt,
-                issuedAt,
-                usedAt is not null,
-                revokedAt is not null
+                expiresAt.DateTime,
+                issuedAt.DateTime,
+                usedAt?.DateTime is not null,
+                revokedAt?.DateTime is not null
             );
         }
 
@@ -257,8 +258,8 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
 
 file sealed class AccountTimeData
 {
-    public DateTime? ActivatedAt { get; set; }
-    public DateTime? SuspendedAt { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime? UpdatedAt { get; set; }
+    public DateTimeOffset? ActivatedAt { get; set; }
+    public DateTimeOffset? SuspendedAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? UpdatedAt { get; set; }
 }

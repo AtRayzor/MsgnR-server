@@ -1,8 +1,10 @@
 using System.Linq.Expressions;
 using System.Reflection;
+using MessageR.Server.Core.Utils;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Npgsql;
 using ZLinq;
 using ZLinq.Linq;
 
@@ -79,8 +81,55 @@ internal static class UpsertCommand
         );
 
         await using var transaction = await dbContext.Database.BeginTransactionAsync();
-        await dbContext.Database.ExecuteSqlRawAsync(sqlTemplate, insertValues);
+        await dbContext.Database.ExecuteSqlRawAsync(
+            sqlTemplate,
+            TransformInsertValues(insertValues)
+        );
         await transaction.CommitAsync();
+    }
+
+    private static object[] TransformInsertValues(object[] values)
+    {
+        return TransformEnumerable(values).ToArray();
+
+        static IEnumerable<object> TransformEnumerable(object[] values)
+        {
+            foreach (var valueObj in values)
+            {
+                switch (valueObj)
+                {
+                    case NpgsqlParameter<DateTime>
+                    {
+                        ParameterName: var name,
+                        TypedValue: var dateTime
+                    }:
+                    {
+                        yield return new NpgsqlParameter<DateTime>(
+                            name,
+                            dateTime.ToUniversalTime().ToUnspecified()
+                        );
+                        continue;
+                    }
+                    case NpgsqlParameter<DateTimeOffset>
+                    {
+                        ParameterName: var name,
+                        TypedValue: { Offset: var offset } dateTimeOffset
+                    } when offset != TimeSpan.Zero:
+                    {
+                        yield return new NpgsqlParameter<DateTimeOffset>(
+                            name,
+                            dateTimeOffset.ToUniversalTime()
+                        );
+                        continue;
+                    }
+                    default:
+                    {
+                        yield return valueObj;
+                        continue;
+                    }
+                }
+            }
+        }
     }
 
     private static string Core<TEntity>(

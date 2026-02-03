@@ -211,7 +211,7 @@ public static class AuthEndpoints
         );
 
         return response.Success
-            ? Results.Ok(response.Dto)
+            ? Results.Ok(FetchUserInfoEndpointResponseModel.FromDto(response.Dto))
             : Results.Problem(response.Error.ToProblemDetails());
     }
 

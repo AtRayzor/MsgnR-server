@@ -122,6 +122,8 @@ public sealed class UserAccount : AggregateRoot<UserAccountId>
             birthdate,
             phoneNumber
         );
+
+        Credentials = Credentials with { Status = AccountStatus.Active };
     }
 
     public void SetRefreshToken(

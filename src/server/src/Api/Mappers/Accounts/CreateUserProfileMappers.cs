@@ -6,7 +6,7 @@ using MessengeR.Server.Services.Account.DTOs;
 
 namespace MessageR.Server.Api.Mappers.Accounts;
 
-public static class UserProfileMappers
+public static class CreateUserProfileMappers
 {
     extension(CreateProfileEndpointRequestModel endpointRequestModel)
     {

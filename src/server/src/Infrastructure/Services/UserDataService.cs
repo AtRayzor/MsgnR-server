@@ -76,8 +76,8 @@ file sealed class ProjectionModel
     public Guid AccountId { get; set; }
     public required string Email { get; set; }
     public required string DisplayName { get; set; }
-    public DateTime? ActivatedAt { get; set; }
-    public DateTime? SuspendedAt { get; set; }
+    public DateTimeOffset? ActivatedAt { get; set; }
+    public DateTimeOffset? SuspendedAt { get; set; }
     public bool EmailModified { get; set; }
     public bool EmailConfirmed { get; set; }
 }

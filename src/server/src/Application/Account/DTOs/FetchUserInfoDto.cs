@@ -12,7 +12,7 @@ public sealed record FetchUserInfoRequestDto(UserAccountId AccountId)
 public sealed record FetchUserInfoResponseDto(
     UserAccountId AccountId,
     Email Email,
-    DisplayName? DisplayName,
+    DisplayName DisplayName,
     AccountStatus AccountStatus,
     EmailStatus EmailStatus
 );

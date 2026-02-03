@@ -2,6 +2,7 @@ using MessageR.Server.Api.Endpoints;
 using MessageR.Server.Api.Endpoints.Account;
 using MessageR.Server.Api.ExceptionHandlers;
 using MessageR.Server.Api.Messages;
+using MessageR.Server.Api.Models;
 using MessageR.Server.Api.Services;
 using MessageR.Server.Api.Startup;
 using MessageR.Server.Infrastructure;
@@ -23,9 +24,12 @@ var clientUrl =
     builder.Configuration.GetValue<string>("ClientUrl")
     ?? throw new InvalidOperationException("The client URL is not available.");
 
-builder.Services.AddOpenApi();
-
 // Framework services
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.TypeInfoResolverChain.Add(AppJsonSerializerContext.Default);
+});
+builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddCors(options =>
 {
@@ -66,8 +70,8 @@ builder.Services.AddExceptionHandler<BadHttpRequestExceptionHandler>();
 
 var app = builder.Build();
 
-app.UseStatusCodePages();
 app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

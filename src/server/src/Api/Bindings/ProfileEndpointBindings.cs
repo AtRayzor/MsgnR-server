@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using MessageR.Server.Api.Auth;
 
 // ReSharper disable once CheckNamespace
@@ -21,7 +22,10 @@ public partial record CreateProfileEndpointRequestModel
         {
             var streamReader = new StreamReader(context.Request.Body);
             var bodyText = await streamReader.ReadToEndAsync();
-            var body = JsonSerializer.Deserialize<CreateProfileEndpointRequestBody>(bodyText);
+            var body = JsonSerializer.Deserialize<CreateProfileEndpointRequestBody>(
+                bodyText,
+                options: JsonSerializerOptions.Web
+            );
 
             return new CreateProfileEndpointRequestModel(accountId, body);
         }
