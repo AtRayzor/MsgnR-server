@@ -1,5 +1,7 @@
 using MessageR.Server.Core.PersistenceModels;
+using MessageR.Server.Domain;
 using MessageR.Server.Domain.Accounts;
+using MessageR.Server.Domain.Conversation;
 using MessageR.Server.Infrastructure.Db;
 using MessageR.Server.Infrastructure.Messaging;
 using MessageR.Server.Infrastructure.Repositories;
@@ -13,6 +15,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Primitives;
 using Microsoft.IdentityModel.Tokens;
 
 namespace MessageR.Server.Infrastructure;
@@ -53,6 +56,27 @@ public static class InfrastructureServiceRegistration
                         IssuerSigningKey = JwtService
                             .GetSigningCredentials(jwtConfig.SigningKey)
                             .Key,
+                    };
+
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnMessageReceived = context =>
+                        {
+                            if (
+                                !context.HttpContext.Request.Path.StartsWithSegments("/hub")
+                                || !context.Request.Query.TryGetValue(
+                                    "access_token",
+                                    out var accessToken
+                                )
+                            )
+                            {
+                                return Task.CompletedTask;
+                            }
+
+                            context.Token = accessToken;
+
+                            return Task.CompletedTask;
+                        },
                     };
                 });
 
@@ -119,6 +143,8 @@ public static class InfrastructureServiceRegistration
         public IServiceCollection AddDomainRepositories()
         {
             services.AddScoped<IUserAccountRepository, UserAccountRepository>();
+            services.AddScoped<IConversationRepository, ConversationRepository>();
+            services.AddScoped(typeof(IReadRepository<>), typeof(ReadRepository<>));
 
             return services;
         }

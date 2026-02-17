@@ -20,6 +20,7 @@ public class UserDataService(MessageRDbContext dbContext) : IUserDataService
             .Select(e => new ProjectionModel
             {
                 AccountId = e.Id,
+                ResourceId = e.PublicId,
                 Email = e.User!.Email!,
                 DisplayName = e.DisplayName!,
                 ActivatedAt = e.ActivatedAt,
@@ -39,6 +40,7 @@ public class UserDataService(MessageRDbContext dbContext) : IUserDataService
         return UseCaseResult.Success(
             new FetchUserInfoResponseDto(
                 UserAccountId.Create(data.AccountId),
+                AccountResourceId.Create(data.ResourceId),
                 Email.CreateValue(data.Email),
                 DisplayName.CreateValue(data.DisplayName),
                 Helpers.MapStatus(data),
@@ -74,6 +76,7 @@ file static class Helpers
 file sealed class ProjectionModel
 {
     public Guid AccountId { get; set; }
+    public Guid ResourceId { get; set; }
     public required string Email { get; set; }
     public required string DisplayName { get; set; }
     public DateTimeOffset? ActivatedAt { get; set; }

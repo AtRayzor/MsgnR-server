@@ -12,6 +12,9 @@ public class MessageRDbContext(DbContextOptions options)
     public DbSet<Account> Accounts { get; set; } = null!;
     public DbSet<Image> Images { get; set; } = null!;
     public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
+    public DbSet<Message> Messages { get; set; } = null!;
+    public DbSet<Conversation> Conversations { get; set; } = null!;
+    public DbSet<AccountConversation> AccountConversations { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

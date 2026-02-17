@@ -41,7 +41,11 @@ public static class Base64Encoding
     {
         if (input.Length is not 22)
         {
-            throw new ArgumentException("Invalid input length.");
+            throw new ArgumentException(
+                $"The string '${input}' cannot be a valid base 64 encoding of a 'Guid'"
+                    + $"because it has a length of {input.Length}."
+                    + $"The length should be 22."
+            );
         }
 
         Span<char> base64 = stackalloc char[24];
@@ -177,7 +181,21 @@ public static class Base64Encoding
         /// </summary>
         /// <param name="base64Id">The Base64-encoded identifier.</param>
         /// <returns>A new type-safe ID instance.</returns>
-        public static TId FromBase64(string base64Id) => new() { Value = Base64Decode(base64Id) };
+        public static TId FromBase64(string base64Id)
+        {
+            try
+            {
+                return new TId { Value = Base64Decode(base64Id) };
+            }
+            catch (Exception e)
+            {
+                var idName = typeof(TId).FullName;
+                throw new InvalidOperationException(
+                    $"An id of type '{idName}' could not be created.",
+                    e
+                );
+            }
+        }
 
         /// <summary>
         /// Converts the ID value to a 22-character URL-safe Base64 string.

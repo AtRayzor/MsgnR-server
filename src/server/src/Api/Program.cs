@@ -1,7 +1,13 @@
+using System.Text.Json;
+using MessageR.Server.Api.EmailMessages;
 using MessageR.Server.Api.Endpoints;
 using MessageR.Server.Api.Endpoints.Account;
+using MessageR.Server.Api.Endpoints.AddressBook;
+using MessageR.Server.Api.Endpoints.Conversations;
 using MessageR.Server.Api.ExceptionHandlers;
+using MessageR.Server.Api.Hub;
 using MessageR.Server.Api.Messages;
+using MessageR.Server.Api.Middleware;
 using MessageR.Server.Api.Models;
 using MessageR.Server.Api.Services;
 using MessageR.Server.Api.Startup;
@@ -10,6 +16,7 @@ using MessageR.Server.Startup;
 using MessageR.Server.Tools.EmailUtils;
 using MessengeR.Server.Services;
 using MessengeR.Server.Services.Account;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Scalar.AspNetCore;
 
 const string corsPolicyName = "MessageRCorsPolicy";
@@ -44,6 +51,7 @@ builder.Services.AddCors(options =>
         }
     );
 });
+builder.Services.AddSignalR();
 
 // Local lib services
 builder.Services.AddAppAuthentication();
@@ -64,12 +72,17 @@ builder.Services.AddDefaultTasks();
 builder.Services.AddDataServices();
 
 // Local services
+builder.Services.AddAppMiddleware();
 builder.Services.AddSingleton<IBaseUrlProvider, BaseUrlProvider>();
 builder.Services.AddHostedService<PreStartupService>();
 builder.Services.AddExceptionHandler<BadHttpRequestExceptionHandler>();
+builder.Services.AddExceptionHandler<ServerErrorExceptionHandler>();
+builder.Services.AddSingleton<IConnectionTracker, InMemoryConnectionTracker>();
+builder.Services.AddSingleton<IGroupTracker, InMemoryGroupTracker>();
 
 var app = builder.Build();
 
+app.UseAppLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -83,6 +96,9 @@ if (app.Environment.IsDevelopment())
 app.UseCors(corsPolicyName);
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapHub<MessageRHub>("/hub").RequireAuthorization();
 app.ApiEndpoints.MapAuthEndpoints();
+app.ApiEndpoints.MapConversationEndpoints();
+app.ApiEndpoints.MapContactsEndpoints();
 
 app.Run();

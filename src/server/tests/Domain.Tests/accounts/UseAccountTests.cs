@@ -1,8 +1,10 @@
+using System;
 using AwesomeAssertions;
 using MessageR.Server.Core;
 using MessageR.Server.Core.Accounts;
 using MessageR.Server.Core.Values;
 using MessageR.Server.Domain.Accounts;
+using Xunit;
 
 namespace MessageR.Server.Domain.Tests.accounts;
 
@@ -21,8 +23,11 @@ public class UseAccountTests
 
         const ulong accountNumber = 000000000012;
         var userAccountId = UserAccountId.New();
-        var userAccount = UserAccount.Create(userAccountId, accountNumber, credentials);
+        var resourceId = AccountResourceId.New();
+        var userAccount = UserAccount.Create(userAccountId, resourceId, accountNumber, credentials);
 
+        userAccount.Id.Should().Be(userAccountId);
+        userAccount.ResourceId.Should().Be(resourceId);
         userAccount.AccountNumber.Should().Be(accountNumber);
         userAccount.Credentials.Should().BeEquivalentTo(credentials);
         userAccount.Profile.Should().BeNull();
@@ -51,7 +56,14 @@ public class UseAccountTests
 
         const ulong accountNumber = 000000000012;
         var userAccountId = UserAccountId.New();
-        var userAccount = UserAccount.Create(userAccountId, accountNumber, credentials, profile);
+        var accountResourceId = AccountResourceId.New();
+        var userAccount = UserAccount.Create(
+            userAccountId,
+            accountResourceId,
+            accountNumber,
+            credentials,
+            profile
+        );
 
         userAccount.Id.Should().Be(userAccountId);
         userAccount.AccountNumber.Should().Be(accountNumber);
@@ -322,6 +334,7 @@ public class UseAccountTests
     {
         var account = UserAccount.Create(
             UserAccountId.New(),
+            AccountResourceId.New(),
             1032,
             UserAccountFactory.CreateCredentials() with
             {
@@ -403,6 +416,7 @@ public class UseAccountTests
     {
         var account = UserAccount.Create(
             UserAccountId.New(),
+            AccountResourceId.New(),
             1032,
             UserAccountFactory.CreateCredentials() with
             {

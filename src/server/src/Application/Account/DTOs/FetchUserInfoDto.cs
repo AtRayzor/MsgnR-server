@@ -11,6 +11,7 @@ public sealed record FetchUserInfoRequestDto(UserAccountId AccountId)
 
 public sealed record FetchUserInfoResponseDto(
     UserAccountId AccountId,
+    AccountResourceId ResourceId,
     Email Email,
     DisplayName DisplayName,
     AccountStatus AccountStatus,

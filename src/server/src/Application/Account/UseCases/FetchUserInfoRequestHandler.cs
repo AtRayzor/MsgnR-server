@@ -23,6 +23,7 @@ public class FetchUserInfoRequestHandler(IUserDataService dataService)
         return UseCaseResult.Success(
             new FetchUserInfoResponseDto(
                 response.Dto.AccountId,
+                response.Dto.ResourceId,
                 response.Dto.Email,
                 response.Dto.DisplayName,
                 response.Dto.AccountStatus,

@@ -1,0 +1,26 @@
+@using MessageR.Server.Core.Utils
+@inherits MessageR.Server.Api.Messages.AccountMessageComponentBase<MessengeR.Server.Services.Account.VerifyAccountMessageModel>
+
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html" charset="UTF-8"/>
+</head>
+<body>
+<header>
+    <h1 style="font-size: 24px;font-weight: 700">Confirm your Fyxr account.</h1>
+</header>
+<main style="display: flex;">
+    <form method="post" action="@MessageModel.Href">
+        <div style="display: flex;flex-direction: column;gap: 16px;">
+            <p>Click the button below to confirm your email address.</p>
+            <button type="submit" style="@LinkStyle">
+                Confirm email
+            </button>
+            <p>
+                If you didn't expect this email, you can safely ignore it.
+            </p>
+        </div>
+    </form>
+</main>
+</body>
+</html>

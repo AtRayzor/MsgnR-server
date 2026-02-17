@@ -68,6 +68,9 @@ namespace MessageR.Server.Infrastructure.Migrations
                     b.Property<Guid?>("ProfileId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("SubscriberNumber")
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
@@ -85,10 +88,64 @@ namespace MessageR.Server.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("PublicId");
+
                     b.HasIndex("UserId")
                         .IsUnique();
 
                     b.ToTable("Accounts");
+                });
+
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.AccountConversation", b =>
+                {
+                    b.Property<Guid>("AccountResourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("AccountResourceId", "ConversationId");
+
+                    b.HasIndex("ConversationId");
+
+                    b.HasIndex("AccountResourceId", "ConversationId");
+
+                    b.ToTable("AccountConversations");
+                });
+
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Conversation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("GroupName")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OwnerAccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .ValueGeneratedOnUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId")
+                        .IsUnique();
+
+                    b.HasIndex("OwnerAccountId");
+
+                    b.ToTable("Conversations");
                 });
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Image", b =>
@@ -139,6 +196,48 @@ namespace MessageR.Server.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Images");
+                });
+
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Message", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTimeOffset?>("EditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SenderAccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .ValueGeneratedOnUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConversationId");
+
+                    b.HasIndex("SenderAccountId");
+
+                    b.ToTable("Messages");
                 });
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.RefreshToken", b =>
@@ -383,6 +482,38 @@ namespace MessageR.Server.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.AccountConversation", b =>
+                {
+                    b.HasOne("MessageR.Server.Core.PersistenceModels.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountResourceId")
+                        .HasPrincipalKey("PublicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MessageR.Server.Core.PersistenceModels.Conversation", "Conversation")
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Conversation");
+                });
+
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Conversation", b =>
+                {
+                    b.HasOne("MessageR.Server.Core.PersistenceModels.Account", "OwnerAccount")
+                        .WithMany("OwnedConversations")
+                        .HasForeignKey("OwnerAccountId")
+                        .HasPrincipalKey("PublicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OwnerAccount");
+                });
+
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Image", b =>
                 {
                     b.HasOne("MessageR.Server.Core.PersistenceModels.Account", "Account")
@@ -390,6 +521,25 @@ namespace MessageR.Server.Infrastructure.Migrations
                         .HasForeignKey("MessageR.Server.Core.PersistenceModels.Image", "AccountId");
 
                     b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Message", b =>
+                {
+                    b.HasOne("MessageR.Server.Core.PersistenceModels.Conversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MessageR.Server.Core.PersistenceModels.Account", "SenderAccount")
+                        .WithMany()
+                        .HasForeignKey("SenderAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("SenderAccount");
                 });
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.RefreshToken", b =>
@@ -456,9 +606,16 @@ namespace MessageR.Server.Infrastructure.Migrations
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Account", b =>
                 {
+                    b.Navigation("OwnedConversations");
+
                     b.Navigation("ProfilePhoto");
 
                     b.Navigation("RefreshTokens");
+                });
+
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Conversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.User", b =>

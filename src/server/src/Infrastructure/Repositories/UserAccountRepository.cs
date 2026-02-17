@@ -52,6 +52,7 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
         var account = new Account
         {
             Id = aggregateRoot.Id.Value,
+            PublicId = aggregateRoot.ResourceId.Value,
             AccountNumber = (long)aggregateRoot.AccountNumber,
             UserId = aggregateRoot.Credentials.Id.Value,
             ProfileId = aggregateRoot.Profile?.Id.Value,
@@ -151,6 +152,7 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
             await queryable.SingleOrDefaultAsync()
             is not {
                 Id: var id,
+                PublicId: var resourceId,
                 AccountNumber: > 0 and var accountNumber,
                 CreatedAt: var createdAt,
                 ActivatedAt: var activatedAt,
@@ -180,7 +182,12 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
         );
 
         var accountId = UserAccountId.Create(id);
-        var aggRoot = UserAccount.Create(accountId, (ulong)accountNumber, credentials);
+        var aggRoot = UserAccount.Create(
+            accountId,
+            AccountResourceId.Create(resourceId),
+            (ulong)accountNumber,
+            credentials
+        );
 
         if (
             account is

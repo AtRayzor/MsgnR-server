@@ -18,6 +18,9 @@ public static class TypeSafeIdExtensions
         /// <param name="value">The underlying value to wrap.</param>
         /// <returns>A new identifier instance with <paramref name="value"/> assigned.</returns>
         public static TId Create(TValue value) => new() { Value = value };
+
+        public static TId? CreateOrNull(TValue? value) =>
+            value is not null ? new TId { Value = value } : default;
     }
 
     /// <summary>

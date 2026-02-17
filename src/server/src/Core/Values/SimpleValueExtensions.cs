@@ -7,5 +7,8 @@ public static class SimpleValueExtensions
         where T : notnull
     {
         public static TValue CreateValue(T value) => new() { Value = value };
+
+        public static TValue? CreateValueOrNull(T? value) =>
+            value is not null ? new TValue { Value = value } : default;
     }
 }

@@ -7,21 +7,11 @@ namespace MessageR.Server.Domain.Accounts;
 
 public sealed class UserAccount : AggregateRoot<UserAccountId>
 {
-    private UserAccount(
-        UserAccountId id,
-        ulong accountNumber,
-        UserCredentials credentials,
-        UserProfile? profile = null,
-        UserSecurityToken? refreshToken = null
-    )
-        : base(id)
-    {
-        AccountNumber = accountNumber;
-        Credentials = credentials;
-        Profile = profile;
-    }
+    private UserAccount(UserAccountId id)
+        : base(id) { }
 
-    public ulong AccountNumber { get; }
+    public AccountResourceId ResourceId { get; private init; }
+    public ulong AccountNumber { get; private init; }
 
     public UserProfile? Profile { get; private set; }
 
@@ -34,24 +24,41 @@ public sealed class UserAccount : AggregateRoot<UserAccountId>
 
     public static UserAccount Create(
         UserAccountId id,
+        AccountResourceId resourceId,
         ulong accountNumber,
         UserCredentials credentials,
         UserSecurityToken? refreshToken = null
-    ) => new(id, accountNumber, credentials);
+    ) =>
+        new(id)
+        {
+            ResourceId = resourceId,
+            AccountNumber = accountNumber,
+            Credentials = credentials,
+            RefreshToken = refreshToken,
+        };
 
     public static UserAccount Create(
         UserAccountId id,
+        AccountResourceId resourceId,
         ulong accountNumber,
         UserCredentials credentials,
         UserProfile userProfile,
         UserSecurityToken? refreshToken = null
-    ) => new(id, accountNumber, credentials, userProfile);
+    ) =>
+        new(id)
+        {
+            ResourceId = resourceId,
+            AccountNumber = accountNumber,
+            Credentials = credentials,
+            Profile = userProfile,
+            RefreshToken = refreshToken,
+        };
 
     public static UserAccount New(UserCredentials credentials) =>
-        new(UserAccountId.New(), 0, credentials);
+        Create(UserAccountId.New(), AccountResourceId.New(), 0, credentials);
 
     public static UserAccount New(UserCredentials credentials, UserProfile userProfile) =>
-        new(UserAccountId.New(), 0, credentials, userProfile);
+        Create(UserAccountId.New(), AccountResourceId.New(), 0, credentials, userProfile);
 
     public void UpdateStatuses(AccountStatus status, EmailStatus emailStatus)
     {
