@@ -1,4 +1,5 @@
-import { createStore } from "free-state";
+import {createStore} from "free-state";
+import type {NavigateFunction} from "react-router";
 
 export type AppStatus = "Loading" | "Loaded" | "Faulted";
 
@@ -12,6 +13,7 @@ export interface LoadingAppState extends AppStateBase {
 
 export interface LoadedAppState extends AppStateBase {
   status: "Loaded";
+  navigate?: NavigateFunction | null;
 }
 
 export interface FaultedAppState {

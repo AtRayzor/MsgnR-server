@@ -1,0 +1,33 @@
+@scope (.messagesPageScope) {
+  .page-layout {
+    display: grid;
+    grid-template-columns: min-content 1fr min-content;
+    grid-template-areas: "pane-1 content-pane pane-2";
+    width: 100vw;
+    overflow: hidden;
+  }
+
+  main {
+    grid-area: content-pane;
+    width: 100%;
+  }
+
+  .pane-1, .pane-2 {
+    & > aside {
+      min-width: 220px;
+      padding-top: 44px;
+      padding-left: 32px;
+      padding-right: 32px;
+    }
+
+    background-color: var(--color-surface-container);
+  }
+
+  .pane-1 {
+    grid-area: pane-1;
+  }
+
+  .pane-2 {
+    grid-area: pane-2;
+  }
+}

@@ -27,6 +27,7 @@ export interface NewUserInfo extends UserInfoBase {
 
 export interface ActivatedUserInfo extends UserInfoBase {
   displayName: string;
+  resourceId: string;
   accountStatus: AccountStatus.ACTIVE | AccountStatus.SUSPENDED;
   emailStatus: EmailStatus.VERIFIED | EmailStatus.MODIFIED;
 }
@@ -50,8 +51,9 @@ interface UnauthenticatedUserState {
   isAuthenticated: false;
 }
 
-export type UserState = UnloadedUserState | AuthenticatedUserState | UnauthenticatedUserState;
+export type LoadedUserState = UnauthenticatedUserState | AuthenticatedUserState;
 
+export type UserState = UnloadedUserState | LoadedUserState;
 export const userStore = createStore<UserState>({ isLoaded: false });
 
 async function fetchUserInfo() {
@@ -83,6 +85,7 @@ async function fetchUserInfo() {
   const {
     displayName,
     accountId: _,
+    resourceId,
     email,
     accountStatus,
     emailStatus,
@@ -97,6 +100,7 @@ async function fetchUserInfo() {
       email,
       accountStatus,
       emailStatus,
+      resourceId,
       displayName,
     };
 

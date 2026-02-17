@@ -1,10 +1,9 @@
-import { Typography } from "@affine-ui/react/components";
-import { useSnapshot } from "@free-state/react";
-import { type UserState, userStore } from "@services/accounts/account-loaders";
-import { appStore } from "@services/common/app-store";
-import { useEffect } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router";
-import app from "../../App";
+import {Typography} from "@affine-ui/react/components";
+import {useSnapshot} from "@free-state/react";
+import {userStore,} from "@services/accounts/account-loaders";
+import {appStore} from "@services/common/app-store";
+import {useEffect} from "react";
+import {Outlet, useLocation, useNavigate} from "react-router";
 
 const userUnauthenticatedEvent = userStore.createEvent(
   (userState, previousUserState) =>
@@ -53,51 +52,6 @@ export function AppLayout() {
       userUnauthenticatedEvent.detach(handler);
     };
   }, [navigate]);
-
-  useEffect(() => {
-    const handler = (user: UserState) => {
-      if (!user.isAuthenticated) {
-        if (
-          location.pathname === "/" ||
-          location.pathname.startsWith("/public/")
-        ) {
-          return;
-        }
-
-        navigate("/");
-
-        return;
-      }
-
-      if(user.info?.emailStatus !== "Verified"){
-        return;
-      }
-
-      if (
-        user.info?.accountStatus === "Created"
-      ) {
-        if (location.pathname.startsWith("/public/auth/sign-in")) {
-          return;
-        }
-
-        navigate("/account/profile/new/info");
-      }
-
-      if(user.info?.accountStatus === "Active") {
-        if(location.pathname.startsWith("/app/messages")) {
-          return;
-        }
-
-        navigate("/app/messages");
-      }
-    };
-
-    authStatusChangeEvent.attach(handler);
-
-    return () => {
-      authStatusChangeEvent.detach(handler);
-    };
-  }, [location, navigate]);
 
   switch (status) {
     case "Loading": {

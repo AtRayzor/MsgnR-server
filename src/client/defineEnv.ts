@@ -22,5 +22,6 @@ export function defineEnv(): EnvConfigurations {
 
   return {
     API_URL: apiBase && `${apiBase}/api/v1`,
+    HUB_URL: apiBase && `${apiBase}/hub`,
   };
 }

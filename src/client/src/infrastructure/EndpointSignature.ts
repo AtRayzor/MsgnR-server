@@ -1,4 +1,4 @@
-import type {ProblemDetails} from "@core//types/ProblemDetails";
+import type { ProblemDetails } from "@core//types/ProblemDetails";
 
 export type HTTPMethod =
   | "GET"
@@ -9,10 +9,7 @@ export type HTTPMethod =
   | "OPTIONS"
   | "HEAD";
 
-export interface EndpointSignature<
-  Request = unknown,
-  Response = unknown,
-> {
+export interface EndpointSignature<Request = unknown, Response = unknown> {
   readonly apiRoute: string;
   readonly method: HTTPMethod;
   readonly secure?: boolean;
@@ -20,6 +17,7 @@ export interface EndpointSignature<
   readonly request?: Request;
   readonly response?: Response;
   readonly credentials?: "include" | "omit";
+  readonly searchParams?: Record<string, string>;
   readonly requiredHeaders?: Record<string, string>;
 }
 
@@ -29,6 +27,9 @@ export type EndpointRequestParams<Signature extends EndpointSignature> = {
 } & (Signature["request"] extends object
   ? { body: Signature["request"] }
   : { body?: Signature["request"] }) &
+  (Signature["searchParams"] extends object
+    ? { searchParams: Signature["searchParams"] }
+    : { searchParams?: Signature["searchParams"] }) &
   (Signature["credentials"] extends "include"
     ? { credentials: Signature["credentials"] }
     : { credentials?: Signature["credentials"] }) &

@@ -52,6 +52,7 @@ export interface RefreshTokensEndpointResponseModel {
 
 export interface FetchUserInfoEndpointResponseModel {
     accountId: string;
+    resourceId: string;
     email: string;
     displayName?: string;
     accountStatus: AccountStatus;

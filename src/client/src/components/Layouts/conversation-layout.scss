@@ -1,0 +1,16 @@
+@scope (.conversationLayoutScope) {
+  .layout-container {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "page chat";
+    gap: 16px;
+  }
+
+  .content-wrapper {
+    grid-area: page;
+  }
+
+  .display-wrapper {
+    grid-area: chat;
+  }
+}

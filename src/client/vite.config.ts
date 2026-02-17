@@ -5,7 +5,7 @@ import {defineEnv} from "./defineEnv";
 
 // https://vite.dev/config/
 
-const { API_URL: apiUrl } = defineEnv();
+const { API_URL: apiUrl, HUB_URL: hubUrl, } = defineEnv();
 
 export default defineConfig({
   plugins: [tsConfig(), react()],
@@ -13,6 +13,7 @@ export default defineConfig({
     port: 3005,
   },
   define: {
-    "appConfig.serverApiUrl": JSON.stringify(apiUrl)
+    "appConfig.serverApiUrl": JSON.stringify(apiUrl),
+    "appConfig.serverHubUrl": JSON.stringify(hubUrl)
   },
 });

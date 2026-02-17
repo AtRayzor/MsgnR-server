@@ -1,6 +1,11 @@
-import type {ProblemDetails} from "@core/types/ProblemDetails";
-import {userStore} from "@services/accounts/account-loaders";
-import type {EndpointRequestParams, EndpointResponse, EndpointSignature,} from "./EndpointSignature";
+import type { ProblemDetails } from "@core/types/ProblemDetails";
+import { userStore } from "@services/accounts/account-loaders";
+import * as path from "node:path";
+import type {
+  EndpointRequestParams,
+  EndpointResponse,
+  EndpointSignature,
+} from "./EndpointSignature";
 
 type HttpRequestParams<Signature extends EndpointSignature> =
   EndpointRequestParams<Signature> &
@@ -15,6 +20,7 @@ export async function sendRequest<Signature extends EndpointSignature>(
     secure,
     sendAccessToken,
     headers: includedHeaders,
+      searchParams,
     ...init
   } = req;
 
@@ -39,7 +45,7 @@ export async function sendRequest<Signature extends EndpointSignature>(
     "Content-Type": "application/json",
   } as Record<string, string>;
 
-  const url = `${appConfig.serverApiUrl}${String(route).startsWith("/") ? "" : "/"}${route}`;
+  const url = urlFactory(route, searchParams)
 
   // Only include a body if provided (and JSON-serialize it)
   const body = bodyObj !== undefined ? JSON.stringify(bodyObj) : undefined;
@@ -63,7 +69,11 @@ export async function sendRequest<Signature extends EndpointSignature>(
           return { status: "FAILURE", source: "SERVER", problem };
         }
 
-        return {status: "FAILURE", source: "CLIENT", message: "Content type not supported."}
+        return {
+          status: "FAILURE",
+          source: "CLIENT",
+          message: "Content type not supported.",
+        };
       } catch {
         return {
           status: "FAILURE",
@@ -142,4 +152,20 @@ export async function sendRequest<Signature extends EndpointSignature>(
       message: unknownErrorMessage,
     };
   }
+}
+
+function urlFactory(route: string, searchParams?: Record<string, string>) {
+  const routeString = `${appConfig.serverApiUrl}${String(route).startsWith("/") ? "" : "/"}${route}`;
+  const searchParamEntries = searchParams && Object.entries(searchParams);
+
+  if (!searchParamEntries || searchParamEntries.length === 0) {
+    return routeString;
+  }
+
+  const url = new URL(routeString);
+  for (const [key, value] of searchParamEntries) {
+    url.searchParams.set(key, value);
+  }
+
+  return url.toString();
 }

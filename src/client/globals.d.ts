@@ -8,9 +8,3 @@ declare namespace NodeJs {
     env: ProcessEnv;
   }
 }
-
-declare interface AppConfig {
-  serverApiUrl: string
-}
-
-declare const appConfig: AppConfig;
