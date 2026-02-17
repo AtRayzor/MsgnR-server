@@ -9,7 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\server\src\Api\MessageR.Server.Api.csproj" />
-    <ProjectReference Include="..\..\server\src\Hub\MessageR.Server.Hub.csproj" />
     <ProjectReference Include="..\ServiceDefaults\ServiceDefaults.csproj" />
   </ItemGroup>
   <ItemGroup>

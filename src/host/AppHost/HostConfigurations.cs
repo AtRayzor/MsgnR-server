@@ -1,6 +1,6 @@
 namespace AppHost;
 
-internal static class Configurations
+public static class HostConfigurations
 {
     public const int ServerApiPort = 5050;
     public const int ServerHubPort = 6055;
