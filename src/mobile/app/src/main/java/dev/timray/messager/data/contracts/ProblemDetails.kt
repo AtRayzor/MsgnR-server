@@ -1,5 +1,8 @@
 package dev.timray.messager.data.contracts
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class ProblemDetails(
     val type: String?,
     val title: String?,

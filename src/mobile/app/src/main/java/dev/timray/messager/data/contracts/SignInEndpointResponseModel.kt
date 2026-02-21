@@ -1,7 +1,8 @@
 package dev.timray.messager.data.contracts
 
-import dev.timray.messager.domains.accounts.EmailStatus
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class SignInEndpointResponseModel(
     val email: String,
     val accessToken: String,

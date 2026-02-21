@@ -1,42 +1,63 @@
 package dev.timray.messager.data.repositories
 
+import com.google.gson.Gson
+import dev.timray.messager.data.contracts.RefreshTokensRequestModel
+import dev.timray.messager.data.credentials.CredentialsManager
+import dev.timray.messager.data.dtos.CreateProfileEndpointResponseDto
+import dev.timray.messager.data.dtos.CreateProfileRequestDto
 import dev.timray.messager.data.dtos.FetchUserInfoResponseDto
 import dev.timray.messager.data.dtos.RefreshTokensResponseDto
-import dev.timray.messager.domains.accounts.AccountStatus
-import dev.timray.messager.domains.accounts.EmailStatus
-import kotlinx.coroutines.delay
+import dev.timray.messager.data.mappings.toDto
+import dev.timray.messager.data.mappings.toEndpointModel
+import dev.timray.messager.data.services.AuthApiService
+import okio.IOException
+import retrofit2.HttpException
 
-val isAuthenticated = false
 
-class UserRepository {
-    suspend fun getUserInfo(): RepositoryResponse<FetchUserInfoResponseDto, NetworkError> {
-        delay(5000)
-
-        if (!isAuthenticated) return RepositoryResponse.Error(
-            NetworkError.ServerError(
-                401,
-                "Unauthorized"
+class UserRepository(
+    private val authApiService: AuthApiService,
+    private val credentialsManager: CredentialsManager,
+    gson: Gson
+) : DataRepository(gson) {
+    suspend fun getUserInfo(accessToken: String): RepositoryResponse<FetchUserInfoResponseDto, RepositoryError> =
+        send {
+            RepositoryResponse.Success(
+                authApiService.fetchAccountInfo("Bearer $accessToken").toDto()
             )
-        )
+        }
 
-        val response = FetchUserInfoResponseDto(
-            accountId = "1234567890",
-            displayName = "John",
-            email = "john.mclean@examplepetstore.com",
-            resourceId = "1234567890",
-            accountStatus = AccountStatus.Active,
-            emailStatus = EmailStatus.Verified
-        )
+    suspend fun refreshTokens(): RepositoryResponse<RefreshTokensResponseDto, RepositoryError> =
+        send {
+            val refreshToken =
+                credentialsManager.refreshToken.get() ?: return@send RepositoryResponse.Error(
+                    LocalStorageError.ValueNotFound
+                )
+            val model = authApiService.refreshTokens(RefreshTokensRequestModel(refreshToken))
 
-        return RepositoryResponse.Success(response)
-    }
+            credentialsManager.refreshToken.set(model.refreshToken)
 
-    suspend fun refreshTokens(): RepositoryResponse<RefreshTokensResponseDto, NetworkError> {
-        return RepositoryResponse.Success(
-            RefreshTokensResponseDto(
-                "newAccessToken",
-                "newRefreshToken"
+            RepositoryResponse.Success(model)
+        }
+
+
+    suspend fun createProfile(
+        accessToken: String,
+        request: CreateProfileRequestDto
+    ): RepositoryResponse<CreateProfileEndpointResponseDto, RepositoryError> =
+        send {
+
+
+            val response = authApiService.createProfile(
+                "Bearer $accessToken",
+                request.toEndpointModel()
             )
-        )
-    }
+
+            return@send RepositoryResponse.Success(response)
+        }
+
+    suspend fun signOut(accessToken: String) =
+        send {
+            authApiService.requestSignOut("Bearer $accessToken")
+            RepositoryResponse.Success(Unit)
+        }
 }

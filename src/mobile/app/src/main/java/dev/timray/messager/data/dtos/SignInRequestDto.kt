@@ -1,9 +1,9 @@
 package dev.timray.messager.data.dtos
 
-import dev.timray.messager.domains.accounts.AuthStage
+import dev.timray.messager.domains.accounts.RegistrationStage
 
 class SignInRequestDto(
-    val stage: AuthStage,
+    val stage: RegistrationStage,
     val email: String?,
     val password: String?
 )

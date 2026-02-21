@@ -1,4 +1,4 @@
-package dev.timray.messager.screens.accounts
+package dev.timray.messager.screens.auth
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey

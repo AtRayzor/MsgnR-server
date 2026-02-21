@@ -1,23 +1,33 @@
 package dev.timray.messager
 
-import androidx.collection.longSetOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dev.timray.messager.data.repositories.RepositoryResponse
-import dev.timray.messager.data.repositories.UserRepository
+import dev.timray.messager.MainAppState.Loaded
+import dev.timray.messager.MainAppState.Loading
+import dev.timray.messager.domains.accounts.AccountStatus
+import dev.timray.messager.domains.accounts.EmailStatus
+import dev.timray.messager.domains.accounts.RegistrationStage
 import dev.timray.messager.domains.accounts.UserInfo
-import dev.timray.messager.navigation.Section
+import dev.timray.messager.navigation.BackstackAction
+import dev.timray.messager.navigation.MainNavigator
+import dev.timray.messager.navigation.Screen
+import dev.timray.messager.navigation.Screen.Account
+import dev.timray.messager.screens.auth.AuthScreen
+import dev.timray.messager.services.UserManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import javax.inject.Inject
 
 sealed class MainAppState {
+    object Initial : MainAppState()
     object Loading : MainAppState()
     object Error : MainAppState()
-    data class Loaded(val backstack: List<Section>, val accountState: AccountState) : MainAppState()
+    data class Loaded(val backstack: List<Screen>, val accountState: AccountState) : MainAppState()
 }
 
 
@@ -26,81 +36,81 @@ sealed class AccountState {
     data class SignedIn(val userInfo: UserInfo, val accessToken: String) : AccountState()
 }
 
-@HiltViewModel
-class MainViewModel @Inject constructor(private val userRepository: UserRepository) : ViewModel() {
+val mutex = Mutex()
 
-    private val _state: MutableStateFlow<MainAppState> = MutableStateFlow(MainAppState.Loading)
+@HiltViewModel
+class MainViewModel @Inject constructor(
+    private val userManager: UserManager,
+    val navigator: MainNavigator
+) : ViewModel() {
+
+
+    private val _state: MutableStateFlow<MainAppState> = MutableStateFlow(Loading)
     val state: StateFlow<MainAppState> get() = _state.asStateFlow()
 
     init {
-        viewModelScope.launch {
-            val currentState = _state.value
+        navigator.subscribe { currentLocation, _ ->
 
-            if (currentState is MainAppState.Loaded) {
-                return@launch
+            userManager.whenNotAuthenticated {
+                when (currentLocation) {
+                    Screen.App, is Screen.Account -> navigator.navigate(
+                        BackstackAction.ReplaceWith(
+                            Screen.Welcome
+                        )
+                    )
+
+                    else -> {}
+                }
             }
 
-            val refreshResponse = userRepository.refreshTokens()
-            when (val response = userRepository.getUserInfo()) {
-                is RepositoryResponse.Success -> {
-                    when (refreshResponse) {
-                        is RepositoryResponse.Success -> {
-                            val userInfo = UserInfo(
-                                response.data.displayName,
-                                response.data.email,
-                                response.data.resourceId,
-                                response.data.accountStatus,
-                                response.data.emailStatus
+            userManager.whenAuthenticated { user ->
+                when (currentLocation) {
+                    Screen.Welcome, is Screen.Auth -> {
+                        when (user.userInfo.emailStatus) {
+                            EmailStatus.Unverified, EmailStatus.Modified -> return@whenAuthenticated navigator.navigate(
+                                BackstackAction.ReplaceWith(Screen.Account.AccountVerification)
                             )
 
-                            _state.value = MainAppState.Loaded(
-                                accountState = AccountState.SignedIn(
-                                    userInfo = userInfo,
-                                    refreshResponse.data.accessToken
-                                ), backstack = listOf(Section.App)
-                            )
+                            else -> {}
                         }
 
-                        is RepositoryResponse.Error -> {
-                            _state.value = MainAppState.Loaded(
-                                accountState = AccountState.SignedOut,
-                                backstack = listOf(Section.Welcome)
-                            )
+                        val screen = when (user.userInfo.accountStatus) {
+                            AccountStatus.Created -> Account.Onboarding
+                            AccountStatus.Active -> Screen.App
+                            AccountStatus.Suspended -> Screen.Account.AccountSuspended
                         }
+
+                        navigator.navigate(BackstackAction.ReplaceWith(screen))
                     }
 
+                    else -> {}
                 }
 
-                is RepositoryResponse.Error -> {
-
-                    _state.value = MainAppState.Loaded(
-                        accountState = AccountState.SignedOut,
-                        backstack = listOf(Section.Welcome)
-                    )
-                }
             }
 
+            _state.update {
+                if (it is MainAppState.Loaded) it.copy(backstack = navigator.backstack) else it
+            }
+        }
+
+        userManager.subscribe {
+            navigator.navigate(BackstackAction.ReplaceWith(Screen.Welcome))
+        }
+
+        viewModelScope.launch {
+            loadInitialState()
         }
     }
 
-    fun navigateTo(section: Section) {
-        val state = _state.value
 
-        if (state !is MainAppState.Loaded) {
-            return
-        }
+    suspend fun loadInitialState() {
+        _state.value = Loading
 
-        _state.value = state.copy(backstack = state.backstack + section)
+        val userState = userManager.initializeUserState()
+
+
+        _state.value =
+            Loaded(backstack = navigator.backstack, accountState = userState)
+        navigator.navigate(BackstackAction.ReplaceWith(Screen.Welcome))
     }
-
-    fun back() {
-        val state = _state.value
-
-        if (state !is MainAppState.Loaded) {
-            return
-        }
-
-        _state.value = state.copy(backstack = state.backstack.dropLast(1))
-    }
-
 }

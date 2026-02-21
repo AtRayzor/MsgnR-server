@@ -8,11 +8,12 @@ import dev.timray.messager.domains.accounts.EmailStatus
 fun FetchUserInfoResponseModel.toDto(): FetchUserInfoResponseDto {
 
     return FetchUserInfoResponseDto(
-        accountId,
-        resourceId,
-        email,
-        displayName,
-        AccountStatus.parse(accountStatus),
-        EmailStatus.parse(emailStatus)
+        accountId = accountId,
+        resourceId = resourceId,
+        profileId = profileId,
+        email = email,
+        displayName = displayName,
+        accountStatus = AccountStatus.parse(accountStatus),
+        emailStatus = EmailStatus.parse(emailStatus)
     )
 }

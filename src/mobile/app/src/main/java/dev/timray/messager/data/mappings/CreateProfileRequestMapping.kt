@@ -1,7 +1,9 @@
 package dev.timray.messager.data.mappings
 
+import dev.timray.messager.core.time.dateFormatter
 import dev.timray.messager.data.contracts.CreateProfileEndpointRequest
 import dev.timray.messager.data.dtos.CreateProfileRequestDto
+import kotlinx.datetime.format
 import java.time.format.DateTimeFormatter
 
 fun CreateProfileRequestDto.toEndpointModel(): CreateProfileEndpointRequest {
@@ -10,6 +12,6 @@ fun CreateProfileRequestDto.toEndpointModel(): CreateProfileEndpointRequest {
         familyName,
         displayName,
         phoneNumber,
-        birthdate.format(DateTimeFormatter.ofPattern("mm/dd/yyyy"))
+        birthdate.format(dateFormatter)
     )
 }

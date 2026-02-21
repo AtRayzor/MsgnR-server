@@ -22,6 +22,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import dagger.hilt.android.AndroidEntryPoint
+import dev.timray.messager.navigation.BackstackAction
 import dev.timray.messager.navigation.sectionEntryProviderBuilder
 import dev.timray.messager.ui.theme.MessageRTheme
 
@@ -48,10 +49,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun App(modifier: Modifier = Modifier) {
     val viewModel: MainViewModel = hiltViewModel()
+    val navigator = viewModel.navigator
     val state by viewModel.state.collectAsState()
 
     when (state) {
-        is MainAppState.Loading -> {
+        is MainAppState.Initial, MainAppState.Loading -> {
             Column(
                 modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.Center,
@@ -60,18 +62,20 @@ fun App(modifier: Modifier = Modifier) {
                 CircularProgressIndicator()
             }
         }
+
         is MainAppState.Loaded -> {
             val backstack = (state as MainAppState.Loaded).backstack;
             Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
                 NavDisplay(
                     backStack = backstack,
-                    onBack = { viewModel.back() },
+                    onBack = { viewModel.navigator.navigate(BackstackAction.Pop) },
                     entryProvider = entryProvider {
                         sectionEntryProviderBuilder()
                     },
                 )
             }
         }
+
         is MainAppState.Error -> {
             Text(text = "Error")
         }

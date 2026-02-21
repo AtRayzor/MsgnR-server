@@ -12,17 +12,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.timray.messager.navigation.Section
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import dev.timray.messager.MainViewModel
+import dev.timray.messager.navigation.BackstackAction
+import dev.timray.messager.navigation.Screen
+import dev.timray.messager.screens.auth.AuthScreen
 
 @Composable
-fun Section.Welcome.Content() {
+fun Screen.Welcome.Content() {
+    val mainViewModel: MainViewModel = hiltViewModel()
+    val navigator = mainViewModel.navigator
+
     Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp), horizontalAlignment = Alignment.CenterHorizontally)  {
         Text(text = "Welcome to MessageR", style = MaterialTheme.typography.headlineLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { }) {
+            Button(onClick = {
+                navigator.navigate(BackstackAction.Push(Screen.Auth(AuthScreen.Register())))
+            }) {
                 Text(text = "Register")
             }
-            Button(onClick = {}) {
+            Button(onClick = {
+                navigator.navigate(BackstackAction.Push(Screen.Auth(AuthScreen.SignIn())))
+            }) {
                 Text(text = "Sign in")
             }
         }

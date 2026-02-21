@@ -1,7 +1,8 @@
 package dev.timray.messager.data.contracts
 
-import dev.timray.messager.domains.accounts.AuthStage
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class RegisterEndpointRequest(
     val stage: String?,
     val email: String?,

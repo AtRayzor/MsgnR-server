@@ -1,6 +1,6 @@
 package dev.timray.messager.data.dtos
 
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 data class  CreateProfileRequestDto(
     val givenName: String,
