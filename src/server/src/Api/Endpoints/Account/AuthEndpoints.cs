@@ -128,7 +128,7 @@ public static class AuthEndpoints
                     )
                 );
 
-                return Results.Ok(response.Dto);
+                return Results.NoContent();
             }
             default:
                 return Results.Problem(statusCode: 400, detail: "Invalid stage.");
