@@ -5,7 +5,6 @@ using MessageR.Server.Domain.Conversation;
 using MessageR.Server.Infrastructure.Db;
 using MessageR.Server.Infrastructure.Messaging;
 using MessageR.Server.Infrastructure.Repositories;
-using MessageR.Server.Infrastructure.Services;
 using MessengeR.Server.Services;
 using MessengeR.Server.Services.Account;
 using MessengeR.Server.Services.Account.Messaging;
@@ -145,13 +144,6 @@ public static class InfrastructureServiceRegistration
             services.AddScoped<IUserAccountRepository, UserAccountRepository>();
             services.AddScoped<IConversationRepository, ConversationRepository>();
             services.AddScoped(typeof(IReadRepository<>), typeof(ReadRepository<>));
-
-            return services;
-        }
-
-        public IServiceCollection AddDataServices()
-        {
-            services.AddScoped<IUserDataService, UserDataService>();
 
             return services;
         }

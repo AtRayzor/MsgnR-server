@@ -69,7 +69,6 @@ builder.Services.AddMessageGenerator(bld =>
     bld.AddMessageType<ResetPasswordMessageModel, PasswordResetMessage>();
 });
 builder.Services.AddDefaultTasks();
-builder.Services.AddDataServices();
 
 // Local services
 builder.Services.AddAppMiddleware();
