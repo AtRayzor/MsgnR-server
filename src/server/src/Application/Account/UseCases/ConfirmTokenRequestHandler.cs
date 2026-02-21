@@ -11,7 +11,7 @@ namespace MessengeR.Server.Services.Account.UseCases;
 
 internal sealed class ConfirmTokenRequestHandler(
     UserManager<User> userManager,
-    ChannelWriter<MessageEvent> channelWriter
+    ChannelWriter<MessageEvent?> channelWriter
 ) : IRequestHandler<ConfirmTokenRequestDto, UseCaseResult<Unit>>
 {
     public async ValueTask<UseCaseResult<Unit>> Handle(

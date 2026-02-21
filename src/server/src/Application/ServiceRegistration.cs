@@ -32,7 +32,7 @@ public static class ServiceRegistration
 
         public IServiceCollection AddMessageEventChannel()
         {
-            var channel = Channel.CreateUnbounded<MessageEvent>();
+            var channel = Channel.CreateUnbounded<MessageEvent?>();
             services.TryAddSingleton(_ => channel.Writer);
             services.TryAddSingleton(_ => channel.Reader);
 

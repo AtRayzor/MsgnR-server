@@ -176,12 +176,31 @@ public static class AuthEndpoints
             : Results.Problem(result.Error.ToProblemDetails());
     }
 
-    private static ServerSentEventsResult<MessageEvent> AccountMessageEventHandler(
-        [FromServices] ChannelReader<MessageEvent> channelReader,
+    private static ServerSentEventsResult<MessageEvent?> AccountMessageEventHandler(
+        [FromServices] ChannelReader<MessageEvent?> channelReader,
+        [FromServices] ChannelWriter<MessageEvent?> channelWriter,
         CancellationToken ct
     )
     {
-        return TypedResults.ServerSentEvents(channelReader.ReadAllAsync(ct));
+        var items = channelReader.ReadAllAsync(ct).Select(CreateSseItem);
+
+        _ = Task.Run(GeneratePing, ct);
+
+        return TypedResults.ServerSentEvents(items);
+
+        SseItem<MessageEvent?> CreateSseItem(MessageEvent? messageEvent) =>
+            messageEvent is not null
+                ? new SseItem<MessageEvent?>(messageEvent, eventType: "message")
+                : new SseItem<MessageEvent?>(null, "ping");
+
+        async Task GeneratePing()
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                await channelWriter.WriteAsync(null, ct);
+                await Task.Delay(15000, ct);
+            }
+        }
     }
 
     private static async Task<IResult> RefreshTokensRequestHandler(
