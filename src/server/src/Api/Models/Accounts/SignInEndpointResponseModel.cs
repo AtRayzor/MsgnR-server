@@ -5,5 +5,6 @@ public sealed record SignInEndpointResponseModel(
     string AccessToken,
     string Status,
     string EmailStatus,
-    string? DisplayName
+    string? DisplayName,
+    string? RefreshToken = null
 );

@@ -21,14 +21,18 @@ public static class SignInMappers
 
     extension(SignInEndpointResponseModel)
     {
-        public static SignInEndpointResponseModel FromDto(SignInResponseDto dto)
+        public static SignInEndpointResponseModel FromDto(
+            SignInResponseDto dto,
+            bool withRefreshToken = false
+        )
         {
             return new SignInEndpointResponseModel(
                 dto.Email.Value,
                 dto.AccessToken.Value,
                 dto.Status.ToString(),
                 dto.EmailStatus.ToString(),
-                dto.DisplayName?.Value
+                dto.DisplayName?.Value,
+                withRefreshToken ? dto.RefreshToken.Value : null
             );
         }
     }

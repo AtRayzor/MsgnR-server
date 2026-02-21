@@ -1,3 +1,5 @@
+using System.Net.Http.Headers;
+using System.Net.ServerSentEvents;
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using Mediator;
@@ -71,6 +73,11 @@ public static class AuthEndpoints
                 if (!response.Success)
                 {
                     return Results.Problem(response.Error.ToProblemDetails());
+                }
+
+                if (requestModel.RefreshTokenReturnMethod is not RefreshTokenReturnMethod.Cookie)
+                {
+                    return Results.Ok(SignInEndpointResponseModel.FromDto(response.Dto, true));
                 }
 
                 context.Response.Cookies.DeleteSignInDataCookie();
@@ -192,6 +199,16 @@ public static class AuthEndpoints
         if (!response.Success)
         {
             return Results.Problem(response.Error.ToProblemDetails());
+        }
+
+        if (model.RefreshTokenReturnMethod is RefreshTokenReturnMethod.Body)
+        {
+            return Results.Ok(
+                new RefreshTokensEndpointResponseModel(
+                    response.Dto.AccessToken.Value,
+                    response.Dto.RefreshToken.Value
+                )
+            );
         }
 
         context.Response.Cookies.AppendRefreshToken(response.Dto.RefreshToken.Value);
