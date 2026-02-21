@@ -10,7 +10,7 @@ public static class TypeSafeIdExtensions
     /// </summary>
     extension<TId, TValue>(TId)
         where TId : ITypeSafeId<TValue>, new()
-        where TValue : notnull
+        where TValue : struct
     {
         /// <summary>
         /// Creates a new identifier instance with the specified underlying value.
@@ -20,7 +20,7 @@ public static class TypeSafeIdExtensions
         public static TId Create(TValue value) => new() { Value = value };
 
         public static TId? CreateOrNull(TValue? value) =>
-            value is not null ? new TId { Value = value } : default;
+            value is not null ? new TId { Value = value.Value } : default;
     }
 
     /// <summary>
