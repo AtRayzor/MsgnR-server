@@ -1,5 +1,6 @@
 package dev.timray.messager.screens.auth.registration
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,161 +19,103 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
 import dev.timray.messager.components.accounts.AuthLayout
 import dev.timray.messager.components.accounts.EmailTextField
 import dev.timray.messager.components.accounts.PasswordTextField
 import dev.timray.messager.components.common.DataLoadingScreen
 import dev.timray.messager.domains.accounts.RegistrationStage
-import dev.timray.messager.screens.auth.AuthScreen
+import dev.timray.messager.navigation.PublicBackStackKey
+import dev.timray.messager.navigation.SignInBackStackKey
+import dev.timray.messager.navigation.destinations.PublicNavDestination
+import dev.timray.messager.navigation.destinations.RegistrationNavDestination
+import dev.timray.messager.navigation.destinations.SignInNavDestination
 
-
+@SuppressLint("ComposableNaming")
 @Composable
-fun AuthScreen.Register.Content() {
-    val viewModel: RegistrationScreenViewModel = hiltViewModel()
-    val state by viewModel.state.collectAsState()
-    val identityState by remember {
-        derivedStateOf {
-            IdentityState(
-                email = state.email,
-                emailError = state.emailError,
-                hasEmailError = state.hasEmailError
-            )
-        }
-    }
-    val passwordState by remember {
-        derivedStateOf {
-            RegistrationPasswordState(
-                password = state.password,
-                passwordError = state.passwordError,
-                repeatedPassword = state.repeatedPassword,
-                repeatedPasswordError = state.repeatedPasswordError,
-                hasPasswordError = state.hasPasswordError,
-                hasUppercase = state.validationState.hasUppercase,
-                hasLowerCase = state.validationState.hasLowerCase,
-                hasDigit = state.validationState.hasDigit,
-                hasSpecialChar = state.validationState.hasSpecialChar,
-                hasNoInvalidChars = state.validationState.hasNoInvalidChars,
-                hasValidLength = state.validationState.hasValidLength,
-                passwordsMatch = state.validationState.passwordsMatch
-            )
-        }
-    }
+fun EntryProviderScope<NavKey>.registrationScreens() {
+    entry<RegistrationNavDestination.Identity> { key ->
+        val viewModel = hiltViewModel<RegistrationScreenViewModel>()
+        val state = rememberRegistrationIdentityState()
 
-    AuthLayout(
-        title = "Register",
-        subtitle = stage.name,
-        actions = {
-            when (stage) {
-                RegistrationStage.Identity -> Button(onClick = {
+        RegistrationLayout(key.stage) {
+            EmailTextField(
+                value = state.email,
+                label = "Email",
+                isError = state.hasEmailError,
+                errorText = state.emailError,
+                onChange = { value -> viewModel.updateEmailField(value) },
+                onDone = {
                     viewModel.submit()
-                }) { Text("Continue") }
-
-                RegistrationStage.Password -> Button(onClick = {
+                },
+                onNext = {
                     viewModel.submit()
-                }) { Text("Submit") }
-
-                RegistrationStage.Verification -> {
                 }
+            )
+        }
 
-                RegistrationStage.Notification -> {}
+    }
+
+    entry<RegistrationNavDestination.Password> { key ->
+        val viewModel = hiltViewModel<RegistrationScreenViewModel>()
+        val state = rememberRegistrationPasswordState()
+
+        RegistrationLayout(key.stage) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                PasswordTextField(
+                    value = state.password,
+                    label = "Password",
+                    isError = state.hasPasswordError,
+                    errorText = state.passwordError,
+                    onChange = { value -> viewModel.updatePassword(value) },
+                )
+                PasswordTextField(
+                    value = state.repeatedPassword,
+                    label = "Repeat password",
+                    isError = !state.passwordsMatch,
+                    errorText = state.repeatedPasswordError,
+                    onChange = { value -> viewModel.updateRepeatedPassword(value) },
+                    onDone = { viewModel.submit() }
+                )
             }
         }
-    ) {
-        when (stage) {
-            RegistrationStage.Identity -> IdentityScreen(
-                identityState,
-                updateEmailField = { input -> viewModel.updateEmailField(input) },
-                submit = {
-                    viewModel.submit()
-                }
-            )
-
-            RegistrationStage.Password -> PasswordScreen(
-                state = passwordState,
-                updatePassword = { input -> viewModel.updatePassword(input) },
-                updateRepeatPassword = { input -> viewModel.updateRepeatedPassword(input) },
-                submit = {
-                    viewModel.submit()
-                }
-            )
-
-            RegistrationStage.Verification -> DataLoadingScreen()
-            RegistrationStage.Notification -> NotificationScreen(navigate = { option ->
-                viewModel.handleRegistrationSuccess(option)
-            }
-            )
-        }
     }
-}
 
-@Composable
-private fun IdentityScreen(
-    state: IdentityState,
-    updateEmailField: (String) -> Unit,
-    submit: KeyboardActionScope.() -> Unit
-) {
-
-    EmailTextField(
-        value = state.email,
-        label = "Email",
-        isError = state.hasEmailError,
-        errorText = state.emailError,
-        onChange = { value -> updateEmailField(value) },
-        onDone = {
-            submit()
-        },
-        onNext = {
-            submit()
-        }
-    )
-}
-
-@Composable
-private fun PasswordScreen(
-    state: RegistrationPasswordState,
-    updatePassword: (String) -> Unit,
-    updateRepeatPassword: (String) -> Unit,
-    submit: KeyboardActionScope.() -> Unit
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        PasswordTextField(
-            value = state.password,
-            label = "Password",
-            isError = state.hasPasswordError,
-            errorText = state.passwordError,
-            onChange = { value -> updatePassword(value) },
-        )
-        PasswordTextField(
-            value = state.repeatedPassword,
-            label = "Repeat password",
-            isError = !state.passwordsMatch,
-            errorText = state.repeatedPasswordError,
-            onChange = { value -> updateRepeatPassword(value) },
-            onDone = submit
-        )
+    entry<RegistrationNavDestination.Verification> {
+        Text("Please verify your email address.")
     }
-}
 
-@Composable
-private fun NotificationScreen(navigate: (RegistrationPostSuccessNavOptions) -> Unit) {
-    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Success", style = MaterialTheme.typography.displaySmall)
-                Text("Your account has been created.  Sign in to complete the onboarding process.")
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(modifier = Modifier.fillMaxWidth(), onClick = {
-                    navigate(RegistrationPostSuccessNavOptions.SignIn)
-                }) {
-                    Text("Sign in")
-                }
-                TextButton(modifier = Modifier.fillMaxWidth(), onClick = {
-                    navigate(
-                        RegistrationPostSuccessNavOptions.Welcome
-                    )
-                }) {
-                    Text("Return home")
+    entry<RegistrationNavDestination.Notification> { key ->
+        val viewModel = hiltViewModel<RegistrationScreenViewModel>()
+
+        RegistrationLayout(key.stage) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Success", style = MaterialTheme.typography.displaySmall)
+                        Text("Your account has been created.  Sign in to complete the onboarding process.")
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(modifier = Modifier.fillMaxWidth(), onClick = {
+                            viewModel.navigator.navigate {
+                                updateStack(SignInBackStackKey) { push(SignInNavDestination.Identity) }
+                            }
+
+                        }) {
+                            Text("Sign in")
+                        }
+                        TextButton(modifier = Modifier.fillMaxWidth(), onClick = {
+                            viewModel.navigator.navigate {
+                                updateStack(PublicBackStackKey) { push(PublicNavDestination.Welcome) }
+                            }
+                        }) {
+                            Text("Return home")
+                        }
+                    }
                 }
             }
         }

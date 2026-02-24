@@ -1,5 +1,11 @@
 package dev.timray.messager.screens.auth.signin
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -9,11 +15,9 @@ import dev.timray.messager.data.repositories.NetworkError
 import dev.timray.messager.data.repositories.RepositoryError
 import dev.timray.messager.domains.accounts.AuthStage
 import dev.timray.messager.domains.accounts.SignInStage
-import dev.timray.messager.navigation.BackstackAction
-import dev.timray.messager.navigation.MainNavigator
-import dev.timray.messager.navigation.Screen
-import dev.timray.messager.screens.accounts.AccountScreen
-import dev.timray.messager.screens.auth.AuthScreen
+import dev.timray.messager.navigation.Navigator
+import dev.timray.messager.navigation.SignInBackStackKey
+import dev.timray.messager.navigation.destinations.SignInNavDestination
 import dev.timray.messager.services.SignInResponse
 import dev.timray.messager.services.UserManager
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,10 +38,11 @@ internal data class SignInState(
 @HiltViewModel
 internal class SignInScreenViewModel @Inject constructor(
     private val userManager: UserManager,
-    public val navigator: MainNavigator
+    val navigator: Navigator
 ) : ViewModel() {
     private val _state: MutableStateFlow<SignInState> = MutableStateFlow(SignInState())
     val state: StateFlow<SignInState> = _state.asStateFlow()
+
 
     fun updateEmail(input: String) {
         val errorMessage = if (input.isEmpty()) "Email is required." else null
@@ -55,11 +60,14 @@ internal class SignInScreenViewModel @Inject constructor(
     }
 
     fun navigateLocal(stage: SignInStage) {
-        navigator.navigate(
-            BackstackAction.Push(
-                Screen.Auth(AuthScreen.SignIn(stage))
-            )
-        )
+        navigator.navigate {
+            updateStack(SignInBackStackKey) {
+                when(stage){
+                    SignInStage.Identity -> push(SignInNavDestination.Identity)
+                    SignInStage.Password -> push(SignInNavDestination.Password)
+                }
+            }
+        }
 
         updateState { it.copy(stage = stage) }
     }
@@ -119,4 +127,40 @@ internal class SignInScreenViewModel @Inject constructor(
         val currentState = _state.value
         _state.value = callback(currentState)
     }
+}
+
+@Composable
+fun rememberSignInIdentityState(): SignInIdentityState {
+    val viewModel = hiltViewModel<SignInScreenViewModel>()
+    val currentState by viewModel.state.collectAsState()
+
+    val derivedState by remember {
+        derivedStateOf {
+            SignInIdentityState(
+                email = currentState.email,
+                emailError = currentState.emailError,
+                errorMessage = currentState.errorMessage,
+            )
+        }
+    }
+
+    return derivedState
+}
+
+@Composable
+fun rememberSignInPasswordState(): SignInPasswordState {
+    val viewModel = hiltViewModel<SignInScreenViewModel>()
+    val currentState by viewModel.state.collectAsState()
+
+    val derivedState by remember {
+        derivedStateOf {
+            SignInPasswordState(
+                password = currentState.password,
+                passwordError = currentState.passwordError,
+                errorMessage = currentState.errorMessage
+            )
+        }
+    }
+
+    return derivedState
 }

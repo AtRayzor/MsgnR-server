@@ -3,114 +3,82 @@ package dev.timray.messager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dev.timray.messager.MainAppState.Loaded
-import dev.timray.messager.MainAppState.Loading
-import dev.timray.messager.domains.accounts.AccountStatus
-import dev.timray.messager.domains.accounts.EmailStatus
-import dev.timray.messager.domains.accounts.RegistrationStage
 import dev.timray.messager.domains.accounts.UserInfo
-import dev.timray.messager.navigation.BackstackAction
-import dev.timray.messager.navigation.MainNavigator
-import dev.timray.messager.navigation.Screen
-import dev.timray.messager.navigation.Screen.Account
-import dev.timray.messager.screens.auth.AuthScreen
+import dev.timray.messager.navigation.AccountBackStackKey
+import dev.timray.messager.navigation.AppBackStackKey
+import dev.timray.messager.navigation.NavigationState
+import dev.timray.messager.navigation.Navigator
+import dev.timray.messager.navigation.PublicBackStackKey
+import dev.timray.messager.navigation.RegistrationBackStackKey
+import dev.timray.messager.navigation.SignInBackStackKey
+import dev.timray.messager.navigation.destinations.AppNavDestination
+import dev.timray.messager.navigation.destinations.PublicNavDestination
 import dev.timray.messager.services.UserManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
 import javax.inject.Inject
 
-sealed class MainAppState {
-    object Initial : MainAppState()
-    object Loading : MainAppState()
-    object Error : MainAppState()
-    data class Loaded(val backstack: List<Screen>, val accountState: AccountState) : MainAppState()
-}
-
+data class MainAppState(
+    val navigationState: NavigationState = NavigationState(),
+    val accountState: AccountState = AccountState.SignedOut
+)
 
 sealed class AccountState {
     object SignedOut : AccountState()
     data class SignedIn(val userInfo: UserInfo, val accessToken: String) : AccountState()
 }
 
-val mutex = Mutex()
-
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val userManager: UserManager,
-    val navigator: MainNavigator
+    val navigator: Navigator
 ) : ViewModel() {
 
 
-    private val _state: MutableStateFlow<MainAppState> = MutableStateFlow(Loading)
+    private val _state: MutableStateFlow<MainAppState> = MutableStateFlow(MainAppState())
     val state: StateFlow<MainAppState> get() = _state.asStateFlow()
 
     init {
-        navigator.subscribe { currentLocation, _ ->
-
-            userManager.whenNotAuthenticated {
-                when (currentLocation) {
-                    Screen.App, is Screen.Account -> navigator.navigate(
-                        BackstackAction.ReplaceWith(
-                            Screen.Welcome
-                        )
+        userManager.subscribe { accountState ->
+            when (accountState) {
+                AccountState.SignedOut -> {
+                    navigator.setStartLocation(
+                        PublicBackStackKey,
+                        PublicNavDestination.Welcome
                     )
 
-                    else -> {}
-                }
-            }
-
-            userManager.whenAuthenticated { user ->
-                when (currentLocation) {
-                    Screen.Welcome, is Screen.Auth -> {
-                        when (user.userInfo.emailStatus) {
-                            EmailStatus.Unverified, EmailStatus.Modified -> return@whenAuthenticated navigator.navigate(
-                                BackstackAction.ReplaceWith(Screen.Account.AccountVerification)
-                            )
-
-                            else -> {}
-                        }
-
-                        val screen = when (user.userInfo.accountStatus) {
-                            AccountStatus.Created -> Account.Onboarding
-                            AccountStatus.Active -> Screen.App
-                            AccountStatus.Suspended -> Screen.Account.AccountSuspended
-                        }
-
-                        navigator.navigate(BackstackAction.ReplaceWith(screen))
-                    }
-
-                    else -> {}
+                    navigator.disallowRoutes(AccountBackStackKey, AppBackStackKey)
                 }
 
-            }
+                is AccountState.SignedIn -> {
+                    navigator.setStartLocation(
+                        AppBackStackKey,
+                        AppNavDestination
+                    )
 
-            _state.update {
-                if (it is MainAppState.Loaded) it.copy(backstack = navigator.backstack) else it
+                    navigator.disallowRoutes(
+                        PublicBackStackKey,
+                        SignInBackStackKey,
+                        RegistrationBackStackKey
+                    )
+                }
             }
-        }
-
-        userManager.subscribe {
-            navigator.navigate(BackstackAction.ReplaceWith(Screen.Welcome))
+            _state.update { it.copy(accountState = accountState) }
+            navigator.navigate { goToStart() }
         }
 
         viewModelScope.launch {
-            loadInitialState()
+            userManager.loadUserState()
         }
-    }
 
-
-    suspend fun loadInitialState() {
-        _state.value = Loading
-
-        val userState = userManager.initializeUserState()
-
-
-        _state.value =
-            Loaded(backstack = navigator.backstack, accountState = userState)
-        navigator.navigate(BackstackAction.ReplaceWith(Screen.Welcome))
+        viewModelScope.launch {
+            navigator.channel.receiveAsFlow().collect { navState ->
+                _state.update { it.copy(navigationState = navState) }
+            }
+        }
     }
 }

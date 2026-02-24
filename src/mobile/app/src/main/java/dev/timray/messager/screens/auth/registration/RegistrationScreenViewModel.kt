@@ -10,9 +10,12 @@ import dev.timray.messager.data.repositories.NetworkError
 import dev.timray.messager.data.repositories.RepositoryError
 import dev.timray.messager.domains.accounts.AuthStage
 import dev.timray.messager.domains.accounts.RegistrationStage
-import dev.timray.messager.navigation.BackstackAction
-import dev.timray.messager.navigation.MainNavigator
-import dev.timray.messager.navigation.Screen
+import dev.timray.messager.navigation.NavigationDispatcher
+import dev.timray.messager.navigation.Navigator
+import dev.timray.messager.navigation.RegistrationBackStackKey
+import dev.timray.messager.navigation.destinations.PublicNavDestination
+import dev.timray.messager.navigation.destinations.RegistrationNavDestination
+import dev.timray.messager.navigation.destinations.SignInNavDestination
 import dev.timray.messager.screens.auth.AuthScreen
 import dev.timray.messager.services.RegistrationResponse
 import dev.timray.messager.services.RegistrationService
@@ -37,7 +40,7 @@ const val passwordsDoNotMatchErrorMessage: String = "Passwords do not match."
 
 @HiltViewModel
 class RegistrationScreenViewModel @Inject constructor(
-    public val navigator: MainNavigator,
+    public val navigator: Navigator,
     private val registrationService: RegistrationService,
     private val sseClient: ServerSentEventClient
 ) :
@@ -154,18 +157,7 @@ class RegistrationScreenViewModel @Inject constructor(
     }
 
     fun handleRegistrationSuccess(navOption: RegistrationPostSuccessNavOptions) {
-        navigator.navigate(BackstackAction.Filter { key ->
-            key !is Screen.Auth
-        })
-        val navKey = when (navOption) {
-            RegistrationPostSuccessNavOptions.Welcome -> Screen.Welcome
-            RegistrationPostSuccessNavOptions.SignIn -> Screen.Auth(AuthScreen.SignIn())
-        }
-        navigator.navigate(BackstackAction.Push(navKey))
-    }
-
-    fun navigateLocal(stage: RegistrationStage) {
-        navigator.navigate(BackstackAction.Push(Screen.Auth(AuthScreen.Register(stage))))
+        navigator.navigate { listOf(PublicNavDestination.Welcome) }
     }
 
     override fun onCleared() {
@@ -190,15 +182,27 @@ class RegistrationScreenViewModel @Inject constructor(
     }
 
     private fun getStage(): RegistrationStage {
-        val currentKey = navigator.backstack.lastOrNull()
+        val currentKey = navigator.currentLocation.destination
 
-        if (currentKey !is Screen.Auth || currentKey.screen !is AuthScreen.Register) {
+        if (currentKey !is RegistrationNavDestination) {
             throw Exception("Invalid navigation key.")
         }
 
-        return currentKey.screen.stage
+        return currentKey.stage
     }
 
+    fun navigateLocal(stage: RegistrationStage) {
+        navigator.navigate {
+            updateStack(RegistrationBackStackKey) {
+                when (stage) {
+                    RegistrationStage.Identity -> push(RegistrationNavDestination.Identity)
+                    RegistrationStage.Password -> push(RegistrationNavDestination.Password)
+                    RegistrationStage.Verification -> push(RegistrationNavDestination.Verification)
+                    RegistrationStage.Notification -> push(RegistrationNavDestination.Notification)
+                }
+            }
+        }
+    }
 
     private fun handleSSE(event: MessageEvent) {
         if (!event.successful) {

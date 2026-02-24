@@ -1,5 +1,6 @@
 package dev.timray.messager.screens.auth.signin
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
@@ -13,32 +14,53 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
 import dev.timray.messager.components.accounts.AuthLayout
 import dev.timray.messager.components.accounts.EmailTextField
 import dev.timray.messager.components.accounts.PasswordTextField
 import dev.timray.messager.domains.accounts.SignInStage
-import dev.timray.messager.navigation.BackstackAction
-import dev.timray.messager.navigation.Screen
+import dev.timray.messager.navigation.SignInBackStackKey
+import dev.timray.messager.navigation.destinations.SignInNavDestination
 import dev.timray.messager.screens.auth.AuthScreen
 
-data class SignInIdentityState(
-    val email: String,
-    val emailError: String?,
-    val errorMessage: String?
-) {
-    val isError get() = emailError != null
-}
-
-data class SignInPasswordState(
-    val password: String,
-    val passwordError: String?,
-    val errorMessage: String?
-) {
-    val isError get() = passwordError != null
-}
-
+@SuppressLint("ComposableNaming")
 @Composable
-fun AuthScreen.SignIn.Content() {
+fun EntryProviderScope<NavKey>.signInScreens() {
+    entry<SignInNavDestination.Identity> {
+        val state = rememberSignInIdentityState()
+        val viewModel = hiltViewModel<SignInScreenViewModel>()
+
+        SignInLayout(it.stage) {
+            EmailTextField(
+                label = "Email",
+                value = state.email,
+                isError = state.isError,
+                errorText = state.errorMessage,
+                onChange = { viewModel.submit() }
+            )
+        }
+    }
+
+    entry<SignInNavDestination.Password> {
+        val state = rememberSignInPasswordState()
+        val viewModel = hiltViewModel<SignInScreenViewModel>()
+
+        SignInLayout(it.stage) {
+            PasswordTextField(
+                label = "Password",
+                value = state.password,
+                isError = state.isError,
+                errorText = state.passwordError,
+                onChange = { viewModel.submit() }
+            )
+        }
+    }
+}
+
+
+/*@Composable
+fun SignInScreen(stage: SignInStage) {
     val viewModel = hiltViewModel<SignInScreenViewModel>()
     val state by viewModel.state.collectAsState()
 
@@ -68,7 +90,7 @@ fun AuthScreen.SignIn.Content() {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 
                     TextButton(onClick = {
-                        viewModel.navigator.navigate(BackstackAction.Push(Screen.Auth(AuthScreen.Register())))
+                        viewModel.navigator
                     }) {
                         Text("Register")
                     }
@@ -82,7 +104,11 @@ fun AuthScreen.SignIn.Content() {
 
             SignInStage.Password -> {
                 FilledTonalButton(onClick = {
-                    viewModel.navigator.navigate(BackstackAction.Pop)
+                    viewModel.navigator.navigate {
+                        updateStack(SignInBackStackKey) {
+                            pop()
+                        }
+                    }
                 }) {
                     Text("Back")
                 }
@@ -90,7 +116,7 @@ fun AuthScreen.SignIn.Content() {
                 Button(onClick = {
                     viewModel.submit()
                 }) {
-                    Text("Back")
+                    Text("Submit")
                 }
             }
         }
@@ -107,31 +133,5 @@ fun AuthScreen.SignIn.Content() {
             )
         }
     }
-}
-
-@Composable
-private fun IdentityScreen(
-    state: SignInIdentityState,
-    onChange: (String) -> Unit
-) {
-    EmailTextField(
-        label = "Email",
-        value = state.email,
-        isError = state.isError,
-        errorText = state.errorMessage,
-        onChange = onChange
-    )
-}
-
-@Composable
-private fun PasswordScreen(state: SignInPasswordState, onChange: (String) -> Unit) {
-    PasswordTextField(
-        label = "Password",
-        value = state.password,
-        isError = state.isError,
-        errorText = state.passwordError,
-        onChange = onChange
-    )
-}
-
+}*/
 

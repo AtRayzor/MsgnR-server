@@ -1,5 +1,6 @@
 package dev.timray.messager.screens.accounts.onboarding
 
+import android.annotation.SuppressLint
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.Button
@@ -22,11 +23,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
 import dev.timray.messager.components.accounts.AuthLayout
 import dev.timray.messager.components.accounts.NameTextField
 import dev.timray.messager.components.accounts.PhoneNumberTextField
 import dev.timray.messager.core.time.dateFormatter
-import dev.timray.messager.navigation.Screen
+import dev.timray.messager.navigation.destinations.AccountNavDestination
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -35,68 +38,77 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+
+@SuppressLint("ComposableNaming")
 @Composable
-fun Screen.Account.Onboarding.Content() {
-    val viewModel = hiltViewModel<OnboardingScreenViewModel>()
-    val state by viewModel.state.collectAsState()
+fun EntryProviderScope<NavKey>.onboardingScreen() {
+    entry<AccountNavDestination.OnboardingNavDestination> {
+        val viewModel = hiltViewModel<OnboardingScreenViewModel>()
+        val state by viewModel.state.collectAsState()
 
-    AuthLayout(
-        title = "Create profile",
-        actions = {
-            Button(onClick = { viewModel.submit() }) {
-                Text("Submit")
+        AuthLayout(
+            title = "Create profile",
+            actions = {
+                Button(onClick = { viewModel.submit() }) {
+                    Text("Submit")
+                }
             }
+        ) {
+            NameTextField(
+                label = "First name",
+                value = state.givenName,
+                isError = state.givenNameHasError,
+                errorText = state.givenNameError,
+                onChange = {
+
+                    viewModel.updateGivenName(it)
+                }
+            )
+
+            NameTextField(
+                label = "Last name",
+                value = state.familyName,
+                isError = state.familyNameHasError,
+                errorText = state.familyNameError,
+                onChange = {
+                    viewModel.updateFamilyName(it)
+                }
+            )
+
+
+            NameTextField(
+                label = "Display name",
+                value = state.displayName,
+                isError = state.displayNameHasError,
+                errorText = state.displayNameError,
+                onChange = {
+                    viewModel.updateDisplayName(it)
+                }
+            )
+
+
+            PhoneNumberTextField(
+                label = "Phone number",
+                value = state.phoneNumber,
+                onChange = {
+                    viewModel.updatePhoneNumber(it)
+                }
+            )
+
+            DatePickerInput(
+                label = "Birthdate",
+                date = state.birthdate,
+                onChange = {
+                    viewModel.updateBirthdate(it)
+                }
+            )
         }
-    ) {
-        NameTextField(
-            label = "First name",
-            value = state.givenName,
-            isError = state.givenNameHasError,
-            errorText = state.givenNameError,
-            onChange = {
-
-                viewModel.updateGivenName(it)
-            }
-        )
-
-        NameTextField(
-            label = "Last name",
-            value = state.familyName,
-            isError = state.familyNameHasError,
-            errorText = state.familyNameError,
-            onChange = {
-                viewModel.updateFamilyName(it)
-            }
-        )
-
-
-        NameTextField(
-            label = "Display name",
-            value = state.displayName,
-            isError = state.displayNameHasError,
-            errorText = state.displayNameError,
-            onChange = {
-                viewModel.updateDisplayName(it)
-            }
-        )
-
-
-        PhoneNumberTextField(
-            label = "Phone number",
-            value = state.phoneNumber,
-            onChange = {
-                viewModel.updatePhoneNumber(it)
-            }
-        )
-
-        DatePickerInput(
-            label = "Birthdate",
-            date = state.birthdate,
-            onChange = {
-                viewModel.updateBirthdate(it)
-            }
-        )
     }
+}
+
+@Composable
+fun OnboardingScreen() {
+
 }
 
 object AllowedDateRange : SelectableDates {
