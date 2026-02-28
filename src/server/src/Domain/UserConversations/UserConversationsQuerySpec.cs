@@ -33,6 +33,7 @@ public class UserConversationsQuerySpec
                     GroupId.Create(c.GroupId),
                     GroupName.CreateValueOrNull(c.GroupName),
                     c.Messages.AsQueryable()
+                        .OrderBy(m => m.SentAt)
                         .Select(m => new UserConversationReadModel.LatestMessageModel(
                             ConversationMessageId.Create(m.Id),
                             MessageText.CreateValue(m.Text),

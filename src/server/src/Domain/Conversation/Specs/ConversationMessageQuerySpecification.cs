@@ -27,10 +27,10 @@ public class ConversationMessageQuerySpecification(
             e.EditedAt
         );
 
-    public OrderDirection Direction { get; } = OrderDirection.Descending;
+    public OrderDirection Direction { get; } = OrderDirection.Ascending;
 
     public Expression<Func<Message, object>> OrderBy =>
-        field ??= e => e.EditedAt == null ? e.SentAt : e.EditedAt!;
+        field ??= e => e.SentAt;
 
     public int Skip { get; } = skip;
     public int Take { get; } = take;
