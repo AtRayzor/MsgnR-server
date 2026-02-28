@@ -189,6 +189,7 @@ public abstract class MessageRHubTestsBase(AppHostFixture fixture)
                 ?? throw FailException.ForFailure("No account was found for the given user.");
 
             var singInModel = new SignInEndpointRequestModel(
+                RefreshTokenReturnMethod.Body,
                 AuthStage.Password,
                 testUser.User.Email,
                 testUser.Password
