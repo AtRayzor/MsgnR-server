@@ -24,7 +24,7 @@ class NavigatorTests {
     @Test
     fun `backstack is correctly updated when push is called`() {
         val navigator = Navigator()
-//        navigator.navigate { updateStack(RegistrationBackStackKey) { push(RegistrationNavDestination.Identity) } }
+        navigator.navigate { updateStack(RegistrationBackStackKey) { push(RegistrationNavDestination.Identity) } }
 
         assertEquals(RegistrationBackStackKey, navigator.currentLocation.backStackKey)
         assertEquals(RegistrationNavDestination.Identity, navigator.currentLocation.destination)

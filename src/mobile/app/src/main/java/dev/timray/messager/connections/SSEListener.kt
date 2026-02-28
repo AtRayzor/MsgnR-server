@@ -5,7 +5,7 @@ import com.google.gson.Gson
 import com.launchdarkly.eventsource.EventSource
 import com.launchdarkly.eventsource.StreamException
 import com.launchdarkly.eventsource.StreamIOException
-import dev.timray.messager.data.contracts.MessageEvent
+import dev.timray.messager.data.contracts.accounts.MessageEvent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 

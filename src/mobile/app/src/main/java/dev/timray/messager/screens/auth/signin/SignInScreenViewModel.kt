@@ -9,8 +9,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dev.timray.messager.data.contracts.SignInEndpointRequest
-import dev.timray.messager.data.dtos.SignInResponseDto
+import dev.timray.messager.data.contracts.accounts.SignInEndpointRequest
+import dev.timray.messager.data.dtos.accounts.SignInResponseDto
 import dev.timray.messager.data.repositories.NetworkError
 import dev.timray.messager.data.repositories.RepositoryError
 import dev.timray.messager.domains.accounts.AuthStage
@@ -23,6 +23,8 @@ import dev.timray.messager.services.UserManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -43,6 +45,18 @@ internal class SignInScreenViewModel @Inject constructor(
     private val _state: MutableStateFlow<SignInState> = MutableStateFlow(SignInState())
     val state: StateFlow<SignInState> = _state.asStateFlow()
 
+    init {
+        viewModelScope.launch {
+            navigator.channel.receiveAsFlow().collect { navigationState ->
+                val destination = navigationState.currentLocation.destination
+                if (destination !is SignInNavDestination || destination.stage == _state.value.stage) {
+                    return@collect
+                }
+                _state.update { it.copy(stage = it.stage) }
+            }
+        }
+    }
+
 
     fun updateEmail(input: String) {
         val errorMessage = if (input.isEmpty()) "Email is required." else null
@@ -62,14 +76,12 @@ internal class SignInScreenViewModel @Inject constructor(
     fun navigateLocal(stage: SignInStage) {
         navigator.navigate {
             updateStack(SignInBackStackKey) {
-                when(stage){
+                when (stage) {
                     SignInStage.Identity -> push(SignInNavDestination.Identity)
                     SignInStage.Password -> push(SignInNavDestination.Password)
                 }
             }
         }
-
-        updateState { it.copy(stage = stage) }
     }
 
     fun submit() {

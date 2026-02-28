@@ -11,6 +11,7 @@ data class NavigationState(
         destination = CommonNavDestination.Loading,
     ),
     val activeBackStack: List<NavKey> = listOf(CommonNavDestination.Loading),
+
 )
 
 

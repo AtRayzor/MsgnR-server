@@ -27,32 +27,32 @@ import dev.timray.messager.screens.auth.AuthScreen
 @SuppressLint("ComposableNaming")
 @Composable
 fun EntryProviderScope<NavKey>.signInScreens() {
-    entry<SignInNavDestination.Identity> {
+    entry<SignInNavDestination.Identity> {key ->
         val state = rememberSignInIdentityState()
         val viewModel = hiltViewModel<SignInScreenViewModel>()
 
-        SignInLayout(it.stage) {
+        SignInLayout(key.stage) {
             EmailTextField(
                 label = "Email",
                 value = state.email,
                 isError = state.isError,
                 errorText = state.errorMessage,
-                onChange = { viewModel.submit() }
+                onChange = { viewModel.updateEmail(it) }
             )
         }
     }
 
-    entry<SignInNavDestination.Password> {
+    entry<SignInNavDestination.Password> {key ->
         val state = rememberSignInPasswordState()
         val viewModel = hiltViewModel<SignInScreenViewModel>()
 
-        SignInLayout(it.stage) {
+        SignInLayout(key.stage) {
             PasswordTextField(
                 label = "Password",
                 value = state.password,
                 isError = state.isError,
                 errorText = state.passwordError,
-                onChange = { viewModel.submit() }
+                onChange = { viewModel.updatePassword(it) }
             )
         }
     }

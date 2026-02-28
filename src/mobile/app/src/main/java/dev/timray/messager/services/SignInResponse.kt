@@ -1,6 +1,6 @@
 package dev.timray.messager.services
 
-import dev.timray.messager.data.dtos.SignInResponseDto
+import dev.timray.messager.data.dtos.accounts.SignInResponseDto
 import dev.timray.messager.data.repositories.RepositoryError
 
 sealed class SignInResponse {

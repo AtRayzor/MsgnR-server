@@ -1,7 +1,7 @@
 package dev.timray.messager.data.services
 
 import com.google.gson.Gson
-import dev.timray.messager.data.contracts.ProblemDetails
+import dev.timray.messager.data.contracts.accounts.ProblemDetails
 import dev.timray.messager.data.repositories.NetworkError
 import dev.timray.messager.data.repositories.RepositoryError
 import dev.timray.messager.data.repositories.RepositoryResponse

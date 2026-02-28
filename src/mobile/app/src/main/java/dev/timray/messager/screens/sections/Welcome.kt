@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import dev.timray.messager.MainViewModel
+import dev.timray.messager.app.MainViewModel
 import dev.timray.messager.navigation.BackStackKey
 import dev.timray.messager.navigation.RegistrationBackStackKey
 import dev.timray.messager.navigation.SignInBackStackKey
@@ -53,7 +53,7 @@ fun EntryProviderScope<NavKey>.welcomeScreen() {
                 Button(onClick = {
                     navigator.navigate {
                         updateStack(SignInBackStackKey) {
-                            updateStack {
+                            updateStack(SignInBackStackKey) {
                                 push(SignInNavDestination.Identity)
                             }
                         }

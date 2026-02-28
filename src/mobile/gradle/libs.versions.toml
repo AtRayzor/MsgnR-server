@@ -22,7 +22,8 @@ gson = "2.13.2"
 preferencesDataStore = "1.2.0"
 datetime = "0.7.1"
 compose = "1.7.8"
-mockk ="1.14.9"
+mockk = "1.14.9"
+signalR = "10.0.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -56,9 +57,10 @@ okhttp3-okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref 
 okhttp3-loggging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
 launchdarkly-okhttp-eventsource = { group = "com.launchdarkly", name = "okhttp-eventsource", version.ref = "okhttp-eventsource" }
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
-kotlinx-datetime = {group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "datetime"}
-androidx-compose-material-icons-extended = { group = "androidx.compose.material", name="material-icons-extended", version.ref="compose" }
+kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "datetime" }
+androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended", version.ref = "compose" }
 mokk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
+microsoft-signalr = { group = "com.microsoft.signalr", name = "signalr", version.ref = "signalR" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

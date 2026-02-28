@@ -1,15 +1,15 @@
 package dev.timray.messager.services
 
 import com.google.gson.Gson
-import dev.timray.messager.AccountState
-import dev.timray.messager.data.contracts.RegisterEndpointRequest
-import dev.timray.messager.data.contracts.SignInEndpointRequest
+import dev.timray.messager.app.AccountState
+import dev.timray.messager.data.contracts.accounts.RegisterEndpointRequest
+import dev.timray.messager.data.contracts.accounts.SignInEndpointRequest
 import dev.timray.messager.data.credentials.CredentialsManager
-import dev.timray.messager.data.dtos.CreateProfileRequestDto
-import dev.timray.messager.data.dtos.FetchUserInfoResponseDto
-import dev.timray.messager.data.dtos.RefreshTokensResponseDto
-import dev.timray.messager.data.dtos.SignInResponseDto
-import dev.timray.messager.data.mappings.toDto
+import dev.timray.messager.data.dtos.accounts.CreateProfileRequestDto
+import dev.timray.messager.data.dtos.accounts.FetchUserInfoResponseDto
+import dev.timray.messager.data.dtos.accounts.RefreshTokensResponseDto
+import dev.timray.messager.data.dtos.accounts.SignInResponseDto
+import dev.timray.messager.data.mappings.toDTOs
 import dev.timray.messager.data.repositories.LocalStorageError
 import dev.timray.messager.data.repositories.NetworkError
 import dev.timray.messager.data.repositories.RepositoryError
@@ -38,12 +38,28 @@ class UserManager(
     private val _listeners: MutableSet<(AccountState) -> Unit> = mutableSetOf()
     private var _signInResponseDto: SignInResponseDto? = null
 
+
     val accessToken: String?
         get() {
             val currentAccountState = userAccountState
 
             return if (currentAccountState is AccountState.SignedIn) currentAccountState.accessToken else null
         }
+
+
+    fun getAuthenticatedAccountState() =
+        userAccountState.let {
+            it as? AccountState.SignedIn
+                ?: error("An unauthorized user tried to access a restricted route.")
+        }
+
+    fun getOnboardedUserInfo() =
+        getAuthenticatedAccountState().userInfo as? UserInfo.Onboarded
+            ?: error(
+                "A user tried to access a restricted route having completed the onboarding process"
+            )
+
+    fun getBearerHeaderValue() = "Bearer ${getAuthenticatedAccountState().accessToken}"
 
     suspend fun singIn(stage: AuthStage, email: String, password: String?): SignInResponse =
         try {
@@ -54,7 +70,7 @@ class UserManager(
                     password = password
                 )
             )
-            val signInResponse = SignInResponse.Success(response.toDto())
+            val signInResponse = SignInResponse.Success(response.toDTOs())
             _signInResponseDto = signInResponse.dto
 
             signInResponse
@@ -71,6 +87,7 @@ class UserManager(
             if (it !is AccountState.SignedIn) return
             val response = userRepository.signOut(it.accessToken)
             if (response !is RepositoryResponse.Success<*, *>) return
+            credentialsManager.refreshToken.remove()
             loadUserState()
         }
     }

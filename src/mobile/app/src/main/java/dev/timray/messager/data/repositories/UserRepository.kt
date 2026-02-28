@@ -1,17 +1,15 @@
 package dev.timray.messager.data.repositories
 
 import com.google.gson.Gson
-import dev.timray.messager.data.contracts.RefreshTokensRequestModel
+import dev.timray.messager.data.contracts.accounts.RefreshTokensRequestModel
 import dev.timray.messager.data.credentials.CredentialsManager
-import dev.timray.messager.data.dtos.CreateProfileEndpointResponseDto
-import dev.timray.messager.data.dtos.CreateProfileRequestDto
-import dev.timray.messager.data.dtos.FetchUserInfoResponseDto
-import dev.timray.messager.data.dtos.RefreshTokensResponseDto
-import dev.timray.messager.data.mappings.toDto
+import dev.timray.messager.data.dtos.accounts.CreateProfileEndpointResponseDto
+import dev.timray.messager.data.dtos.accounts.CreateProfileRequestDto
+import dev.timray.messager.data.dtos.accounts.FetchUserInfoResponseDto
+import dev.timray.messager.data.dtos.accounts.RefreshTokensResponseDto
+import dev.timray.messager.data.mappings.toDTOs
 import dev.timray.messager.data.mappings.toEndpointModel
 import dev.timray.messager.data.services.AuthApiService
-import okio.IOException
-import retrofit2.HttpException
 
 
 class UserRepository(
@@ -22,7 +20,7 @@ class UserRepository(
     suspend fun getUserInfo(accessToken: String): RepositoryResponse<FetchUserInfoResponseDto, RepositoryError> =
         send {
             RepositoryResponse.Success(
-                authApiService.fetchAccountInfo("Bearer $accessToken").toDto()
+                authApiService.fetchAccountInfo("Bearer $accessToken").toDTOs()
             )
         }
 

@@ -58,9 +58,14 @@ class Navigator {
         _state.disallowedBackStackKeys = keys.toList()
     }
 
+    fun disallowRoutes(provider: () -> List<BackStackKey<NavKey>>) {
+        _state.disallowedBackStackKeys = provider()
+    }
+
     fun dispatch() {
+        val publicState = _state.toState()
         navigationCoroutineScope.launch {
-            _channel.send(_state.toState())
+            _channel.send(publicState)
         }
     }
 

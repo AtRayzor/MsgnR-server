@@ -1,13 +1,13 @@
 package dev.timray.messager.data.services
 
-import dev.timray.messager.data.contracts.CreateProfileEndpointRequest
-import dev.timray.messager.data.contracts.CreateProfileEndpointResponseModel
-import dev.timray.messager.data.contracts.FetchUserInfoResponseModel
-import dev.timray.messager.data.contracts.RefreshTokensRequestModel
-import dev.timray.messager.data.contracts.RefreshTokensResponseModel
-import dev.timray.messager.data.contracts.RegisterEndpointRequest
-import dev.timray.messager.data.contracts.SignInEndpointRequest
-import dev.timray.messager.data.contracts.SignInEndpointResponseModel
+import dev.timray.messager.data.contracts.accounts.CreateProfileEndpointRequest
+import dev.timray.messager.data.contracts.accounts.CreateProfileEndpointResponseModel
+import dev.timray.messager.data.contracts.accounts.FetchUserInfoResponseModel
+import dev.timray.messager.data.contracts.accounts.RefreshTokensRequestModel
+import dev.timray.messager.data.contracts.accounts.RefreshTokensResponseModel
+import dev.timray.messager.data.contracts.accounts.RegisterEndpointRequest
+import dev.timray.messager.data.contracts.accounts.SignInEndpointRequest
+import dev.timray.messager.data.contracts.accounts.SignInEndpointResponseModel
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header

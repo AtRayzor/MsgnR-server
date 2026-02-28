@@ -1,7 +1,7 @@
 package dev.timray.messager.data.repositories
 
 import com.google.gson.Gson
-import dev.timray.messager.data.contracts.ProblemDetails
+import dev.timray.messager.data.contracts.accounts.ProblemDetails
 import okio.IOException
 import retrofit2.HttpException
 

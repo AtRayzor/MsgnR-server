@@ -178,6 +178,7 @@ public class ConversationEndpointsTests(AppHostFixture fixture)
             );
 
         var singInModel = new SignInEndpointRequestModel(
+            RefreshTokenReturnMethod.Body,
             AuthStage.Password,
             testUser.User.Email,
             testUser.Password

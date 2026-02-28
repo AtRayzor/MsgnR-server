@@ -69,6 +69,7 @@ dependencies {
     implementation(libs.retrofit2.retrofit)
     implementation(libs.retrofit2.converter.gson)
     implementation(libs.kotlinx.datetime)
+    implementation(libs.microsoft.signalr)
     testImplementation(libs.junit)
     testImplementation(libs.mokk)
     androidTestImplementation(libs.androidx.junit)

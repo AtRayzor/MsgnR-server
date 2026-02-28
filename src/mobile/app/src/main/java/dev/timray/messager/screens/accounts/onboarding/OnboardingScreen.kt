@@ -28,7 +28,7 @@ import androidx.navigation3.runtime.NavKey
 import dev.timray.messager.components.accounts.AuthLayout
 import dev.timray.messager.components.accounts.NameTextField
 import dev.timray.messager.components.accounts.PhoneNumberTextField
-import dev.timray.messager.core.time.dateFormatter
+import dev.timray.messager.utils.dateFormatter
 import dev.timray.messager.navigation.destinations.AccountNavDestination
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone

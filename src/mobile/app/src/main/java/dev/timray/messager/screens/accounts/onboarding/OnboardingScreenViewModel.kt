@@ -79,7 +79,7 @@ internal class OnboardingScreenViewModel @Inject constructor(private val userMan
     fun updateDisplayName(input: String) {
         val autoDisplayName = input.isEmpty()
         updateState {
-            val errorMessage = if (autoDisplayName) "Last name is required." else it.familyName
+            val errorMessage = if (autoDisplayName) "Last name is required." else null
             it.copy(
                 displayName = input,
                 displayNameError = errorMessage,
