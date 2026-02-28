@@ -11,5 +11,3 @@ public sealed partial record CreateConversationEndpointRequestModel(
     bool Notify,
     CreateConversationEndpointRequestBody Body
 );
-
-public sealed record CreateConversationEndpointResponseModel(string Id, string GroupId);
