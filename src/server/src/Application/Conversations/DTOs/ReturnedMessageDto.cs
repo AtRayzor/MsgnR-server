@@ -10,5 +10,6 @@ public sealed record ReturnedMessageDto(
     MessageText Text,
     DateTimeOffset SentAt,
     DateTimeOffset? EditedAt,
-    DisplayName UserDisplayName
+    DisplayName UserDisplayName,
+    MessageSenderId Id
 );

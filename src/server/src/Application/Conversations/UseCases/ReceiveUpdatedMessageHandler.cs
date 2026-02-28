@@ -55,7 +55,8 @@ public class ReceiveUpdatedMessageHandler(
                 newMessage.Text,
                 newMessage.SentAt,
                 newMessage.EditedAt,
-                readModel.SenderDisplayName
+                readModel.SenderDisplayName,
+                readModel.SenderId
             )
         );
     }

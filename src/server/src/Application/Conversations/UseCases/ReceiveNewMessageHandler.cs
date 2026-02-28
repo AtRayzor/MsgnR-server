@@ -49,7 +49,8 @@ public class ReceiveNewMessageHandler(
                 newMessage.Text,
                 newMessage.SentAt,
                 null,
-                readModel.SenderDisplayName
+                readModel.SenderDisplayName,
+                readModel.SenderId
             )
         );
     }

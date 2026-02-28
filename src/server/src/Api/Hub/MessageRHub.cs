@@ -114,6 +114,7 @@ public class MessageRHub(
                 response.Dto.ConversationId.ToBase64(),
                 response.Dto.MessageId.ToBase64(),
                 response.Dto.UserDisplayName.Value,
+                response.Dto.MessageId.ToBase64(),
                 response.Dto.Text.Value,
                 response.Dto.SentAt.ToUnixTimeMilliseconds(),
                 response.Dto.EditedAt?.ToUnixTimeMilliseconds()
