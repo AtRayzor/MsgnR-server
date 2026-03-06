@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.timray.messager.app.MainAppState
 import dev.timray.messager.domains.accounts.AccountStatus
@@ -97,7 +98,7 @@ class MainViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            navigator.channel.receiveAsFlow().collect { navState ->
+            navigator.navStateFlow.collect { navState ->
                 _state.update { it.copy(navigationState = navState) }
             }
         }

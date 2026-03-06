@@ -25,8 +25,8 @@ data class Location<D : NavKey, K : BackStackKey<D>>(
 class Navigator {
     private val _state: InternalNavigationState
     private val navigationCoroutineScope = CoroutineScope(Dispatchers.Default)
-    private val _channel = Channel<NavigationState>()
-    val channel: ReceiveChannel<NavigationState> get() = _channel
+    private val _navStateFlow = MutableSharedFlow<NavigationState>()
+    val navStateFlow: SharedFlow<NavigationState> get() = _navStateFlow
 
     /*
     *  Constructor to be used exclusively during testing to load initial state data.
@@ -65,7 +65,7 @@ class Navigator {
     fun dispatch() {
         val publicState = _state.toState()
         navigationCoroutineScope.launch {
-            _channel.send(publicState)
+            _navStateFlow.emit(publicState)
         }
     }
 
