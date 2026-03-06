@@ -47,16 +47,20 @@ internal class SignInScreenViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            navigator.channel.receiveAsFlow().collect { navigationState ->
+            navigator.navStateFlow.collect { navigationState ->
                 val destination = navigationState.currentLocation.destination
                 if (destination !is SignInNavDestination || destination.stage == _state.value.stage) {
                     return@collect
                 }
-                _state.update { it.copy(stage = it.stage) }
+                _state.update { it.copy(stage = destination.stage) }
             }
         }
-    }
 
+        val destination = navigator.currentLocation.destination
+        if (destination is SignInNavDestination && destination.stage != _state.value.stage) {
+            _state.update { it.copy(stage = destination.stage) }
+        }
+    }
 
     fun updateEmail(input: String) {
         val errorMessage = if (input.isEmpty()) "Email is required." else null
