@@ -5,6 +5,12 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xcontext-parameters")
+    }
+}
+
 android {
     namespace = "dev.timray.messager"
     compileSdk {
@@ -15,7 +21,7 @@ android {
 
     defaultConfig {
         applicationId = "dev.timray.messager"
-        minSdk = 26
+        minSdk = 35
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -53,6 +59,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material3.adaptive.navigation3)
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.compose.constraintslayout)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.lifecycle.livedata.ktx)
     implementation(libs.androidx.datastore.preferences)
@@ -64,6 +71,7 @@ dependencies {
     implementation(libs.okhttp3.loggging.interceptor)
     implementation(libs.launchdarkly.okhttp.eventsource)
     implementation(libs.gson)
+    implementation(libs.androidx.lifecycle.viewmodel.savedstate)
     ksp(libs.hilt.compiler)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.retrofit2.retrofit)

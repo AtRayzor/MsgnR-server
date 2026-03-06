@@ -5,7 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.SceneStrategy
 import dev.timray.messager.app.currentOrThrow
-import dev.timray.messager.app.localNavLocation
+import dev.timray.messager.app.LocalNavLocation
 import dev.timray.messager.navigation.AppBackStackKey
 import dev.timray.messager.navigation.BackStackKey
 
@@ -19,7 +19,7 @@ fun sceneStrategyFactory(key: BackStackKey<*>): SceneStrategy<NavKey> {
 
 @Composable
 fun rememberSceneStrategy(): SceneStrategy<NavKey> {
-    val location = localNavLocation.currentOrThrow
+    val location = LocalNavLocation.currentOrThrow
 
     return remember(location.backStackKey) {
         sceneStrategyFactory(location.backStackKey)

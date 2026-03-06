@@ -5,6 +5,7 @@ data class MessagesQueryResponseDto(
     val text: String,
     val senderId: String,
     val senderName: String?,
-    val sentAt: String,
+    val sentAtDate: String,
+    val sentAtTime: String,
     val editedAt: String?,
 )

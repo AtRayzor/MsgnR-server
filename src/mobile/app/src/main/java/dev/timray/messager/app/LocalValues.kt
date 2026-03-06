@@ -6,18 +6,22 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.compositionLocalOf
 import dev.timray.messager.domains.accounts.UserInfo
 import dev.timray.messager.navigation.Location
+import dev.timray.messager.navigation.NavigationState
 import dev.timray.messager.navigation.Navigator
-import dev.timray.messager.utils.localTicks
-import dev.timray.messager.utils.rememberTimeTicks
 
 
 typealias LocalUserInfo = UserInfo.Onboarded
 
 
 val localUserInfo = compositionLocalOf<LocalUserInfo?> { null }
-val localNavigator = compositionLocalOf<Navigator?> { null }
-val localNavLocation = compositionLocalOf<Location<*, *>?> { null }
+val LocalNavigator = compositionLocalOf<Navigator?> { null }
+val LocalNavLocation = compositionLocalOf<Location<*, *>?> { null }
 
+val LocalNavState = compositionLocalOf<NavigationState?> { null }
+
+val ProvidableCompositionLocal<NavigationState?>.currentOrThrow
+    @Composable get() = current
+        ?: error("The navigations state has not yet been initialized.")
 
 val ProvidableCompositionLocal<LocalUserInfo?>.currentOrThrow
     @Composable get() = current
@@ -34,16 +38,16 @@ val ProvidableCompositionLocal<Location<*, *>?>.currentOrThrow
 @Composable
 fun SharedLocalValuesProvider(
     navigator: Navigator,
-    location: Location<*, *>,
+    navState: NavigationState,
     content: @Composable () -> Unit
 ) {
-    val ticks = rememberTimeTicks()
-
-    CompositionLocalProvider(localTicks provides ticks) {
-        CompositionLocalProvider(localNavigator provides navigator) {
-            CompositionLocalProvider(localNavLocation provides location) {
-                content()
-            }
+    CompositionLocalProvider(
+        LocalNavigator provides navigator,
+        LocalNavLocation provides navState.currentLocation,
+        LocalNavState provides navState
+    ) {
+        CompositionLocalProvider() {
+            content()
         }
     }
 }

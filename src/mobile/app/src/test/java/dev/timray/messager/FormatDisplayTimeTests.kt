@@ -1,8 +1,6 @@
 package dev.timray.messager
 
-import androidx.compose.material3.TimePicker
-import dev.timray.messager.navigation.PublicBackStackKey
-import dev.timray.messager.utils.formatDisplayTime
+import dev.timray.messager.utils.formatDisplayTimeOffset
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
@@ -28,7 +26,7 @@ class FormatDisplayTimeTests {
         val now = sentAt.copy(year = 2031, month = 5).toInstant(TimeZone.currentSystemDefault())
         val expected = "Mar 5, 2026"
 
-        val result = formatDisplayTime(sentAtMillis, now)
+        val result = formatDisplayTimeOffset(sentAtMillis, now)
 
         assertEquals(expected, result)
     }
@@ -39,7 +37,7 @@ class FormatDisplayTimeTests {
         val now = sentAt.copy(year = 2028, month = 5).toInstant(TimeZone.currentSystemDefault())
         val expected = "2 y"
 
-        val result = formatDisplayTime(sentAtMillis, now)
+        val result = formatDisplayTimeOffset(sentAtMillis, now)
 
         assertEquals(expected, result)
     }
@@ -50,7 +48,7 @@ class FormatDisplayTimeTests {
         val now = sentAt.copy(month = 6).toInstant(TimeZone.currentSystemDefault())
         val expected = "3 mon"
 
-        val result = formatDisplayTime(sentAtMillis, now)
+        val result = formatDisplayTimeOffset(sentAtMillis, now)
 
         assertEquals(expected, result)
     }
@@ -61,7 +59,7 @@ class FormatDisplayTimeTests {
         val now = sentAt.copy(day = 20).toInstant(TimeZone.currentSystemDefault())
         val expected = "15 d"
 
-        val result = formatDisplayTime(sentAtMillis, now)
+        val result = formatDisplayTimeOffset(sentAtMillis, now)
 
         assertEquals(expected, result)
     }
@@ -72,7 +70,7 @@ class FormatDisplayTimeTests {
         val now = sentAt.copy(hour = 20).toInstant(TimeZone.currentSystemDefault())
         val expected = "8 h"
 
-        val result = formatDisplayTime(sentAtMillis, now)
+        val result = formatDisplayTimeOffset(sentAtMillis, now)
 
         assertEquals(expected, result)
     }
@@ -83,7 +81,7 @@ class FormatDisplayTimeTests {
         val now = sentAt.copy(minute = 25).toInstant(TimeZone.currentSystemDefault())
         val expected = "25 m"
 
-        val result = formatDisplayTime(sentAtMillis, now)
+        val result = formatDisplayTimeOffset(sentAtMillis, now)
 
         assertEquals(expected, result)
     }
@@ -95,7 +93,7 @@ class FormatDisplayTimeTests {
         val now = sentAt.copy(second = 25).toInstant(TimeZone.currentSystemDefault())
         val expected = "now"
 
-        val result = formatDisplayTime(sentAtMillis, now)
+        val result = formatDisplayTimeOffset(sentAtMillis, now)
 
         assertEquals(expected, result)
     }

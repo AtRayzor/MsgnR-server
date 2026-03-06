@@ -5,8 +5,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import dev.timray.messager.layout.AppSceneStrategy
 import dev.timray.messager.layout.SinglePaneWithScaffoldSceneStrategy
@@ -26,15 +29,19 @@ fun App(modifier: Modifier = Modifier) {
     val viewModel: MainViewModel = hiltViewModel()
     val state by viewModel.state.collectAsState()
     val navigator = viewModel.navigator
-    val entryDecorators = rememberLocationSpecificEntryDecorators(
-        state.navigationState.currentLocation,
-        state.accountState
-    )
+
 
     SharedLocalValuesProvider(
         navigator = navigator,
-        location = state.navigationState.currentLocation,
+        navState = state.navigationState,
     ) {
+        val entryDecorators =
+            rememberLocationSpecificEntryDecorators(
+                state.navigationState.currentLocation,
+                state.accountState
+            ) + rememberSaveableStateHolderNavEntryDecorator() +
+                    rememberSharedViewModelStoreNavEntryDecorator()
+
         NavDisplay(
             backStack = state.navigationState.activeBackStack,
             sceneStrategy = rememberSceneStrategy(),

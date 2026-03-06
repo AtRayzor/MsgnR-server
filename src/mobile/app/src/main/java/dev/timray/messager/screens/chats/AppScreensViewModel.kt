@@ -19,6 +19,7 @@ import dev.timray.messager.data.repositories.ConversationsRepository
 import dev.timray.messager.data.repositories.RepositoryError
 import dev.timray.messager.data.repositories.RepositoryResponse
 import dev.timray.messager.navigation.AppBackStackKey
+import dev.timray.messager.navigation.BackStackKey
 import dev.timray.messager.navigation.Navigator
 import dev.timray.messager.navigation.destinations.AppNavDestination
 import dev.timray.messager.services.UserChatsService
@@ -44,14 +45,14 @@ data class AppScreensState(
 
 @HiltViewModel(assistedFactory = AppScreensViewModel.Factory::class)
 class AppScreensViewModel @AssistedInject constructor(
-    @Assisted key: AppNavDestination.ChatList,
+    @Assisted("backStackKey") backStackKey: AppBackStackKey,
     private val navigator: Navigator,
     private val contactsRepository: AddressBookRepository,
     private val userManager: UserManager,
     private val userChatsService: UserChatsService,
 ) : ViewModel() {
     private val _state: MutableStateFlow<AppScreensState> =
-        MutableStateFlow(AppScreensState(userResourceId = key.userResourceId))
+        MutableStateFlow(AppScreensState(userResourceId = userManager.getOnboardedUserInfo().resourceId))
 
     val state: StateFlow<AppScreensState> = _state.asStateFlow()
 
@@ -105,6 +106,8 @@ class AppScreensViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(key: AppNavDestination.ChatList): AppScreensViewModel
+        fun create(
+            @Assisted("backStackKey") backStackKey: AppBackStackKey = AppBackStackKey
+        ): AppScreensViewModel
     }
 }

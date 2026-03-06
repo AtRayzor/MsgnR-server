@@ -1,6 +1,7 @@
 package dev.timray.messager.utils
 
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
@@ -20,4 +21,19 @@ val displayDateFormater = LocalDate.Format {
     char(',')
     char(' ')
     year()
+}
+
+
+val displayDayMonthFormatter = LocalDate.Format {
+    monthName(MonthNames.ENGLISH_ABBREVIATED)
+    char(' ')
+    day(padding = Padding.NONE)
+}
+
+val displayTimeFormater = LocalDateTime.Format {
+    hour(padding = Padding.NONE)
+    char(':')
+    minute()
+    char(' ')
+    amPmMarker(am = "AM", pm = "PM")
 }

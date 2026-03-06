@@ -55,7 +55,7 @@ class AppSceneStrategy<T : Any> : SceneStrategy<T> {
     companion object {
         private fun isContentDestination(destination: Any) =
             destination is AppNavDestination.ChatList
-                    || (destination is String && destination.startsWith("ChatList"))
+                    || (destination is String && destination.startsWith("$AppBackStackKey:ChatList"))
 
     }
 }

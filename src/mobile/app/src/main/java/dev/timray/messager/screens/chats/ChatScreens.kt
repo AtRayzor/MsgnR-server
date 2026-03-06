@@ -3,57 +3,92 @@ package dev.timray.messager.screens.chats
 import android.annotation.SuppressLint
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.EmojiEmotions
+import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import dev.timray.messager.app.LocalNavigator
 import dev.timray.messager.app.currentOrThrow
-import dev.timray.messager.app.localNavigator
-import dev.timray.messager.components.chats.ChatInput
+import dev.timray.messager.app.localUserInfo
+import dev.timray.messager.components.chats.ChatInputTextField
+import dev.timray.messager.components.chats.ChatListItem
 import dev.timray.messager.components.common.AvatarPlaceHolder
+import dev.timray.messager.components.common.AvatarSize
+import dev.timray.messager.components.messages.ChatBubble
+import dev.timray.messager.components.messages.MemberType
+import dev.timray.messager.components.messages.MessageTarget
+import dev.timray.messager.components.messages.MessagesDisplay
 import dev.timray.messager.layout.AppLayout
 import dev.timray.messager.layout.AppModalContentLayout
 import dev.timray.messager.navigation.AppBackStackKey
 import dev.timray.messager.navigation.destinations.AppNavDestination
+import dev.timray.messager.navigation.locationEntry
+import dev.timray.messager.ui.theme.LocalColorScheme
 
 @SuppressLint("ComposableNaming")
 @Composable
 fun EntryProviderScope<NavKey>.chatScreens() {
 
-    entry<AppNavDestination.ChatList> { key ->
+    locationEntry<AppNavDestination.ChatList>(
+        backStackKey = AppBackStackKey
+    ) { key ->
         val viewModel = hiltViewModel<AppScreensViewModel, AppScreensViewModel.Factory> { factory ->
-            factory.create(key)
+            factory.create()
         }
         val state by viewModel.state.collectAsState()
-        val navigator = localNavigator.currentOrThrow
+        val navigator = LocalNavigator.currentOrThrow
 
-        AppLayout(floatingActionButton = {
-            SmallFloatingActionButton(
-                onClick = {
-                    navigator.navigate {
-                        updateStack(AppBackStackKey) { push(AppNavDestination.NewChat) }
+        AppLayout(
+            floatingActionButton = {
+                SmallFloatingActionButton(
+                    onClick = {
+                        navigator.navigate {
+                            updateStack(AppBackStackKey) {
+                                push(AppNavDestination.NewChat)
+                            }
+                        }
                     }
+                ) {
+                    Icon(imageVector = Icons.Outlined.Edit, contentDescription = "start new chat")
                 }
-            ) {
-                Icon(imageVector = Icons.Outlined.Edit, contentDescription = "start new chat")
-            }
-        }) {
+            },
+            topBarActions = { TopBarActions(key) },
+            bottomBar = { BottomBarActions(key) },
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -61,31 +96,20 @@ fun EntryProviderScope<NavKey>.chatScreens() {
                 if (state.activeChats.isNotEmpty()) {
                     LazyColumn(modifier = Modifier.fillMaxWidth()) {
                         items(state.activeChats, { it.id }) { chat ->
-                            ListItem(
-                                modifier = Modifier.clickable(
-                                    enabled = true,
-                                    onClick = {
-                                        navigator.navigate {
-                                            updateStack(AppBackStackKey) {
-                                                push(
-                                                    AppNavDestination.ActiveChat(
-                                                        id = chat.id
-                                                    )
+                            ChatListItem(
+                                displayName = chat.groupName ?: chat.latestMessage.senderName,
+                                latestMessageText = chat.latestMessage.text,
+                                latestMessageTime = chat.latestMessage.sentAt,
+                                onClick = {
+                                    navigator.navigate {
+                                        updateStack(AppBackStackKey) {
+                                            push(
+                                                AppNavDestination.ActiveChat(
+                                                    id = chat.id
                                                 )
-                                            }
+                                            )
                                         }
                                     }
-                                ),
-                                headlineContent = {
-                                    if (chat.groupName != null) {
-                                        Text(chat.groupName)
-                                    }
-                                },
-                                supportingContent = {
-                                    Text(chat.latestMessage.text)
-                                },
-                                trailingContent = {
-                                    Text(chat.latestMessage.sentAt)
                                 }
                             )
                         }
@@ -108,39 +132,104 @@ fun EntryProviderScope<NavKey>.chatScreens() {
             creationCallback = { factory -> factory.create(key) }
         )
         val state by viewModel.state.collectAsState()
-        val navigator = localNavigator.currentOrThrow
+        val navigator = LocalNavigator.currentOrThrow
+        val userInfo = localUserInfo.currentOrThrow
 
-        AppModalContentLayout(title = { Text("Chat") }, onBackArrowClick = {
-            navigator.navigate {
-                updateStack(AppBackStackKey) { pop() }
+        val groups by remember {
+            derivedStateOf {
+                state.messages.groupBy {
+                    it.sentAtDate
+                }
             }
-        }) {
-            Column() {
-                LazyColumn() {
-                    items(items = state.messages, key = { it.id }) { message ->
-                        ListItem(
-                            leadingContent = { AvatarPlaceHolder(displayName = message.senderName!!) },
-                            headlineContent = { Text(message.text) },
-                            trailingContent = {
-                                Text(message.sentAt)
+        }
+
+        AppModalContentLayout(
+            title = { Text("Chat") },
+            onBackArrowClick = {
+                navigator.navigate {
+                    updateStack(AppBackStackKey) { pop() }
+                }
+            },
+            bottomBar = { BottomBarActions(key) }
+        ) {
+            ActiveChatLayout(
+                modifier = Modifier
+                    .padding(bottom = 4.dp)
+                    .fillMaxSize(),
+                input = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        ChatInputTextField(
+                            value = state.inputMessageText,
+                            onValueChange = { viewModel.updateMessageText(it) },
+                            onDone = { viewModel.sendNewMessage() },
+                            leadingActions = {
+                                Icon(
+                                    modifier = Modifier.size(20.dp),
+                                    imageVector = Icons.Outlined.EmojiEmotions,
+                                    contentDescription = "emojis",
+                                    tint = LocalColorScheme.current.onSurfaceVariant
+                                )
+                            },
+                            trailingActions = {
+                                Icon(
+                                    modifier = Modifier.size(20.dp),
+                                    imageVector = Icons.Outlined.Photo,
+                                    contentDescription = "emojis",
+                                    tint = LocalColorScheme.current.onSurfaceVariant
+                                )
                             }
                         )
                     }
                 }
-                ChatInput(
-                    value = state.inputMessageText,
-                    onValueChange = { viewModel.updateMessageText(it) },
-                    onDone = { viewModel.sendNewMessage() }
-                )
+            ) {
+                MessagesDisplay {
+                    groups.forEach { (date, messages) ->
+                        group(key = "date:$date", title = date) {
+                            items(
+                                items = messages,
+                                key = { it.id },
+                                messageTarget = {
+                                    if (it.senderId != userInfo.resourceId)
+                                        MessageTarget.ToUser
+                                    else MessageTarget.FromUser
+                                }
+                            ) { message ->
+                                leading {
+                                    if (message.senderId != userInfo.resourceId) {
+                                        AvatarPlaceHolder(displayName = message.senderName ?: "")
+                                    }
+                                }
+
+                                main {
+                                    ChatBubble(
+                                        id = message.id,
+                                        title = message.senderName ?: "",
+                                        time = message.sentAtTime,
+                                        memberType =
+                                            if (message.senderId != userInfo.resourceId)
+                                                MemberType.Contact
+                                            else MemberType.User
+                                    ) {
+                                        Text(message.text)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 
 
-    entry<AppNavDestination.NewChat> {
-        val viewModel = hiltViewModel<AppScreensViewModel>()
+    locationEntry<AppNavDestination.NewChat>(backStackKey = AppBackStackKey) {
+        val viewModel = hiltViewModel<AppScreensViewModel, AppScreensViewModel.Factory> { factory ->
+            factory.create()
+        }
         val state by viewModel.state.collectAsState()
-        val navigator = localNavigator.currentOrThrow
+        val navigator = LocalNavigator.currentOrThrow
 
         AppModalContentLayout(
             title = { Text("New Chat") },
@@ -164,7 +253,7 @@ fun EntryProviderScope<NavKey>.chatScreens() {
                         leadingContent = {
                             AvatarPlaceHolder(
                                 displayName = contact.name,
-                                size = 28.dp
+                                size = AvatarSize.Medium
                             )
                         },
                         headlineContent = { Text(contact.name) },
@@ -176,9 +265,13 @@ fun EntryProviderScope<NavKey>.chatScreens() {
     }
 
 
-    entry<AppNavDestination.Menu> {
-        val navigator = localNavigator.currentOrThrow
-        val viewModel = hiltViewModel<AppScreensViewModel>()
+    locationEntry<AppNavDestination.Menu>(
+        backStackKey = AppBackStackKey,
+    ) {
+        val navigator = LocalNavigator.currentOrThrow
+        val viewModel = hiltViewModel<AppScreensViewModel, AppScreensViewModel.Factory> { factory ->
+            factory.create()
+        }
 
         AppModalContentLayout(
             title = { Text("Menu") },
@@ -208,5 +301,104 @@ fun EntryProviderScope<NavKey>.chatScreens() {
             }
         }
     }
+}
 
+@Composable
+fun ActiveChatLayout(
+    modifier: Modifier = Modifier,
+    gap: Dp = 0.dp,
+    input: @Composable () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Box(modifier = modifier) {
+        Column(
+            Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(gap)
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                content()
+            }
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
+                        .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                input()
+            }
+        }
+    }
+
+    /*SubcomposeLayout(modifier) { containerConstraints ->
+        val contentMeasurable = subcompose("content", content).first()
+        val inputMeasurable = subcompose("input", input).first()
+        val inputHeight = inputMeasurable.minIntrinsicHeight(containerConstraints.minWidth)
+        val contentHeight = containerConstraints.maxHeight - inputHeight
+        val contentPlaceable =
+            contentMeasurable.measure(
+                containerConstraints.copy(
+                    minHeight = contentHeight,
+                    maxHeight = contentHeight
+                )
+            )
+        val inputPlaceable =
+            inputMeasurable.measure(containerConstraints.copy(maxHeight = inputHeight))
+        val inputOffsetY = contentPlaceable.measuredHeight + gap.roundToPx()
+
+        layout(width = containerConstraints.maxWidth, height = containerConstraints.maxHeight) {
+            contentPlaceable.place(0, 0)
+            inputPlaceable.place(0, inputOffsetY)
+        }
+    }*/
+}
+
+@Composable
+fun RowScope.TopBarActions(destination: AppNavDestination) {
+    val navigator = LocalNavigator.currentOrThrow
+
+    IconButton(
+        onClick = {
+        }
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Search,
+            contentDescription = "more menu items"
+        )
+    }
+
+    IconButton(
+        onClick = {
+            navigator.navigate {
+                updateStack(AppBackStackKey) { push(AppNavDestination.Menu) }
+            }
+        }
+    ) {
+        Icon(
+            imageVector = Icons.Filled.MoreVert,
+            contentDescription = "more menu items"
+        )
+    }
+}
+
+@Composable
+fun RowScope.BottomBarActions(destination: AppNavDestination) {
+
+    NavigationBarItem(
+        onClick = {},
+        label = { Text("Chats") },
+        icon = {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.Chat,
+                contentDescription = "chats"
+            )
+        },
+        selected =
+            destination is AppNavDestination.ChatList || destination is AppNavDestination.ActiveChat
+    )
 }

@@ -2,7 +2,7 @@ package dev.timray.messager.data.mappings
 
 import dev.timray.messager.data.contracts.conversations.UserConversationsEndpointResponseModel
 import dev.timray.messager.data.dtos.conversations.UserConversationResponseDto
-import dev.timray.messager.utils.formatDisplayTime
+import dev.timray.messager.utils.formatDisplayTimeOffset
 
 fun List<UserConversationsEndpointResponseModel>.toDTOs() = map { mapToDto(it) }
 
@@ -15,8 +15,8 @@ private fun mapToDto(model: UserConversationsEndpointResponseModel) =
             id = model.latestMessage.id,
             text = model.latestMessage.text,
             senderName = model.latestMessage.senderName,
-            sentAt = formatDisplayTime(model.latestMessage.sentAt),
+            sentAt = formatDisplayTimeOffset(model.latestMessage.sentAt),
             editedAt = if (model.latestMessage.editedAt != null)
-                formatDisplayTime(model.latestMessage.editedAt) else null
+                formatDisplayTimeOffset(model.latestMessage.editedAt) else null
         )
     )

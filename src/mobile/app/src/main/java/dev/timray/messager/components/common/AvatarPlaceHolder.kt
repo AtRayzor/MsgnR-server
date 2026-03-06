@@ -18,6 +18,11 @@ import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.timray.messager.ui.theme.LocalTypography
+
+enum class AvatarSize {
+    Small, Medium, Large
+}
 
 
 private fun String.toHslColor(saturation: Float = 0.5f, lightness: Float = 0.4f): Color {
@@ -29,21 +34,36 @@ private fun String.toHslColor(saturation: Float = 0.5f, lightness: Float = 0.4f)
 fun AvatarPlaceHolder(
     displayName: String,
     modifier: Modifier = Modifier,
-    size: Dp = 40.dp,
-    textStyle: TextStyle = MaterialTheme.typography.labelLarge,
+    size: AvatarSize = AvatarSize.Small,
+    textStyle: TextStyle? = null,
 ) {
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+    val sizeDp = when (size) {
+        AvatarSize.Small -> 20.dp
+        AvatarSize.Medium -> 28.dp
+        AvatarSize.Large -> 40.dp
+    }
+    val defaultTextStyle = when (size) {
+        AvatarSize.Small -> LocalTypography.current.labelMedium
+        AvatarSize.Medium -> LocalTypography.current.labelLarge
+        AvatarSize.Large -> LocalTypography.current.bodyLarge
+    }
+
+    Box(modifier.size(sizeDp), contentAlignment = Alignment.Center) {
         val color = displayName.toHslColor()
         val initial = displayName.firstOrNull()?.uppercaseChar()
             ?: error("The users display name may not be empty.")
         Image(
             painter = ColorPainter(color),
             modifier = Modifier.clip(CircleShape),
-            contentDescription = "Avatar"
+            contentDescription = "Avatar",
         )
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(SolidColor(color))
         }
-        Text(text = String(charArrayOf(initial)), style = textStyle, color = Color.White)
+        Text(
+            text = String(charArrayOf(initial)),
+            style = textStyle ?: defaultTextStyle,
+            color = Color.White
+        )
     }
 }
