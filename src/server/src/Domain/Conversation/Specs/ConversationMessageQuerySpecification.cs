@@ -21,7 +21,7 @@ public class ConversationMessageQuerySpecification(
         field ??= e => new ConversationMessageReadModel(
             ConversationMessageId.Create(e.Id),
             MessageText.CreateValue(e.Text),
-            MessageSenderId.Create(e.SenderAccountId),
+            MessageSenderId.Create(e.SenderAccount!.PublicId),
             DisplayName.CreateValueOrNull(e.SenderAccount!.DisplayName),
             e.SentAt,
             e.EditedAt
@@ -29,8 +29,7 @@ public class ConversationMessageQuerySpecification(
 
     public OrderDirection Direction { get; } = OrderDirection.Ascending;
 
-    public Expression<Func<Message, object>> OrderBy =>
-        field ??= e => e.SentAt;
+    public Expression<Func<Message, object>> OrderBy => field ??= e => e.SentAt;
 
     public int Skip { get; } = skip;
     public int Take { get; } = take;
