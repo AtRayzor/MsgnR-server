@@ -11,7 +11,7 @@ data class NavigationState(
         destination = CommonNavDestination.Loading,
     ),
     val activeBackStack: List<NavKey> = listOf(CommonNavDestination.Loading),
-
+    val backStackKeyChanged: Boolean = false
 )
 
 
@@ -20,9 +20,12 @@ data class InternalNavigationState(
         PublicBackStackKey,
         PublicNavDestination.Welcome
     ),
-    var backStackMap: Map<BackStackKey<NavKey>, List<NavKey>> = mutableMapOf(),
-    var backStackKeyStack: List<BackStackKey<NavKey>> = listOf(),
-    var disallowedBackStackKeys: List<BackStackKey<NavKey>> = listOf()
+    var backStackMap: Map<BackStackKey<NavKey>, List<NavKey>> = mutableMapOf(
+        CommonBackStackKey to listOf(CommonNavDestination.Loading)
+    ),
+    var backStackKeyStack: List<BackStackKey<NavKey>> = listOf(CommonBackStackKey),
+    var disallowedBackStackKeys: List<BackStackKey<NavKey>> = listOf(),
+    var backStackKeyChanged: Boolean = false
 ) {
     val isEmpty
         get() =
@@ -45,7 +48,8 @@ data class InternalNavigationState(
                 backStackKey = activeBackStackKey,
                 destination = activeDestination
             ),
-            activeBackStack = activeBackStack
+            activeBackStack = activeBackStack,
+            backStackKeyChanged = backStackKeyChanged
         )
 }
 

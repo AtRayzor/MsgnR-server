@@ -9,8 +9,14 @@ import dev.timray.messager.navigation.dsl.NavigationScope
 import dev.timray.messager.navigation.dsl.NavigationScopeImpl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.channels.produce
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -35,13 +41,15 @@ class Navigator {
         _state = state
     }
 
-    @Inject constructor() : this(InternalNavigationState())
-
     val currentLocation
         get() = Location(
             backStackKey = _state.activeBackStackKey,
             destination = _state.activeDestination
         )
+
+    @Inject
+    constructor() : this(InternalNavigationState())
+
 
     fun navigate(callback: NavigationScope.() -> Unit) =
         NavigationScopeImpl(_state).run {
@@ -70,9 +78,11 @@ class Navigator {
     }
 
     private fun updateState(events: List<NavEvent>) {
+        val currentBackStackKey = _state.activeBackStackKey
         events.forEach { executeEvent(it) }
         removeDisallowedRoutes()
         insureNonEmpty()
+        _state.backStackKeyChanged = _state.let { currentBackStackKey == it.activeBackStackKey }
         dispatch()
     }
 
@@ -182,7 +192,6 @@ class Navigator {
             is BackstackAction.Replace<NavKey> -> action.keys
             is BackstackAction.ReplaceWith<NavKey> -> listOf(action.key)
         }
-
 
         if (!updatedStack.isEmpty()) {
             backStackMutableMap[backStackKey] = updatedStack
