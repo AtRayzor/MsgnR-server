@@ -56,7 +56,6 @@ class ActiveChatService(
 
     private val _serviceScope = CoroutineScope(Dispatchers.Default)
     private var _state = ActiveChatState(chatId = chatId, targetedUserId = targetedUserId)
-    private var _chatNotificationChannel = hubConnectionManager.receiveNewChatNotifications()
     private val _channel = Channel<ActiveChatState>()
     public val channel: ReceiveChannel<ActiveChatState> get() = _channel
 
@@ -86,8 +85,8 @@ class ActiveChatService(
 
     private fun listenForNewConversation() {
         _serviceScope.launch {
-            _chatNotificationChannel
-                .receiveAsFlow()
+            hubConnectionManager
+                .chatNotificationSharedFlow
                 .collect { notification ->
                     load(notification.conversationId)
                 }

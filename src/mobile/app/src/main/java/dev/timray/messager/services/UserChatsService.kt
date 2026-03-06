@@ -28,8 +28,6 @@ class UserChatsService @Inject constructor(
     private val _serviceScope = CoroutineScope(Dispatchers.Default)
     private var _chatModels: List<UserConversationsEndpointResponseModel> = listOf()
 
-    private val _notificationChannel: ReceiveChannel<NewConversationNotification> =
-        hubConnectionManager.receiveNewChatNotifications()
     private val _channel = Channel<List<UserConversationResponseDto>>()
 
     public val channel: ReceiveChannel<List<UserConversationResponseDto>> get() = _channel
@@ -41,8 +39,8 @@ class UserChatsService @Inject constructor(
         }
 
         _serviceScope.launch {
-            _notificationChannel
-                .receiveAsFlow()
+            hubConnectionManager
+                .chatNotificationSharedFlow
                 .collect { loadChats() }
         }
     }

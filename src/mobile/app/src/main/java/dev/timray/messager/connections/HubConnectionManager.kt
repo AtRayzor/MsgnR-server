@@ -11,22 +11,22 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 
 
 class HubConnectionManager(private val hubConnection: HubConnection) {
 
-    val connectionScope = CoroutineScope(Dispatchers.Default)
+    private val _connectionScope = CoroutineScope(Dispatchers.Default)
+    private val _messagesSharedFlow = MutableSharedFlow<ServerToClientMessage>()
+    private val _chatNotificationSharedFlow = MutableSharedFlow<NewConversationNotification>()
+    val messagesShardFlow: SharedFlow<ServerToClientMessage> get() = _messagesSharedFlow
+    val chatNotificationSharedFlow: SharedFlow<NewConversationNotification>
+        get() = _chatNotificationSharedFlow
 
-    fun receiveMessages(): ReceiveChannel<ServerToClientMessage> {
-        val channel = Channel<ServerToClientMessage>()
 
-        fun dispatchMessage(message: ServerToClientMessage) {
-            connectionScope.launch {
-                channel.send(message)
-            }
-        }
-
+    init {
         hubConnection.on(
             RECEIVE_MESSAGE,
             { message ->
@@ -35,37 +35,32 @@ class HubConnectionManager(private val hubConnection: HubConnection) {
             ServerToClientMessage::class.java
         )
 
-        startConnection()
-
-        return channel
-    }
-
-    fun receiveNewChatNotifications(): ReceiveChannel<NewConversationNotification> {
-        val channel = Channel<NewConversationNotification>()
-
-        fun dispatchMessage(message: NewConversationNotification) {
-            connectionScope.launch {
-                channel.send(message)
-                channel.close()
-            }
-        }
-
         hubConnection.on(
             RECEIVE_NEW_CONVERSATION_NOTIFICATION,
             { notification ->
-                dispatchMessage(notification)
+                dispatchChatNotifications(notification)
             },
             NewConversationNotification::class.java
         )
 
         startConnection()
+    }
 
-        return channel
+    private fun dispatchChatNotifications(chatNotificationMessage: NewConversationNotification) {
+        _connectionScope.launch {
+            _chatNotificationSharedFlow.emit(chatNotificationMessage)
+        }
+    }
+
+   private fun dispatchMessage(message: ServerToClientMessage) {
+        _connectionScope.launch {
+            _messagesSharedFlow.emit(message)
+        }
     }
 
 
     fun closeConnection() {
-        connectionScope.launch(Dispatchers.IO) {
+        _connectionScope.launch(Dispatchers.IO) {
             hubConnection.close()
         }
     }
@@ -73,7 +68,7 @@ class HubConnectionManager(private val hubConnection: HubConnection) {
 
     private fun startConnection() {
 
-        connectionScope.launch(Dispatchers.IO) {
+        _connectionScope.launch(Dispatchers.IO) {
             hubConnection.start()
         }
     }
@@ -103,7 +98,7 @@ class HubConnectionManager(private val hubConnection: HubConnection) {
         private const val DETACH_FROM_GROUP: String = "DetachAsync"
 
         fun factory(route: String, jwt: String): HubConnectionManager {
-            val connection = HubConnectionBuilder.create(route, )
+            val connection = HubConnectionBuilder.create(route)
                 .withTransport(TransportEnum.WEBSOCKETS)
                 .withAccessTokenProvider(Single.just(jwt))
                 .build()

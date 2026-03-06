@@ -52,7 +52,6 @@ class MessagesService(
 ) {
     private var _state = ChatMessagesState(chatId = chatId, targetedUserId = targetedUserId)
     private val _serviceScope = CoroutineScope(Dispatchers.Default)
-    private val _receiveMessagesChannel = hubConnectionManager.receiveMessages()
     private val _channel = Channel<List<MessagesQueryResponseDto>>()
     val channel: ReceiveChannel<List<MessagesQueryResponseDto>> get() = _channel
 
@@ -114,15 +113,14 @@ class MessagesService(
     }
 
     private suspend fun listenForMessages() {
-        _receiveMessagesChannel
-            .receiveAsFlow()
+        hubConnectionManager
+            .messagesShardFlow
             .collect { message ->
                 val updatedMessages = _state.messages.insertMessage(message)
                 _state = _state.copy(messages = updatedMessages)
                 dispatch(updatedMessages.toDTOs())
             }
     }
-
 }
 
 private fun ServerToClientMessage.toModel() = MessagesQueryEndpointResponseModel(
