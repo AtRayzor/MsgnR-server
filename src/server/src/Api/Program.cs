@@ -78,6 +78,7 @@ builder.Services.AddExceptionHandler<BadHttpRequestExceptionHandler>();
 builder.Services.AddExceptionHandler<ServerErrorExceptionHandler>();
 builder.Services.AddSingleton<IConnectionTracker, InMemoryConnectionTracker>();
 builder.Services.AddSingleton<IGroupTracker, InMemoryGroupTracker>();
+builder.Services.AddSingleton<NotificationService>();
 
 var app = builder.Build();
 
