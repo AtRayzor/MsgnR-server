@@ -13,5 +13,9 @@ sealed interface AppNavDestination : NavDestination {
     object NewChat : AppNavDestination
 
     @Serializable
+    object NewGroupChat : AppNavDestination
+
+    @Serializable
     object Menu : AppNavDestination
+
 }

@@ -11,12 +11,15 @@ private fun mapToDto(model: UserConversationsEndpointResponseModel) =
         id = model.id,
         groupId = model.groupId,
         groupName = model.groupName,
-        latestMessage = UserConversationResponseDto.LatestMessageDto(
-            id = model.latestMessage.id,
-            text = model.latestMessage.text,
-            senderName = model.latestMessage.senderName,
-            sentAt = formatDisplayTimeOffset(model.latestMessage.sentAt),
-            editedAt = if (model.latestMessage.editedAt != null)
-                formatDisplayTimeOffset(model.latestMessage.editedAt) else null
-        )
+        latestMessage =
+            if (model.latestMessage != null)
+                UserConversationResponseDto.LatestMessageDto(
+                    id = model.latestMessage.id,
+                    text = model.latestMessage.text,
+                    senderName = model.latestMessage.senderName,
+                    sentAt = formatDisplayTimeOffset(model.latestMessage.sentAt),
+                    editedAt = if (model.latestMessage.editedAt != null)
+                        formatDisplayTimeOffset(model.latestMessage.editedAt) else null
+                )
+            else null
     )

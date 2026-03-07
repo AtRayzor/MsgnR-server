@@ -4,7 +4,7 @@ data class UserConversationResponseDto(
     val id: String,
     val groupId: String,
     val groupName: String?,
-    val latestMessage: LatestMessageDto,
+    val latestMessage: LatestMessageDto?,
 ) {
     data class LatestMessageDto(
         val id: String,

@@ -10,16 +10,25 @@ import dev.timray.messager.components.common.AvatarPlaceHolder
 @Composable
 fun ChatListItem(
     displayName: String,
-    latestMessageText: String,
-    latestMessageTime: String,
+    latestMessageText: String?,
+    latestMessageTime: String?,
     enabled: Boolean = true,
     onClick: () -> Unit = {},
 ) {
+    val supportingContent: (@Composable () -> Unit)? =
+        if (latestMessageText != null)
+            ({ Text(latestMessageText) })
+        else null
+    val trailingContent: (@Composable () -> Unit)? =
+        if (latestMessageTime != null)
+            ({ Text(latestMessageTime) })
+        else null
+
     ListItem(
         modifier = Modifier.clickable(enabled = enabled, onClick = onClick),
         leadingContent = { AvatarPlaceHolder(displayName = displayName) },
         headlineContent = { Text(displayName) },
-        supportingContent = { Text(latestMessageText) },
-        trailingContent = { Text(latestMessageTime) }
+        supportingContent = supportingContent,
+        trailingContent = trailingContent
     )
 }

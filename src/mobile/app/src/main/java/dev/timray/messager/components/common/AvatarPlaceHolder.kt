@@ -19,6 +19,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.timray.messager.ui.theme.LocalTypography
+import kotlin.math.abs
 
 enum class AvatarSize {
     Small, Medium, Large
@@ -26,7 +27,7 @@ enum class AvatarSize {
 
 
 private fun String.toHslColor(saturation: Float = 0.5f, lightness: Float = 0.4f): Color {
-    val hue = (hashCode() % 360).toFloat()
+    val hue = abs((hashCode() % 360)).toFloat()
     return Color.hsl(hue = hue, saturation = saturation, lightness = lightness)
 }
 

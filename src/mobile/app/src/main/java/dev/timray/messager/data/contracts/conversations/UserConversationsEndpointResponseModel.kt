@@ -5,7 +5,7 @@ data class UserConversationsEndpointResponseModel(
     val id: String,
     val groupId: String,
     val groupName: String?,
-    val latestMessage: LatestMessageModel
+    val latestMessage: LatestMessageModel?
 ) {
     data class LatestMessageModel(
         val id: String,

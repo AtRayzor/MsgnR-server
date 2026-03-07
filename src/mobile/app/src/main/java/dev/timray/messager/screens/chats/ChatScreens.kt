@@ -18,15 +18,22 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Chat
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.Photo
+import androidx.compose.material3.Button
+import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,8 +41,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -58,6 +67,8 @@ import dev.timray.messager.navigation.AppBackStackKey
 import dev.timray.messager.navigation.destinations.AppNavDestination
 import dev.timray.messager.navigation.locationEntry
 import dev.timray.messager.ui.theme.LocalColorScheme
+import dev.timray.messager.ui.theme.LocalTypography
+import dev.timray.messager.ui.theme.onBackgroundDark
 
 @SuppressLint("ComposableNaming")
 @Composable
@@ -97,9 +108,9 @@ fun EntryProviderScope<NavKey>.chatScreens() {
                     LazyColumn(modifier = Modifier.fillMaxWidth()) {
                         items(state.activeChats, { it.id }) { chat ->
                             ChatListItem(
-                                displayName = chat.groupName ?: chat.latestMessage.senderName,
-                                latestMessageText = chat.latestMessage.text,
-                                latestMessageTime = chat.latestMessage.sentAt,
+                                displayName = chat.groupName ?: chat.latestMessage?.senderName ?: "",
+                                latestMessageText = chat.latestMessage?.text,
+                                latestMessageTime = chat.latestMessage?.sentAt,
                                 onClick = {
                                     navigator.navigate {
                                         updateStack(AppBackStackKey) {
@@ -242,8 +253,34 @@ fun EntryProviderScope<NavKey>.chatScreens() {
         {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+
+                item(key = "groupChat") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ListItem(
+                            modifier = Modifier.clickable(enabled = true, onClick = {
+                                navigator.navigate {
+                                    updateStack(AppBackStackKey) {
+                                        push(AppNavDestination.NewGroupChat)
+                                    }
+                                }
+                            }),
+                            leadingContent = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Outlined.Chat,
+                                    contentDescription = "chat icon"
+                                )
+                            },
+                            headlineContent = { Text("New group chat") }
+                        )
+                    }
+                }
+
+                item(key = "divider") {
+                    HorizontalDivider()
+                }
+
                 items(items = state.contacts, key = { it.id }) { contact ->
                     ListItem(
                         modifier = Modifier.clickable(
@@ -259,6 +296,89 @@ fun EntryProviderScope<NavKey>.chatScreens() {
                         headlineContent = { Text(contact.name) },
                         supportingContent = { Text(contact.email) },
                     )
+                }
+            }
+        }
+    }
+
+    locationEntry<AppNavDestination.NewGroupChat>(backStackKey = AppBackStackKey) { key ->
+        val appScreensViewModel =
+            hiltViewModel<AppScreensViewModel, AppScreensViewModel.Factory> { factory ->
+                factory.create()
+            }
+        val appScreensState by appScreensViewModel.state.collectAsState()
+        val viewModel = hiltViewModel<
+                NewGroupChatViewModel,
+                NewGroupChatViewModel.Factory
+                > { factory -> factory.create() }
+        val state by viewModel.state.collectAsState()
+        val navigator = LocalNavigator.currentOrThrow
+
+        AppModalContentLayout(
+            title = { Text("New Group Chat") },
+            onBackArrowClick = {
+                navigator.navigate { updateStack(AppBackStackKey) { pop() } }
+            }
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Box {
+                    OutlinedTextField(
+                        label = { Text("Group name") },
+                        value = state.groupName,
+                        onValueChange = {
+                            viewModel.updatedGroupName(it)
+                        },
+                        isError = state.hasGroupNameError,
+                        supportingText = {
+                            if (state.hasGroupNameError) {
+                                Text(state.errorMessage!!)
+                            }
+                        }
+                    )
+                }
+                HorizontalDivider(color = LocalColorScheme.current.outlineVariant)
+                Box {
+                    Text(
+                        text = "Contacts",
+                        style =
+                            LocalTypography
+                                .current
+                                .titleSmall
+                                .copy(fontWeight = FontWeight.SemiBold)
+                    )
+                }
+                LazyColumn(modifier = Modifier.weight(1f)) {
+                    items(items = appScreensState.contacts, key = { it.id }) { contact ->
+                        ListItem(
+                            modifier = Modifier.clickable(
+                                enabled = true,
+                                onClick = { viewModel.addOrRemoveMember(contact.id) }
+                            ),
+                            leadingContent = {
+                                RadioButton(
+                                    onClick = { viewModel.addOrRemoveMember(contact.id) },
+                                    selected = state.selectedMemberIds.contains(contact.id)
+                                )
+                            },
+                            headlineContent = { Text(contact.name) },
+                            supportingContent = { Text(contact.email) },
+                        )
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .padding(top = 8.dp)
+                ) {
+                    Button(
+                        onClick = { viewModel.submit() },
+                        enabled = state.isReadyToSubmit
+                    ) {
+                        Text("Submit")
+                    }
                 }
             }
         }
@@ -334,28 +454,6 @@ fun ActiveChatLayout(
             }
         }
     }
-
-    /*SubcomposeLayout(modifier) { containerConstraints ->
-        val contentMeasurable = subcompose("content", content).first()
-        val inputMeasurable = subcompose("input", input).first()
-        val inputHeight = inputMeasurable.minIntrinsicHeight(containerConstraints.minWidth)
-        val contentHeight = containerConstraints.maxHeight - inputHeight
-        val contentPlaceable =
-            contentMeasurable.measure(
-                containerConstraints.copy(
-                    minHeight = contentHeight,
-                    maxHeight = contentHeight
-                )
-            )
-        val inputPlaceable =
-            inputMeasurable.measure(containerConstraints.copy(maxHeight = inputHeight))
-        val inputOffsetY = contentPlaceable.measuredHeight + gap.roundToPx()
-
-        layout(width = containerConstraints.maxWidth, height = containerConstraints.maxHeight) {
-            contentPlaceable.place(0, 0)
-            inputPlaceable.place(0, inputOffsetY)
-        }
-    }*/
 }
 
 @Composable

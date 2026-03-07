@@ -1,10 +1,9 @@
 package dev.timray.messager.services
 
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.scopes.ViewModelScoped
 import dev.timray.messager.connections.HubConnectionManager
 import dev.timray.messager.data.contracts.conversations.UserConversationsEndpointResponseModel
-import dev.timray.messager.data.contracts.hub.NewConversationNotification
+import dev.timray.messager.data.contracts.hub.ServerToClientMessage
 import dev.timray.messager.data.dtos.conversations.CreateConversationRequestDto
 import dev.timray.messager.data.dtos.conversations.UserConversationResponseDto
 import dev.timray.messager.data.mappings.toDTOs
@@ -16,7 +15,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -43,6 +41,10 @@ class UserChatsService @Inject constructor(
                 .chatNotificationSharedFlow
                 .collect { loadChats() }
         }
+
+        _serviceScope.launch {
+            handleReceivedMessage()
+        }
     }
 
     private suspend fun loadChats() {
@@ -51,6 +53,35 @@ class UserChatsService @Inject constructor(
                 loadAndDispatch(response.data)
 
             is RepositoryResponse.Error<*, RepositoryError> -> error("Something went wrong.")
+        }
+    }
+
+    private suspend fun handleReceivedMessage() {
+        _serviceScope.launch {
+            hubConnectionManager
+                .messagesShardFlow
+                .collect {
+                    loadAndDispatch(updateLatestMessage(it))
+                }
+        }
+    }
+
+
+    private fun updateLatestMessage(messageModel: ServerToClientMessage): List<UserConversationsEndpointResponseModel> {
+        return _chatModels.let { models ->
+            val index = models.indexOfFirst { it.id == messageModel.conversationId }
+            if (index < 0) models
+            val mutableModels = models.toMutableList()
+            mutableModels[index] = models[index].copy(
+                latestMessage = UserConversationsEndpointResponseModel.LatestMessageModel(
+                    id = messageModel.messageId,
+                    text = messageModel.text,
+                    senderName = messageModel.senderDisplayName,
+                    sentAt = messageModel.sentAt,
+                    editedAt = messageModel.editedAt
+                )
+            )
+            mutableModels.toList()
         }
     }
 
