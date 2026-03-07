@@ -1,4 +1,4 @@
-package dev.timray.messager.screens.auth.registration
+package dev.timray.messager.model.auth
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState

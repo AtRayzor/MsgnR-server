@@ -1,7 +1,6 @@
-package dev.timray.messager.screens.auth.registration
+package dev.timray.messager.model.auth
 
 import dev.timray.messager.domains.accounts.RegistrationStage
-
 
 data class RegistrationScreenState(
     val activeStage: RegistrationStage,

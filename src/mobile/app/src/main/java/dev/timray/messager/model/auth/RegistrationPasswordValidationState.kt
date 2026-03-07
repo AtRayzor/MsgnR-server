@@ -1,4 +1,4 @@
-package dev.timray.messager.screens.auth.registration
+package dev.timray.messager.model.auth
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -6,6 +6,19 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+
+data class PasswordValidationState(
+    val hasUppercase: Boolean = false,
+    val hasLowerCase: Boolean = false,
+    val hasDigit: Boolean = false,
+    val hasSpecialChar: Boolean = false,
+    val hasValidLength: Boolean = false,
+    val hasNoInvalidChars: Boolean = false,
+    val passwordsMatch: Boolean = false
+) {
+    val isValid =
+        hasUppercase && hasLowerCase && hasDigit && hasSpecialChar && hasValidLength && hasNoInvalidChars && passwordsMatch
+}
 
 data class RegistrationIdentityState(
     val email: String?,

@@ -1,4 +1,4 @@
-package dev.timray.messager.screens.auth.signin
+package dev.timray.messager.model.auth
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -18,12 +18,13 @@ import dev.timray.messager.domains.accounts.SignInStage
 import dev.timray.messager.navigation.Navigator
 import dev.timray.messager.navigation.SignInBackStackKey
 import dev.timray.messager.navigation.destinations.SignInNavDestination
+import dev.timray.messager.model.auth.SignInIdentityState
+import dev.timray.messager.model.auth.SignInPasswordState
 import dev.timray.messager.services.SignInResponse
 import dev.timray.messager.services.UserManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -179,4 +180,12 @@ fun rememberSignInPasswordState(): SignInPasswordState {
     }
 
     return derivedState
+}
+
+data class SignInPasswordState(
+    val password: String,
+    val passwordError: String?,
+    val errorMessage: String?
+) {
+    val isError get() = passwordError != null
 }

@@ -1,4 +1,4 @@
-package dev.timray.messager.screens.chats
+package dev.timray.messager.model.chats
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -6,12 +6,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dev.timray.messager.connections.HubConnectionManager
 import dev.timray.messager.data.contracts.hub.ClientToServerMessage
-import dev.timray.messager.data.dtos.conversations.ConversationQueryResponseDto
 import dev.timray.messager.data.dtos.conversations.MessagesQueryResponseDto
-import dev.timray.messager.data.repositories.ConversationsRepository
-import dev.timray.messager.data.repositories.RepositoryResponse
 import dev.timray.messager.navigation.destinations.AppNavDestination
 import dev.timray.messager.services.ActiveChatService
 import dev.timray.messager.services.ActiveChatServiceFactory
@@ -22,7 +18,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 import kotlin.time.Clock
 
 

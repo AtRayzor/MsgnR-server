@@ -1,4 +1,4 @@
-package dev.timray.messager.screens.auth.registration
+package dev.timray.messager.model.auth
 
 import android.util.Patterns
 import androidx.lifecycle.ViewModel
@@ -14,6 +14,9 @@ import dev.timray.messager.navigation.Navigator
 import dev.timray.messager.navigation.RegistrationBackStackKey
 import dev.timray.messager.navigation.destinations.PublicNavDestination
 import dev.timray.messager.navigation.destinations.RegistrationNavDestination
+import dev.timray.messager.model.auth.PasswordValidationState
+import dev.timray.messager.model.auth.RegistrationPostSuccessNavOptions
+import dev.timray.messager.model.auth.RegistrationScreenState
 import dev.timray.messager.services.RegistrationResponse
 import dev.timray.messager.services.RegistrationService
 import jakarta.inject.Inject
@@ -22,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.text.iterator
 
 data class RegistrationFieldData(
     val email: String? = null,
@@ -269,4 +273,12 @@ class RegistrationScreenViewModel @Inject constructor(
         _state.value = currentState.copy(validationState = validationState)
     }
 
+}
+
+data class SignInIdentityState(
+    val email: String,
+    val emailError: String?,
+    val errorMessage: String?
+) {
+    val isError get() = emailError != null
 }

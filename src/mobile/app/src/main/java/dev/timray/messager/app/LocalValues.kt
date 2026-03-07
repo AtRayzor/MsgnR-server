@@ -5,15 +5,17 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.compositionLocalOf
 import dev.timray.messager.domains.accounts.UserInfo
+import dev.timray.messager.layout.LocalWindowSize
+import dev.timray.messager.layout.rememberWindowSize
 import dev.timray.messager.navigation.Location
 import dev.timray.messager.navigation.NavigationState
 import dev.timray.messager.navigation.Navigator
 
 
-typealias LocalUserInfo = UserInfo.Onboarded
+typealias AuthorizedUserInfo = UserInfo.Onboarded
 
 
-val localUserInfo = compositionLocalOf<LocalUserInfo?> { null }
+val LocalUserInfo = compositionLocalOf<AuthorizedUserInfo?> { null }
 val LocalNavigator = compositionLocalOf<Navigator?> { null }
 val LocalNavLocation = compositionLocalOf<Location<*, *>?> { null }
 
@@ -23,7 +25,7 @@ val ProvidableCompositionLocal<NavigationState?>.currentOrThrow
     @Composable get() = current
         ?: error("The navigations state has not yet been initialized.")
 
-val ProvidableCompositionLocal<LocalUserInfo?>.currentOrThrow
+val ProvidableCompositionLocal<AuthorizedUserInfo?>.currentOrThrow
     @Composable get() = current
         ?: error("An unauthorized user tried to access a restricted route.")
 
@@ -37,6 +39,7 @@ val ProvidableCompositionLocal<Location<*, *>?>.currentOrThrow
 
 @Composable
 fun SharedLocalValuesProvider(
+    userInfo: UserInfo.Onboarded?,
     navigator: Navigator,
     navState: NavigationState,
     content: @Composable () -> Unit
@@ -44,7 +47,9 @@ fun SharedLocalValuesProvider(
     CompositionLocalProvider(
         LocalNavigator provides navigator,
         LocalNavLocation provides navState.currentLocation,
-        LocalNavState provides navState
+        LocalNavState provides navState,
+        LocalWindowSize provides rememberWindowSize(),
+        LocalUserInfo provides userInfo
     ) {
         CompositionLocalProvider() {
             content()

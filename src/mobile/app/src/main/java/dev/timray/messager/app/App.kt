@@ -5,14 +5,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import dev.timray.messager.layout.AppSceneStrategy
-import dev.timray.messager.layout.SinglePaneWithScaffoldSceneStrategy
+import dev.timray.messager.domains.accounts.UserInfo
 import dev.timray.messager.layout.rememberSceneStrategy
 import dev.timray.messager.screens.accounts.onboarding.onboardingScreen
 import dev.timray.messager.screens.accounts.suspended.accountSuspendedScreen
@@ -29,18 +27,21 @@ fun App(modifier: Modifier = Modifier) {
     val viewModel: MainViewModel = hiltViewModel()
     val state by viewModel.state.collectAsState()
     val navigator = viewModel.navigator
-
+    val accountState = state.accountState
+    val userInfo =
+        if (accountState is AccountState.SignedIn && accountState.userInfo is UserInfo.Onboarded)
+            accountState.userInfo
+        else null
 
     SharedLocalValuesProvider(
+        userInfo = userInfo,
         navigator = navigator,
         navState = state.navigationState,
     ) {
-        val entryDecorators =
-            rememberLocationSpecificEntryDecorators(
-                state.navigationState.currentLocation,
-                state.accountState
-            ) + rememberSaveableStateHolderNavEntryDecorator() +
-                    rememberSharedViewModelStoreNavEntryDecorator()
+        val entryDecorators = listOf<NavEntryDecorator<NavKey>>(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberSharedViewModelStoreNavEntryDecorator()
+        )
 
         NavDisplay(
             backStack = state.navigationState.activeBackStack,

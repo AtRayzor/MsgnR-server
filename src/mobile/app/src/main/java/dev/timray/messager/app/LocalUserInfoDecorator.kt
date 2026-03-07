@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavEntryDecorator
-import dev.timray.messager.navigation.destinations.AppNavDestination
 
 class LocalUserInfoDecorator<T : Any>(
     onPop: (key: Any) -> Unit = { },
@@ -17,7 +16,7 @@ class LocalUserInfoDecorator<T : Any>(
         val userInfo = mainState.getOnboardedUserInfoOrNull()
 
         if (userInfo != null) {
-            CompositionLocalProvider(localUserInfo provides userInfo) {
+            CompositionLocalProvider(LocalUserInfo provides userInfo) {
                 entry.Content()
             }
         }

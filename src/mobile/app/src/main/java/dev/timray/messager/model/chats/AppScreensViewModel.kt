@@ -1,4 +1,4 @@
-package dev.timray.messager.screens.chats
+package dev.timray.messager.model.chats
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
