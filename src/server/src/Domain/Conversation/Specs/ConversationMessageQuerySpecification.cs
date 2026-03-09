@@ -7,6 +7,7 @@ namespace MessageR.Server.Domain.Conversation.Specs;
 
 public class ConversationMessageQuerySpecification(
     ConversationId conversationId,
+    DateTimeOffset after = default,
     int skip = -1,
     int take = -1
 )
@@ -15,7 +16,7 @@ public class ConversationMessageQuerySpecification(
         IPaginated<Message>
 {
     public Expression<Func<Message, bool>> Predicate =>
-        field ??= e => e.Conversation!.Id == conversationId.Value;
+        field ??= e => e.Conversation!.Id == conversationId.Value && e.SentAt > after;
 
     public Expression<Func<Message, ConversationMessageReadModel>> Projection =>
         field ??= e => new ConversationMessageReadModel(

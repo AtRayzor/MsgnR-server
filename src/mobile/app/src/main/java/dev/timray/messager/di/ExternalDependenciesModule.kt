@@ -6,8 +6,11 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.scopes.ViewModelScoped
 import dagger.hilt.components.SingletonComponent
+import dev.timray.messager.apiUrl
 import dev.timray.messager.app.AccountState
+import dev.timray.messager.baseUrl
 import dev.timray.messager.connections.HubConnectionManager
+import dev.timray.messager.hubConnectionUrl
 import dev.timray.messager.services.UserManager
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -44,7 +47,7 @@ object ExternalDependenciesModule {
     @Provides
     fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit = Retrofit.Builder()
         .addConverterFactory(GsonConverterFactory.create())
-        .baseUrl(BASE_URL)
+        .baseUrl(apiUrl)
         .client(okHttpClient)
         .build()
 
@@ -54,6 +57,6 @@ object ExternalDependenciesModule {
         val accountState = userManager.userAccountState
         if (accountState !is AccountState.SignedIn) error("Only authorized users may access the hub.")
 
-        return HubConnectionManager.factory(HUB_CONNECTION_URL, accountState.accessToken)
+        return HubConnectionManager.factory(hubConnectionUrl, accountState.accessToken)
     }
 }

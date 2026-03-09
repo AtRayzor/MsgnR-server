@@ -17,11 +17,12 @@ using Microsoft.AspNetCore.SignalR;
 namespace MessageR.Server.Api.Hub;
 
 [Authorize]
-public class MessageRHub(
+public partial class MessageRHub(
     IMediator mediator,
     IConnectionTracker connectionTracker,
     IGroupTracker groupTracker,
-    IReadRepository<Account> readRepository
+    IReadRepository<Account> readRepository,
+    ILogger<MessageRHub> logger
 ) : Hub<IMessageRClient>
 {
     public override async Task OnConnectedAsync()
@@ -59,6 +60,8 @@ public class MessageRHub(
 
     public async Task SendMessageAsync(ClientToServerMessage messageModel)
     {
+        LoggerMethods.MessageReceived(logger);
+
         try
         {
             if (Context.User is not { AccountId: { } accountId })
@@ -132,6 +135,7 @@ public class MessageRHub(
                 return;
             }
 
+            LoggerMethods.MessageSent(logger, serverToClientMessage.MessageId, groupId);
             var group = Clients.Group(groupId);
             await group.ReceiveMessageAsync(serverToClientMessage);
         }
@@ -208,6 +212,7 @@ public class MessageRHub(
 
     public async Task AttachAsync(string groupId)
     {
+        LoggerMethods.AttachToGroupRequested(logger, groupId);
         await Groups.AddToGroupAsync(Context.ConnectionId, groupId);
         await Clients.Caller.ConfirmAttachedToGroup(groupId);
     }
@@ -291,5 +296,24 @@ public class MessageRHub(
         return Context.User?.AccountId is { } accountId
             ? UserAccountId.FromBase64(accountId)
             : throw new BadHttpRequestException("The current user is not authorized.", 401);
+    }
+
+    private static partial class LoggerMethods
+    {
+        [LoggerMessage(LogLevel.Debug, "A user has requested to join the group with id {groupId}")]
+        public static partial void AttachToGroupRequested(ILogger logger, string groupId);
+
+        [LoggerMessage(
+            LogLevel.Information,
+            "A message was received from the client with sender Id "
+        )]
+        public static partial void MessageReceived(ILogger logger);
+
+        [LoggerMessage(
+            LogLevel.Information,
+            "A message with id {messageId} has been sent to all "
+                + "clients in the group with id {groupId} "
+        )]
+        public static partial void MessageSent(ILogger logger, string messageId, string groupId);
     }
 }
