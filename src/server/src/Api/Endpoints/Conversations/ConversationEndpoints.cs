@@ -82,9 +82,11 @@ public static class ConversationEndpoints
         var (skip, take) = model is { Start: > 0 and var s, Take: > 0 and var t }
             ? (s, t)
             : (-1, -1);
+        var after = DateTimeOffset.FromUnixTimeMilliseconds(model.After ?? 0);
 
         var spec = new ConversationMessageQuerySpecification(
             ConversationId.FromBase64(model.ConversationId),
+            after,
             skip,
             take
         );

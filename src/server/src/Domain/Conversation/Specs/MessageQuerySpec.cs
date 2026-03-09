@@ -13,7 +13,7 @@ public class MessageQuerySpec(ConversationMessageId id)
         field ??= e => new ConversationMessageReadModel(
             ConversationMessageId.Create(e.Id),
             MessageText.CreateValue(e.Text),
-            MessageSenderId.Create(e.SenderAccountId),
+            MessageSenderId.Create(e.SenderAccount!.PublicId),
             DisplayName.CreateValueOrNull(e.SenderAccount!.DisplayName),
             e.SentAt,
             e.EditedAt

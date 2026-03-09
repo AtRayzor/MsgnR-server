@@ -6,10 +6,17 @@ public partial class LoggingMiddleware(ILogger<LoggingMiddleware> logger) : IMid
 {
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
-        LogRequest(logger, context.Request.Method, context.Request.Path);
+#if DEBUG
+
+#endif
 
 #if DEBUG
         context.Request.EnableBuffering();
+
+        if (context.Request.Path.Value is not "/ServerApiHealthCheck")
+        {
+            LogRequest(logger, context.Request.Method, context.Request.Path);
+        }
 
         var requestReader = new StreamReader(context.Request.Body);
 
@@ -23,6 +30,8 @@ public partial class LoggingMiddleware(ILogger<LoggingMiddleware> logger) : IMid
             context.Request.Body.Position = 0;
         }
 
+#else
+        LogRequest(logger, context.Request.Method, context.Request.Path);
 #endif
         await next(context);
 

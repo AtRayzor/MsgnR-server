@@ -15,14 +15,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
 
-private const val refreshIntervalMillis: Long = 60_000
-private const val dataRefreshFrequency = 5
+private const val refreshIntervalMillis: Long = 30_000
 
 data class ChatMessagesState(
     val chatId: String?,
@@ -52,8 +53,9 @@ class MessagesService(
 ) {
     private var _state = ChatMessagesState(chatId = chatId, targetedUserId = targetedUserId)
     private val _serviceScope = CoroutineScope(Dispatchers.Default)
-    private val _channel = Channel<List<MessagesQueryResponseDto>>()
-    val channel: ReceiveChannel<List<MessagesQueryResponseDto>> get() = _channel
+    private val _messagesFlow = MutableSharedFlow<List<MessagesQueryResponseDto>>()
+    val messagesFlow: SharedFlow<List<MessagesQueryResponseDto>> get() = _messagesFlow
+
 
     init {
         chatId.also {
@@ -77,8 +79,13 @@ class MessagesService(
     }
 
     private suspend fun loadMessages(id: String) {
-        when (val response = conversationsRepository.fetchConversationMessages(id)) {
+        val fetchAfter = _state.let { currentState ->
+            if (currentState.messages.isNotEmpty())
+                currentState.messages.maxBy { it.sentAt }.sentAt
+            else 0
+        }
 
+        when (val response = conversationsRepository.fetchConversationMessages(id, fetchAfter)) {
             is RepositoryResponse.Success<List<MessagesQueryEndpointResponseModel>, *> ->
                 loadAndDispatch(response.data)
 
@@ -94,20 +101,14 @@ class MessagesService(
     }
 
     private suspend fun dispatch(responseDTOs: List<MessagesQueryResponseDto>) {
-
-        _channel.send(responseDTOs)
+        _messagesFlow.emit(responseDTOs)
     }
 
     private suspend fun startRefreshLoop(id: String) {
         var accumulator = -1
 
         while (true) {
-            if (++accumulator % dataRefreshFrequency != 0) {
-                dispatch(_state.messages.toList().toDTOs())
-            } else {
-                loadMessages(id)
-            }
-
+            loadMessages(id)
             delay(refreshIntervalMillis)
         }
     }
@@ -116,12 +117,19 @@ class MessagesService(
         hubConnectionManager
             .messagesShardFlow
             .collect { message ->
-                val updatedMessages = _state.messages.insertMessage(message)
+                val updatedMessages =
+                    normalizeMessagesList(_state.messages.insertMessage(message))
                 _state = _state.copy(messages = updatedMessages)
                 dispatch(updatedMessages.toDTOs())
             }
     }
 }
+
+private fun normalizeMessagesList(messages: List<MessagesQueryEndpointResponseModel>) =
+    messages
+        .groupBy { it.id }
+        .map { group -> group.value.maxBy { it.sentAt } }
+        .sortedBy { it.sentAt }
 
 private fun ServerToClientMessage.toModel() = MessagesQueryEndpointResponseModel(
     id = conversationId,

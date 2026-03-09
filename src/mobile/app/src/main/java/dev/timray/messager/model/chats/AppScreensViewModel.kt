@@ -1,5 +1,6 @@
 package dev.timray.messager.model.chats
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -87,8 +88,9 @@ class AppScreensViewModel @AssistedInject constructor(
             is RepositoryResponse.Success<List<ContactsQueryEndpointResponseModel>, RepositoryError> ->
                 _state.update { it.copy(contacts = response.data) }
 
-            is RepositoryResponse.Error<*, RepositoryError> ->
-                error("Something when wrong while trying to access contacts")
+            is RepositoryResponse.Error<*, RepositoryError> -> {
+                Log.e("AppScreensViewModel", "An error occurred.")
+            }
         }
     }
 

@@ -51,8 +51,7 @@ class ActiveChatViewModel @AssistedInject constructor(
     init {
         viewModelScope.launch {
             messagesService
-                .channel
-                .receiveAsFlow()
+                .messagesFlow
                 .collect { messages ->
                     _state.update { it.copy(messages = messages) }
                 }

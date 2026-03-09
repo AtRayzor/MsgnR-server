@@ -1,7 +1,10 @@
 package dev.timray.messager.connections
 
+import android.net.ConnectivityDiagnosticsManager
+import android.util.Log
 import com.microsoft.signalr.HubConnection
 import com.microsoft.signalr.HubConnectionBuilder
+import com.microsoft.signalr.HubConnectionState
 import com.microsoft.signalr.TransportEnum
 import dev.timray.messager.data.contracts.hub.ClientToServerMessage
 import dev.timray.messager.data.contracts.hub.NewConversationNotification
@@ -18,6 +21,7 @@ import kotlinx.coroutines.launch
 
 class HubConnectionManager(private val hubConnection: HubConnection) {
 
+    private val _onConnectionClosedCallback: (suspend () -> Unit)? = null
     private val _connectionScope = CoroutineScope(Dispatchers.Default)
     private val _messagesSharedFlow = MutableSharedFlow<ServerToClientMessage>()
     private val _chatNotificationSharedFlow = MutableSharedFlow<NewConversationNotification>()
@@ -43,6 +47,16 @@ class HubConnectionManager(private val hubConnection: HubConnection) {
             NewConversationNotification::class.java
         )
 
+        hubConnection.onClosed {
+            hubConnection.start()
+
+            if (_onConnectionClosedCallback != null) {
+                _connectionScope.launch {
+                    _onConnectionClosedCallback()
+                }
+            }
+        }
+
         startConnection()
     }
 
@@ -52,12 +66,42 @@ class HubConnectionManager(private val hubConnection: HubConnection) {
         }
     }
 
-   private fun dispatchMessage(message: ServerToClientMessage) {
+    private fun dispatchMessage(message: ServerToClientMessage) {
         _connectionScope.launch {
             _messagesSharedFlow.emit(message)
         }
     }
 
+    fun onConnectionClosed(callback: suspend () -> Unit) {
+
+    }
+
+
+    suspend fun sendMessage(message: ClientToServerMessage) {
+        safeSend(SEND_MESSAGE, message)
+    }
+
+    suspend fun attachToGroup(groupId: String) {
+
+        safeSend(ATTACH_TO_GROUP, groupId)
+    }
+
+    suspend fun safeSend(method: String, vararg args: Any) {
+        if (hubConnection.connectionState != HubConnectionState.CONNECTED) {
+            hubConnection.start()
+        }
+
+        try {
+            hubConnection.send(method, *args)
+        } catch (exc: Exception) {
+            Log.e("HubConnectionManager", exc.message ?: "Unknown error.")
+        }
+    }
+
+
+    suspend fun detachFromGroup(groupId: String) {
+        hubConnection.send(DETACH_FROM_GROUP, groupId)
+    }
 
     fun closeConnection() {
         _connectionScope.launch(Dispatchers.IO) {
@@ -73,18 +117,6 @@ class HubConnectionManager(private val hubConnection: HubConnection) {
         }
     }
 
-    suspend fun sendMessage(message: ClientToServerMessage) {
-        hubConnection.send(SEND_MESSAGE, message)
-    }
-
-    suspend fun attachToGroup(groupId: String) {
-        hubConnection.send(ATTACH_TO_GROUP, groupId)
-    }
-
-
-    suspend fun detachFromGroup(groupId: String) {
-        hubConnection.send(DETACH_FROM_GROUP, groupId)
-    }
 
     companion object {
         private const val RECEIVE_NEW_CONVERSATION_NOTIFICATION: String =
@@ -100,7 +132,8 @@ class HubConnectionManager(private val hubConnection: HubConnection) {
         fun factory(route: String, jwt: String): HubConnectionManager {
             val connection = HubConnectionBuilder.create(route)
                 .withTransport(TransportEnum.WEBSOCKETS)
-                .withAccessTokenProvider(Single.just(jwt))
+                .withAccessTokenProvider(Single.defer { Single.just(jwt) })
+                .withKeepAliveInterval(120_000)
                 .build()
 
             return HubConnectionManager(connection)

@@ -33,7 +33,10 @@ interface ConversationsApiService {
         @Header("Authorization") authorizationHeader: String,
         @Path(
             "id"
-        ) conversationId: String
+        ) conversationId: String,
+        @Query("after") after: Long? = null,
+        @Query("start") start: Int? = null,
+        @Query("take") take: Int? = null,
     ): List<MessagesQueryEndpointResponseModel>
 
     @GET("conversations")

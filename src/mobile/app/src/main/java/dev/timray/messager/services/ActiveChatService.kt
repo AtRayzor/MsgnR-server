@@ -1,5 +1,6 @@
 package dev.timray.messager.services
 
+import android.util.Log
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -7,7 +8,11 @@ import dagger.hilt.android.scopes.ViewModelScoped
 import dev.timray.messager.connections.HubConnectionManager
 import dev.timray.messager.data.dtos.conversations.ConversationQueryResponseDto
 import dev.timray.messager.data.repositories.ConversationsRepository
+import dev.timray.messager.data.repositories.LocalStorageError
+import dev.timray.messager.data.repositories.NetworkError
+import dev.timray.messager.data.repositories.RepositoryError
 import dev.timray.messager.data.repositories.RepositoryResponse
+import dev.timray.messager.data.repositories.UnknownError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -26,7 +31,7 @@ data class ActiveChatState(
 )
 
 
-private const val dataRefreshIntervalMillis: Long = 60_000 * 5
+private const val dataRefreshIntervalMillis: Long = 30_000
 
 @ViewModelScoped
 class ActiveChatServiceFactory @Inject constructor(
@@ -67,6 +72,15 @@ class ActiveChatService(
         if (targetedUserId != null) {
             listenForNewConversation()
         }
+
+        _serviceScope.launch {
+            _state.also {
+                hubConnectionManager.onConnectionClosed {
+                    if (it.groupId == null) return@onConnectionClosed
+                    hubConnectionManager.attachToGroup(it.groupId)
+                }
+            }
+        }
     }
 
     suspend fun cleanup() {
@@ -105,7 +119,6 @@ class ActiveChatService(
             is RepositoryResponse.Success<ConversationQueryResponseDto, *> -> {
                 val userInfo = userManager.getOnboardedUserInfo()
                 val data = response.data
-                if (data.ownerId != userInfo.resourceId) return
                 val updatedState = _state.copy(
                     targetedUserId = null,
                     groupId = data.groupId,
@@ -117,11 +130,24 @@ class ActiveChatService(
                 dispatch(updatedState)
             }
 
-            is RepositoryResponse.Error<*, *> -> error("Something went wrong.")
+            is RepositoryResponse.Error<*, RepositoryError> -> {
+                val msg = when (val error = response.error) {
+                    is NetworkError.HttpError -> error.message
+                    is NetworkError.IoError -> error.message
+                    NetworkError.NoConnection -> "Failed to connect."
+                    NetworkError.Timeout -> "The connection timed out."
+                    else -> "An unknown error has occurred."
+                }
+                Log.e(ActiveChatService::class.simpleName, msg)
+            }
         }
     }
 
     private suspend fun dispatch(activeChatState: ActiveChatState) {
         _channel.send(activeChatState)
+    }
+
+    suspend fun dispose() {
+        hubConnectionManager.closeConnection()
     }
 }

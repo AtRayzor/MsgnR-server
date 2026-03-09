@@ -34,11 +34,12 @@ class ConversationsRepository @Inject constructor(
         RepositoryResponse.Success(response)
     }
 
-    suspend fun fetchConversationMessages(id: String) = send {
+    suspend fun fetchConversationMessages(id: String, after: Long = 0) = send {
         val messages =
             conversationsApiService.queryConversationMessages(
                 authorizationHeader = userManager.getBearerHeaderValue(),
-                conversationId = id
+                conversationId = id,
+                after = after,
             )
         RepositoryResponse.Success(messages)
     }
