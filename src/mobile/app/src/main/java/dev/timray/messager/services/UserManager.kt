@@ -14,6 +14,7 @@ import dev.timray.messager.data.repositories.LocalStorageError
 import dev.timray.messager.data.repositories.NetworkError
 import dev.timray.messager.data.repositories.RepositoryError
 import dev.timray.messager.data.repositories.RepositoryResponse
+import dev.timray.messager.data.repositories.UnknownError
 import dev.timray.messager.data.repositories.UserRepository
 import dev.timray.messager.data.repositories.toRepositoryError
 import dev.timray.messager.data.services.AuthApiService
@@ -80,6 +81,12 @@ class UserManager(
             )
         } catch (httpExc: HttpException) {
             SignInResponse.Error(httpExc.toRepositoryError(gson))
+        } catch (exc: Exception) {
+            SignInResponse.Error(
+                UnknownError(
+                    exc.message ?: ""
+                )
+            )
         }
 
     suspend fun signOut() {
@@ -191,7 +198,9 @@ class UserManager(
                         AccountState.SignedOut
 
                     LocalStorageError.ValueNotFound -> AccountState.SignedOut
-                    else -> error(tokensResponse.error)
+                    else -> {
+                        AccountState.SignedOut
+                    }
                 }
             }
 

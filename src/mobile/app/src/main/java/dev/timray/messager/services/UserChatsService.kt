@@ -1,5 +1,6 @@
 package dev.timray.messager.services
 
+import android.util.Log
 import dagger.hilt.android.scopes.ViewModelScoped
 import dev.timray.messager.connections.HubConnectionManager
 import dev.timray.messager.data.contracts.conversations.UserConversationsEndpointResponseModel
@@ -8,8 +9,11 @@ import dev.timray.messager.data.dtos.conversations.CreateConversationRequestDto
 import dev.timray.messager.data.dtos.conversations.UserConversationResponseDto
 import dev.timray.messager.data.mappings.toDTOs
 import dev.timray.messager.data.repositories.ConversationsRepository
+import dev.timray.messager.data.repositories.LocalStorageError
+import dev.timray.messager.data.repositories.NetworkError
 import dev.timray.messager.data.repositories.RepositoryError
 import dev.timray.messager.data.repositories.RepositoryResponse
+import dev.timray.messager.data.repositories.UnknownError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -52,7 +56,17 @@ class UserChatsService @Inject constructor(
             is RepositoryResponse.Success<List<UserConversationsEndpointResponseModel>, RepositoryError> ->
                 loadAndDispatch(response.data)
 
-            is RepositoryResponse.Error<*, RepositoryError> -> error("Something went wrong.")
+            is RepositoryResponse.Error<*, RepositoryError> -> {
+                val msg = when(val error = response.error) {
+                    is NetworkError.HttpError -> error.message
+                    is NetworkError.IoError -> error.message
+                    NetworkError.NoConnection -> "Bad connection."
+                    NetworkError.Timeout -> "The connection timed out."
+                    else -> "An unknown error occurred,"
+                }
+
+                Log.e("UserChatsService",  msg)
+            }
         }
     }
 
