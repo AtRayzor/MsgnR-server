@@ -1,10 +1,9 @@
 using AwesomeAssertions;
 using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Domain;
 using MessageR.Server.Domain.Accounts;
 using MessageR.Server.Domain.Conversation;
 using MessageR.Server.Domain.Conversation.Specs;
+using MessageR.Server.Domain.Messages.Specs;
 using MessageR.Server.Domain.UserConversations;
 using MessageR.Server.Infrastructure.Db;
 using MessageR.Server.Infrastructure.Specifications;
@@ -55,7 +54,7 @@ public class QueryTranslationTests
             """;
 
         var id = ConversationId.Create(Guid.Parse("2f95a8f7-e352-4a94-ae21-5d46c571e8e9"));
-        var spec = new ConversationMessageQuerySpecification(id);
+        var spec = MessageQuerySpec.Create(id);
         var query = ContextProvider.DbContext.Messages.ApplySpec(spec);
         var sql = query.ToQueryString();
 
@@ -83,7 +82,7 @@ public class QueryTranslationTests
             """;
 
         var id = ConversationId.Create(Guid.Parse("2f95a8f7-e352-4a94-ae21-5d46c571e8e9"));
-        var spec = new ConversationMessageQuerySpecification(id, 10, 20);
+        var spec = MessageQuerySpec.Create(id, after: DateTimeOffset.MinValue);
         var query = ContextProvider.DbContext.Messages.ApplySpec(spec);
         var sql = query.ToQueryString();
 
@@ -115,6 +114,46 @@ public class QueryTranslationTests
             Guid.Parse("2f95a8f7-e352-4a94-ae21-5d46c571e8e9")
         );
         var spec = UserConversationsQuerySpec.Create(id);
+        var query = ContextProvider.DbContext.Accounts.ApplySpec(spec);
+        var sql = query.ToQueryString();
+
+        sql.Should().Be(expected);
+    }
+
+    [Fact]
+    public void TranslateUserContactsQuery()
+    {
+        const string expected = """
+
+            """;
+
+        var id = UserAccountId.Create(Guid.Parse("2f95a8f7-e352-4a94-ae21-5d46c571e8e9"));
+
+        var spec = UserContactsQuerySpec.Create(id);
+        var query = ContextProvider.DbContext.Accounts.ApplySpec(spec);
+        var sql = query.ToQueryString();
+
+        sql.Should().Be(expected);
+    }
+
+    [Fact]
+    public void TranslateUserContactsQuerySpec()
+    {
+        const string expected = """
+            -- @accountId_Value='2f95a8f7-e352-4a94-ae21-5d46c571e8e9'
+            SELECT a."PublicId", a."DisplayName", u."Email", i."Id" IS NOT NULL, a."Id", i."FileName", i."Extension", i."Url", i."AltText", i."Description"
+            FROM "Accounts" AS a
+            INNER JOIN "Users" AS u ON a."UserId" = u."Id"
+            LEFT JOIN "Images" AS i ON a."Id" = i."AccountId"
+            WHERE a."Id" <> @accountId_Value AND u."EmailConfirmed" AND NOT (u."EmailModified") AND a."ActivatedAt" IS NOT NULL AND a."SuspendedAt" IS NULL AND EXISTS (
+                SELECT 1
+                FROM "AccountRelationships" AS a0
+                INNER JOIN "Accounts" AS a1 ON a0."AccountId" = a1."Id"
+                WHERE a."Id" = a0."TargetAccountId" AND a1."Id" = @accountId_Value)
+            """;
+
+        var id = UserAccountId.Create(Guid.Parse("2f95a8f7-e352-4a94-ae21-5d46c571e8e9"));
+        var spec = UserContactsQuerySpec.Create(id);
         var query = ContextProvider.DbContext.Accounts.ApplySpec(spec);
         var sql = query.ToQueryString();
 

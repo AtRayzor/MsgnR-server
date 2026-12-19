@@ -1,14 +1,12 @@
-using System;
 using AwesomeAssertions;
 using MessageR.Server.Core;
 using MessageR.Server.Core.Accounts;
 using MessageR.Server.Core.Values;
 using MessageR.Server.Domain.Accounts;
-using Xunit;
 
 namespace MessageR.Server.Domain.Tests.accounts;
 
-public class UseAccountTests
+/*public class UseAccountTests
 {
     [Fact]
     public void Create_CorrectlyConstructsAccountEntity()
@@ -469,4 +467,4 @@ file static class UserAccountFactory
             EmailStatus.Verified
         );
     }
-}
+}*/

@@ -2,131 +2,326 @@ using AwesomeAssertions;
 using Bogus;
 using MessageR.Server.Core;
 using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Conversation.Specs;
-using Microsoft.EntityFrameworkCore;
+using MessageR.Server.Core.Utils;
+using MessageR.Server.Domain.Accounts;
+using MessageR.Server.Domain.Messages;
+using MessageR.Server.Domain.Messages.Specs;
 
 namespace MessageR.Server.Domain.Tests.Conversations;
 
 public class ConversationMessageQueryTests
 {
     [Fact]
-    public void QueryMessages()
+    public void QueryMessagesById()
     {
-        var conversationId = Data.RandomConversationId();
-        var targetMessages = Data.MessageByConversationId(conversationId);
-        var spec = new ConversationMessageQuerySpecification(conversationId);
-        var expected = targetMessages
-            .OrderBy(m => m.EditedAt is null || m.SentAt >= m.EditedAt ? m.SentAt : m.EditedAt)
-            .Select(m => new ConversationMessageReadModel(
-                ConversationMessageId.Create(m.Id),
-                MessageText.CreateValue(m.Text),
-                MessageSenderId.Create(m.SenderAccountId),
-                DisplayName.CreateValueOrNull(m.SenderAccount!.DisplayName),
-                m.SentAt,
-                m.EditedAt
-            ))
-            .ToArray();
+        var data = new Data(3014);
+        Message[] entities = [.. data.MessageFaker.Generate(10)];
+        var expectedMessage = data.Faker.Random.ArrayElement(entities);
+        var id = MessageId.Create(expectedMessage.Id);
+        var spec = MessageQuerySpec.Create(id);
+        var queryable = entities.AsQueryable();
 
-        var messages = targetMessages
-            .AsQueryable()
-            .Where(spec.Predicate)
-            .OrderBy(spec.OrderBy)
-            .Select(spec.Projection)
-            .ToArray();
+        var messages =
+            queryable
+                .Where(spec.Predicate)
+                .Select(spec.Projection)
+                .ToArray();
 
-        messages.Should().BeEquivalentTo(expected);
+        messages.Should().HaveCount(1);
+        messages[0].Id.Should().Be(id);
     }
 
     [Fact]
-    public void PaginatedQueryMessage()
+    public void QueryMessagesAfterTime()
     {
-        var conversationId = Data.RandomConversationId();
-        var targetMessages = Data.MessageByConversationId(conversationId);
-        var spec = new ConversationMessageQuerySpecification(conversationId, 2, 3);
-        var expected = targetMessages
-            .OrderBy(m => m.EditedAt is null || m.SentAt >= m.EditedAt ? m.SentAt : m.EditedAt)
-            .Select(m => new ConversationMessageReadModel(
-                ConversationMessageId.Create(m.Id),
-                MessageText.CreateValue(m.Text),
-                MessageSenderId.Create(m.SenderAccountId),
-                DisplayName.CreateValueOrNull(m.SenderAccount!.DisplayName),
-                m.SentAt,
-                m.EditedAt
-            ))
-            .Skip(2)
-            .Take(3)
-            .ToArray();
+        var data = new Data(10293);
+        var afterBaseTimeWithTargetEntities =
+            data.MessageFaker.Generate(
+                5,
+                $"{Data.HasTargetAccountRuleSet},{Data.AfterBaseTimeRuleSet}"
+            );
+        var afterBaseTimeWithoutTargetEntities = data.MessageFaker.Generate(
+            5,
+            $"{Data.DoesNotHaveTargetAccountRuleSet},{Data.AfterBaseTimeRuleSet}"
+        );
+        var beforeBaseTimeEntities =
+            data.MessageFaker.Generate(10, Data.BeforeBaseTimeRuleSet);
+        var account = data.TargetAccount!;
+        var accountId = UserAccountId.Create(account.Id);
 
-        var messages = targetMessages
-            .AsQueryable()
-            .Where(spec.Predicate)
-            .OrderBy(spec.OrderBy)
-            .Skip(spec.Skip)
-            .Take(spec.Take)
-            .Select(spec.Projection)
-            .ToArray();
+        MessageId[] ids =
+        [
+            .. afterBaseTimeWithTargetEntities.Select(e =>
+                MessageId.Create(e.Id)
+            ),
+        ];
+        var spec = MessageQuerySpec.Create(accountId, data.BaseOffset);
+        var queryable = afterBaseTimeWithTargetEntities
+            .Concat(afterBaseTimeWithoutTargetEntities)
+            .Concat(beforeBaseTimeEntities)
+            .Shuffle()
+            .AsQueryable();
 
-        messages.Should().BeEquivalentTo(expected);
+        var messages =
+            queryable
+                .Where(spec.Predicate)
+                .Select(spec.Projection)
+                .ToArray();
+
+        messages.Should().HaveCount(5);
+        messages.Select(m => m.Id).Should().OnlyContain(mId => ids.Contains(mId));
     }
 }
 
-file static class Data
+file sealed class Data(int seed)
 {
-    private static Faker Faker => field ??= new Faker { Random = new Randomizer(2324) };
+    public const string DoesNotHaveTargetAccountRuleSet = "nonTargetAccount";
+    public const string HasTargetAccountRuleSet = "targetAccount";
+    public const string BeforeBaseTimeRuleSet = "beforeBaseTime";
+    public const string AfterBaseTimeRuleSet = "afterBaseTime";
 
-    public static ICollection<Message> Messages
+    public Faker Faker => field ??=
+        new Faker().Also(f => f.Random = new Randomizer(seed + 450));
+
+    public Faker<Message> MessageFaker => field ??= BuildFaker();
+
+    public Account? TargetAccount { get; private set; }
+
+    public DateTimeOffset BaseOffset { get; } = new(
+        2026,
+        10,
+        25,
+        12,
+        52,
+        0,
+        TimeSpan.Zero
+    );
+
+    public string[] IdempotencyIds => field ??=
+    [
+        "TylYavRCukiCFtPtK9ebwQ",
+        "wjcDGvIOqEuulxQZ5FZyIA",
+        "ATMvYl90Ik6qW1jaIqKAfQ",
+        "XJAVNH3Ql0CfXobGgX11_g",
+        "fOidrGOEDE-OiYpA8FUdMw",
+        "I5cviMiXsUChWZmSnCHreQ",
+        "k7S8y2dTI0Wq3HmC4699jg",
+        "E8kqfG9eAECUyr6IQa91vg",
+        "kIrSulTpxEKY5DuIc4BnLg",
+        "Mr26cJbPuECAbfiK7zkBUA"
+    ];
+
+    private Faker<Message> BuildFaker()
     {
-        get
-        {
-            if (field is not null)
+        var accountFaker = new Faker<Account>();
+        var conversationFaker =
+            new Faker<Core.PersistenceModels.Conversation>();
+        var messageFaker = new Faker<Message>();
+        accountFaker.UseSeed(seed);
+        conversationFaker.UseSeed(seed + 100);
+        messageFaker.UseSeed(seed + 200);
+
+        accountFaker.CustomInstantiator(AccountInitiator);
+        Account[] accounts = [.. accountFaker.Generate(10)];
+        conversationFaker.CustomInstantiator(
+            ConversationInitiatorFactory(accounts)
+        );
+        Core.PersistenceModels.Conversation[] conversations =
+            [.. conversationFaker.Generate(20)];
+        messageFaker.CustomInstantiator(
+            MessageInitiatorFactory(conversations, BaseOffset)
+        );
+
+        messageFaker.RuleSet(
+            AfterBaseTimeRuleSet,
+            rs =>
             {
-                return field;
+                rs.Rules((faker, message) =>
+                    {
+                        faker.DateTimeReference = BaseOffset.DateTime;
+                        var dist = faker.Random.Double();
+                        message.CreatedAt = faker.Date.FutureOffset();
+                        var offset = faker.Date.FutureOffset();
+
+                        switch (dist)
+                        {
+                            case < 0.1:
+                            {
+                                message.ResourceDeletedAt = offset;
+                                message.ResourceCreatedAt =
+                                    faker.Date.PastOffset(refDate: offset);
+                            }
+                                break;
+                            case <= 0.1 and < 0.35:
+                            {
+                                message.ResourceUpdatedAt = offset;
+                                message.ResourceCreatedAt =
+                                    faker.Date.PastOffset(refDate: offset);
+                            }
+                                break;
+                            default:
+                                message.ResourceCreatedAt = offset;
+                                break;
+                        }
+                    }
+                );
             }
+        );
 
-            var accountFaker = new Faker<Account>();
-            var conversationFaker = new Faker<Core.PersistenceModels.Conversation>();
-            accountFaker.RuleFor(e => e.Id, f => f.Random.Guid());
-            accountFaker.RuleFor(e => e.DisplayName, f => f.Name.FirstName());
-            var accounts = accountFaker.Generate(20);
-            conversationFaker.RuleFor(e => e.Id, f => f.Random.Guid());
-            conversationFaker.RuleFor(
-                e => e.MemberAccounts,
-                f => f.Random.ArrayElements([.. accounts], f.Random.Int(2, 5))
+        messageFaker.RuleSet(
+            BeforeBaseTimeRuleSet,
+            rs =>
+            {
+                rs.Rules((faker, message) =>
+                    {
+                        faker.DateTimeReference = BaseOffset.DateTime;
+                        var dist = faker.Random.Double();
+                        message.CreatedAt = faker.Date.FutureOffset();
+                        var offset = faker.Date.PastOffset();
+
+                        switch (dist)
+                        {
+                            case < 0.1:
+                            {
+                                message.ResourceDeletedAt = offset;
+                                message.ResourceCreatedAt =
+                                    faker.Date.PastOffset(refDate: offset);
+                            }
+                                break;
+                            case <= 0.1 and < 0.35:
+                            {
+                                message.ResourceUpdatedAt = offset;
+                                message.ResourceCreatedAt =
+                                    faker.Date.PastOffset(refDate: offset);
+                            }
+                                break;
+                            default:
+                                message.ResourceCreatedAt = offset;
+                                break;
+                        }
+                    }
+                );
+            }
+        );
+
+        var targetAccount = Faker.Random.ArrayElement(accounts);
+
+        messageFaker.RuleSet(
+            HasTargetAccountRuleSet,
+            rs =>
+            {
+                rs.Rules((faker, message) =>
+                    {
+                        while (message.Conversation?.MemberAccounts.All(a =>
+                                   a.Id != targetAccount.Id
+                               ) is true)
+                        {
+                            var conversation =
+                                faker.Random.ArrayElement(conversations);
+                            message.Conversation = conversation;
+                            message.ConversationId = conversation.Id;
+                        }
+                    }
+                );
+            }
+        );
+
+
+        messageFaker.RuleSet(
+            DoesNotHaveTargetAccountRuleSet,
+            rs =>
+            {
+                rs.Rules((faker, message) =>
+                    {
+                        while (message.Conversation?.MemberAccounts.Any(a =>
+                                   a.Id == targetAccount.Id
+                               ) is true)
+                        {
+                            var conversation =
+                                faker.Random.ArrayElement(conversations);
+                            message.Conversation = conversation;
+                            message.ConversationId = conversation.Id;
+                        }
+                    }
+                );
+            }
+        );
+
+        TargetAccount = targetAccount;
+
+        return messageFaker;
+    }
+
+    private static Func<Faker, Message> MessageInitiatorFactory(
+        Core.PersistenceModels.Conversation[] conversations,
+        DateTimeOffset baseTime
+    )
+    {
+        return Initiator;
+
+        Message Initiator(Faker faker)
+        {
+            var containingConversation =
+                faker.Random.ArrayElement(conversations);
+            var senderAccount = faker.Random.ArrayElement(
+                [.. containingConversation.MemberAccounts]
             );
-            var conversations = conversationFaker.Generate(10);
+            var twentyDays = TimeSpan.FromDays(20);
+            var thirtyDays = TimeSpan.FromDays(30);
 
-            Randomizer.Seed = new Random(63232);
-            var messageFaker = new Faker<Message>();
+            faker.DateTimeReference = baseTime.DateTime;
+            var offset = faker.Date.Timespan(thirtyDays);
+            var resourceCreatedAt =
+                faker.Random.Bool() ? baseTime + offset : baseTime - offset;
+            DateTimeOffset? resourceUpdatedAt = faker.Random.Double() < 0.55
+                ? resourceCreatedAt + faker.Date.Timespan(twentyDays)
+                : null;
+            DateTimeOffset? resourceDeletedAt = faker.Random.Double() < 0.1
+                ? resourceCreatedAt + faker.Date.Timespan(twentyDays)
+                : null;
 
-            messageFaker.RuleFor(e => e.Id, f => f.Random.Guid());
-            messageFaker.RuleFor(e => e.Text, f => f.Lorem.Sentences(f.Random.Int(1, 5)));
-            messageFaker.RuleFor(
-                e => e.SentAt,
-                f => DateTimeOffset.UtcNow + TimeSpan.FromSeconds(f.Random.Int(1, 7200))
-            );
-            messageFaker.RuleFor(e => e.Conversation, f => f.Random.CollectionItem(conversations));
-            messageFaker.RuleFor(e => e.ConversationId, (_, e) => e.Conversation!.Id);
-            messageFaker.RuleFor(
-                e => e.SenderAccount,
-                (f, e) => f.Random.CollectionItem(e.Conversation!.MemberAccounts)
-            );
-            messageFaker.RuleFor(e => e.SenderAccountId, (_, e) => e.SenderAccount!.Id);
-
-            field = messageFaker.Generate(250);
-
-            return field;
+            return new Message
+            {
+                Id = faker.Random.Guid(),
+                IdempotencyId = faker.Random.Guid().ToBase64(),
+                SenderAccountId = senderAccount.Id,
+                SenderAccount = senderAccount,
+                ConversationId = containingConversation.Id,
+                Conversation = containingConversation,
+            };
         }
     }
 
-    public static ConversationId RandomConversationId()
+    private static Func<Faker, Core.PersistenceModels.Conversation>
+        ConversationInitiatorFactory(Account[] accounts)
     {
-        var message = Faker.Random.CollectionItem(Messages);
+        return Initiator;
 
-        return ConversationId.Create(message.ConversationId);
+        Core.PersistenceModels.Conversation Initiator(Faker faker)
+        {
+            var memberCount = faker.Random.Int(2, 8);
+            var memberAccounts =
+                faker.Random.ArrayElements(accounts, memberCount);
+            var account = faker.Random.ArrayElement(memberAccounts);
+
+            return new Core.PersistenceModels.Conversation
+            {
+                Id = faker.Random.Guid(),
+                OwnerAccountId = account.Id,
+                OwnerAccount = account,
+                MemberAccounts = memberAccounts,
+                GroupId = faker.Random.Guid(),
+            };
+        }
     }
 
-    public static ICollection<Message> MessageByConversationId(ConversationId conversationId) =>
-        Messages.Where(m => m.ConversationId == conversationId.Value).ToList();
+    private static Account AccountInitiator(Faker faker)
+    {
+        return new Account
+        {
+            Id = faker.Random.Guid(),
+            UserId = faker.Random.Guid(),
+            PublicId = faker.Random.Guid(),
+        };
+    }
 }

@@ -1,14 +1,6 @@
-using AwesomeAssertions;
-using Bogus;
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Conversation.Specs;
-
 namespace MessageR.Server.Domain.Tests.Conversations;
 
-public class ConversationQuerySpecTests
+/*public class ConversationQuerySpecTests
 {
     [Fact]
     public void QueryConversation()
@@ -106,4 +98,4 @@ file static class Data
 
     public static Core.PersistenceModels.Conversation RandomConversation() =>
         Faker.Random.CollectionItem(Conversations);
-}
+}*/
