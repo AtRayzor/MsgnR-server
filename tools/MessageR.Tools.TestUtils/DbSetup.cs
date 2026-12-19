@@ -5,7 +5,7 @@ using Xunit;
 
 namespace MessageR.Tools.TestUtils;
 
-public class DbSetup<TDataContext>(MessageRDbContext dbContext, TDataContext dataContext)
+public class DbSetup<TDataContext>(MessageRDbContext dbContext)
 {
     public async Task SeedAsync(CancellationToken ct = default)
     {
