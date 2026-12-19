@@ -1,7 +1,7 @@
 using MessageR.Server.Core.Utils;
 using MessageR.Server.Tools.EmailUtils;
 
-namespace MessageR.Server.Api.Messages;
+namespace MessageR.Server.Api.EmailMessages;
 
 public abstract class AccountMessageComponentBase<TMessage> : EmailMessageComponent<TMessage>
     where TMessage : notnull

@@ -1,4 +1,4 @@
-namespace Fyxr.Server.Infrastructure.Extensions.Upsert;
+namespace MessageR.Server.Infrastructure.Extensions.Upsert;
 
 internal readonly ref struct ResolvedProps
 {

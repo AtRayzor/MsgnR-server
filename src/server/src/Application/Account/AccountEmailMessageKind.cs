@@ -5,6 +5,6 @@ namespace MessengeR.Server.Services.Account;
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum AccountEmailMessageKind
 {
-    Verification,
-    PasswordReset,
+    AccountVerification,
+    AccountPasswordReset,
 }

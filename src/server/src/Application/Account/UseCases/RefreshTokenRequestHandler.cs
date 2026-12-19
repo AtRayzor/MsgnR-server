@@ -32,19 +32,22 @@ public class RefreshTokenRequestHandler(IUserAccountRepository repository, JwtSe
             );
         }
 
-        if (!account.VerifyRefreshToken(tokenId, accountId))
+        /*if (!account.VerifyRefreshToken(tokenId, accountId))
         {
             return UseCaseResult.Failure<RefreshTokensResponseDto>(
                 "Invalid refresh token.",
                 statusCode: 401
             );
-        }
+        }*/
 
-        var (accessToken, _) = tokenService.GenerateUserAccessToken(account);
+        var (accessToken, accessTokenExpiration) = tokenService.GenerateUserAccessToken(
+            account,
+            request.ClientId
+        );
         tokenService.GenerateRefreshToken(account);
-        await repository.StoreAsync(account);
+        //await repository.StoreAsync(account);
 
-        if (account.RefreshToken is not { } refreshToken)
+        if (account is not { RefreshToken: { } refreshToken })
         {
             throw new InvalidOperationException(
                 "The refresh token was not successfully generated."

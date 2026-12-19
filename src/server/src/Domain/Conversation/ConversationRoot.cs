@@ -1,59 +1,84 @@
 using System.Collections.Immutable;
 using MessageR.Server.Core;
+using MessageR.Server.Core.Utils;
 using MessageR.Server.Core.Values;
 using MessageR.Server.Domain.Accounts;
+using MessageR.Server.Domain.Shared;
 
 namespace MessageR.Server.Domain.Conversation;
 
-public class ConversationRoot : AggregateRoot<ConversationId>
+public sealed class ConversationRoot : AggregateRoot<ConversationId>
 {
     private ConversationRoot(
         ConversationId id,
         GroupId groupId,
         GroupName? groupName,
         ImmutableArray<GroupMemberId> groupMemberIds,
-        ConversationOwnerId ownerId,
-        UserAccountId ownerAccountId
+        AccountResourceId ownerResourceId,
+        SyncTimeStamps syncTimeStamps
     )
         : base(id)
     {
         Group = new Group(groupId, groupMemberIds, groupName);
-        OwnerId = ownerId;
-        AccountId = ownerAccountId;
+        OwnerResourceId = ownerResourceId;
+        SyncTimeStamps = syncTimeStamps;
     }
 
     public Group Group { get; private set; }
+    public AccountResourceId OwnerResourceId { get; }
+    public AppInstallationClientId[] InstallationIds { get; private set; } = [];
 
-    public UserAccountId AccountId { get; set; }
-    public ConversationOwnerId OwnerId { get; }
+    public ConversationMessageId[] MessageIds { get; private init; } = [];
+
+    public FallbackColor FallbackColor { get; private init; }
+
+    public ConversationType Type =>
+        Group switch
+        {
+            { Name: null, MemberIds.Length: 2 } => ConversationType.Pair,
+            { Name: not null } => ConversationType.Group,
+            _ => throw new InvalidOperationException(
+                "Chat groups are either required to have two members or a display name."
+            ),
+        };
 
     public bool IsTwoPartyConversation => Group is { Name: null, MemberIds.Length: 2 };
 
-    public ImmutableArray<ConversationMessage> NewOrUpdatedMessages { get; set; } = [];
-
-    public ImmutableArray<ConversationMessageId> DiscardMessageIds { get; set; } = [];
+    public SyncTimeStamps SyncTimeStamps { get; private set; }
 
     public static ConversationRoot Create(
-        UserAccountId ownerAccountId,
+        AccountResourceId ownerResourceId,
         ConversationId id,
         GroupId groupId,
-        ConversationOwnerId ownerId,
         GroupName? groupName,
-        IEnumerable<GroupMemberId>? groupMemberIds = null
-    ) => new(id, groupId, groupName, [.. groupMemberIds ?? []], ownerId, ownerAccountId);
+        SyncTimeStamps syncTimeStamps,
+        FallbackColor fallbackColor,
+        IEnumerable<GroupMemberId>? groupMemberIds = null,
+        IEnumerable<ConversationMessageId>? messageIds = null,
+        IEnumerable<AppInstallationClientId>? installationIds = null
+    ) =>
+        new(id, groupId, groupName, [.. groupMemberIds ?? []], ownerResourceId, syncTimeStamps)
+        {
+            InstallationIds = [.. installationIds ?? []],
+            MessageIds = [.. messageIds ?? []],
+            FallbackColor = fallbackColor,
+        };
 
     public static ConversationRoot New(
-        UserAccountId ownerAccountId,
-        ConversationOwnerId ownerId,
+        AccountResourceId ownerResourceId,
+        ConversationId conversationId,
+        GroupId groupId,
+        DateTimeOffset createdAt,
         GroupName? groupName,
         IEnumerable<GroupMemberId> groupMemberIds
     ) =>
         Create(
-            ownerAccountId,
-            ConversationId.New(),
-            GroupId.New(),
-            ownerId,
+            ownerResourceId,
+            conversationId,
+            groupId,
             groupName,
+            new SyncTimeStamps(createdAt),
+            groupId.GenerateFallbackColor(),
             groupMemberIds
         );
 
@@ -77,47 +102,6 @@ public class ConversationRoot : AggregateRoot<ConversationId>
 
     public void RemoveMember(Guid memberId) => RemoveMember(GroupMemberId.Create(memberId));
 
-    public NewConversationMessage AddNewMessage(
-        MessageSenderId senderId,
-        MessageText text,
-        DateTimeOffset sentAt
-    )
-    {
-        var message = new NewConversationMessage(
-            ConversationMessageId.New(),
-            senderId,
-            text,
-            sentAt
-        );
-        AddMessages(message);
-
-        return message;
-    }
-
-    public UpdatedConversationMessage UpdateMessage(
-        ConversationMessageId id,
-        MessageSenderId senderId,
-        MessageText text,
-        DateTimeOffset sentAt,
-        DateTimeOffset editedAt
-    )
-    {
-        var message = new UpdatedConversationMessage(id, senderId, text, sentAt, editedAt);
-        AddMessages(message);
-
-        return message;
-    }
-
-    public void AddMessages(params IEnumerable<ConversationMessage> messages)
-    {
-        NewOrUpdatedMessages = [.. messages];
-    }
-
-    public void RemoveMessages(params IEnumerable<ConversationMessageId> messageIds)
-    {
-        DiscardMessageIds = [.. messageIds];
-    }
-
     private void ValidateMembers(ImmutableArray<GroupMemberId> memberIds)
     {
         if (memberIds.Length < 2)
@@ -125,7 +109,7 @@ public class ConversationRoot : AggregateRoot<ConversationId>
             throw new InvalidOperationException("Group's must contain at least two members.");
         }
 
-        if (!memberIds.Any(mId => mId.Value == OwnerId.Value))
+        if (!memberIds.Any(mId => mId.Value == OwnerResourceId.Value))
         {
             throw new InvalidOperationException("The conversation owner must be a group member.");
         }

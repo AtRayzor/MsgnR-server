@@ -18,52 +18,99 @@ internal sealed class SignInRequestHandler(
         CancellationToken cancellationToken
     )
     {
-        if (
-            await signInManager.UserManager.FindByEmailAsync(request.Email.Value) is not { } user
-            || await repository.GetByEmailAsync(request.Email) is not { } account
-        )
+        return request switch
+        {
+            SignInRequestDto.IdentityStage identityStage => await HandleIdentityStage(
+                identityStage
+            ),
+            SignInRequestDto.CredentialsStage credentialsStage => await HandleCredentialsStage(
+                credentialsStage
+            ),
+        };
+    }
+
+    private async ValueTask<UseCaseResult<SignInResponseDto>> HandleIdentityStage(
+        SignInRequestDto.IdentityStage identityStage
+    )
+    {
+        if (await repository.GetByEmailAsync(identityStage.Email) is null)
         {
             return UseCaseResult.Failure<SignInResponseDto>(
-                $"No user was found with the email {request.Email}",
-                statusCode: 404
+                $"No account found with the email address {identityStage.Email}"
             );
         }
 
-        if (
-            await signInManager.CheckPasswordSignInAsync(user, request.Password.Value, true) is
-            { Succeeded: false, IsLockedOut: var isLockedOut }
-        )
+        return UseCaseResult.Success<SignInResponseDto>(
+            SignInResponseDto.IdentityResult.Instance,
+            statusCode: 202
+        );
+    }
+
+    private async ValueTask<UseCaseResult<SignInResponseDto>> HandleCredentialsStage(
+        SignInRequestDto.CredentialsStage credentialsStage
+    )
+    {
+        try
         {
-            if (isLockedOut)
+            var email = credentialsStage.Email;
+
+            if (
+                await signInManager.UserManager.FindByEmailAsync(email.Value) is not { } user
+                || await repository.GetByEmailAsync(email) is not { } account
+            )
             {
                 return UseCaseResult.Failure<SignInResponseDto>(
-                    "Too many login attempts.",
-                    statusCode: 429
+                    $"No user was found with the email {email.Value}",
+                    statusCode: 404
                 );
             }
 
-            return UseCaseResult.Failure<SignInResponseDto>(
-                "Invalid email or password.",
-                statusCode: 401
+            if (
+                await signInManager.CheckPasswordSignInAsync(
+                    user,
+                    credentialsStage.Password.Value,
+                    true
+                ) is
+                { Succeeded: false, IsLockedOut: var isLockedOut }
+            )
+            {
+                if (isLockedOut)
+                {
+                    return UseCaseResult.Failure<SignInResponseDto>(
+                        "Too many login attempts.",
+                        statusCode: 429
+                    );
+                }
+
+                return UseCaseResult.Failure<SignInResponseDto>(
+                    "Invalid email or password.",
+                    statusCode: 401
+                );
+            }
+
+            var (accessToken, _) = jwtService.GenerateUserAccessToken(
+                account,
+                credentialsStage.ClientId
+            );
+            jwtService.GenerateRefreshToken(account);
+
+            if (account.RefreshToken is not { } refreshToken)
+            {
+                return UseCaseResult.Failure<SignInResponseDto>(
+                    "The refresh token was never set.",
+                    statusCode: 500
+                );
+            }
+
+            await repository.StoreAsync(account);
+
+            return UseCaseResult.Success<SignInResponseDto>(
+                new SignInResponseDto.CredentialsResult(accessToken, refreshToken.Token)
             );
         }
-
-        var (accessToken, _) = jwtService.GenerateUserAccessToken(account);
-        jwtService.GenerateRefreshToken(account);
-        var refreshToken =
-            account.RefreshToken?.Token
-            ?? throw new InvalidOperationException("The refresh token was never set.");
-        await repository.StoreAsync(account);
-
-        return UseCaseResult.Success(
-            new SignInResponseDto(
-                request.Email,
-                accessToken,
-                refreshToken,
-                account.Credentials.Status,
-                account.Credentials.EmailStatus,
-                account.Profile?.DisplayName
-            )
-        );
+        catch (Exception e)
+        {
+            return e;
+        }
     }
 }

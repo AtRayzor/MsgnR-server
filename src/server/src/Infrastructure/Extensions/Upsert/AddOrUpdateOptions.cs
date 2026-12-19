@@ -1,4 +1,4 @@
-namespace Fyxr.Server.Infrastructure.Extensions.Upsert;
+namespace MessageR.Server.Infrastructure.Extensions.Upsert;
 
 /// <summary>
 /// Provides configuration options for an add-or-update (upsert) operation
@@ -22,31 +22,27 @@ public sealed class AddOrUpdateOptions<TEntity>
     /// of the upsert operation.
     /// </summary>
     /// <param name="exclude">A selector for the properties to exclude.</param>
-    public AddOrUpdateOptions<TEntity> ExcludeFromAdd(
-        Func<TEntity, object> exclude
-    ) => throw new NotSupportedException();
+    public AddOrUpdateOptions<TEntity> ExcludeFromAdd(Func<TEntity, object> exclude) =>
+        throw new NotSupportedException();
 
     /// <summary>
     /// Specifies properties that should be excluded from the UPDATE portion
     /// of the upsert operation.
     /// </summary>
     /// <param name="exclude">A selector for the properties to exclude.</param>
-    public AddOrUpdateOptions<TEntity> ExcludeFromUpdate(
-        Func<TEntity, object> exclude
-    ) => throw new NotSupportedException();
+    public AddOrUpdateOptions<TEntity> ExcludeFromUpdate(Func<TEntity, object> exclude) =>
+        throw new NotSupportedException();
 
     /// <summary>
     /// Adds a predicate that must be satisfied for an INSERT to occur.
     /// </summary>
     /// <param name="predicate">The condition under which the insert is allowed.</param>
-    public void InsertCondition(Predicate<TEntity> predicate) =>
-        throw new NotSupportedException();
+    public void InsertCondition(Predicate<TEntity> predicate) => throw new NotSupportedException();
 
     /// <summary>
     /// Adds a predicate that must be satisfied for an UPDATE to occur.
     /// </summary>
     /// <param name="predicate">The condition under which the update is allowed.</param>
-    public AddOrUpdateOptions<TEntity> UpdateCondition(
-        Predicate<TEntity> predicate
-    ) => throw new NotSupportedException();
+    public AddOrUpdateOptions<TEntity> UpdateCondition(Predicate<TEntity> predicate) =>
+        throw new NotSupportedException();
 }

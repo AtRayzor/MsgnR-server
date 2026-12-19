@@ -16,30 +16,35 @@ namespace MessengeR.Server.Services.Account;
 /// <summary>
 /// Generates JSON Web Tokens (JWTs) for authenticated organization and employee accounts.
 /// </summary>
-public sealed class JwtService(
-    JwtConfig config,
-    ILogger<JwtService> logger,
-    IUserAccountRepository repository
-)
+public sealed class JwtService(JwtConfigFactory configFactory, ILogger<JwtService> logger)
 {
     /// <summary>
     /// Generates a JWT for the specified organization account.
     /// </summary>
-    /// <param name="account">The organization account to generate a token for.</param>
+    /// <param name="account">The user account to generate a token for.</param>
+    /// <param name="installationClientId">The id for the requesting app installation.</param>
     /// <returns>A signed JWT string.</returns>
-    public (SecurityToken, IsoTimestamp) GenerateUserAccessToken(UserAccount account)
+    public (SecurityToken, IsoTimestamp) GenerateUserAccessToken(
+        UserAccount account,
+        AppInstallationClientId installationClientId
+    )
     {
+        var config = configFactory.GetConfig("Access");
+
         logger.LogInformation(
             "Generating organization JWT for AccountId={AccountId}" + " UserId={UserId}",
             account.Id,
             account.Credentials.Id.Value
         );
 
-        List<Claim> claims =
+        List<Claim?> claims =
         [
-            new(JwtRegisteredClaimNames.Sub, account.Id.Value.ToBase64()),
+            new(JwtRegisteredClaimNames.Sub, account.Id.ToBase64()),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToBase64()),
-            .. ClaimsFactory.CreateClaimsList(account),
+            new(MessageRClaimTypes.ReferenceId, account.ResourceId.ToBase64()),
+            installationClientId is { Value: { } clientId }
+                ? new Claim(MessageRClaimTypes.InstallationId, clientId)
+                : null,
         ];
 
         var expiresAt = DateTime.UtcNow + config.ExpirationOffset;
@@ -48,7 +53,7 @@ public sealed class JwtService(
             Issuer = config.Issuer,
             Audience = config.Audience,
             Expires = expiresAt,
-            Subject = new ClaimsIdentity(claims),
+            Subject = new ClaimsIdentity(claims.OfType<Claim>()),
             SigningCredentials = GetSigningCredentials(config.SigningKey),
         };
 
@@ -64,6 +69,7 @@ public sealed class JwtService(
         UserSecurityTokenId TokenId
     )?> TryReadRefreshTokenAsync(SecurityToken refreshToken)
     {
+        var config = configFactory.GetConfig("Refresh");
         var handler = new JsonWebTokenHandler();
 
         var validationParameters = new TokenValidationParameters
@@ -91,6 +97,7 @@ public sealed class JwtService(
 
     public void GenerateRefreshToken(UserAccount userAccount)
     {
+        var config = configFactory.GetConfig("Refresh");
         var tokenId = UserSecurityTokenId.New();
         var issuedAt = DateTime.UtcNow;
         var expiresAt = issuedAt + config.ExpirationOffset;
@@ -99,6 +106,7 @@ public sealed class JwtService(
         [
             new(JwtRegisteredClaimNames.Sub, userAccount.Id.Value.ToBase64()),
             new(JwtRegisteredClaimNames.Jti, tokenId.ToBase64()),
+            new(MessageRClaimTypes.ReferenceId, userAccount.ResourceId.ToBase64()),
         ];
         var descriptor = new SecurityTokenDescriptor
         {
@@ -126,6 +134,38 @@ public sealed class JwtService(
                 : null;
 
         return value is not null;
+    }
+
+    public (SecurityToken, IsoTimestamp) GenerateShortLivedAccessToken(
+        Email email,
+        AppInstallationClientId installationClientId
+    )
+    {
+        var config = configFactory.GetConfig("ShortLived");
+        var issuedAt = DateTime.UtcNow;
+        var expiresAt = issuedAt + config.ExpirationOffset;
+
+        List<Claim> claims =
+        [
+            new(JwtRegisteredClaimNames.Email, email.Value),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToBase64()),
+            new(MessageRClaimTypes.InstallationId, installationClientId.Value),
+        ];
+
+        var descriptor = new SecurityTokenDescriptor
+        {
+            Issuer = config.Issuer,
+            Audience = config.Audience,
+            Expires = expiresAt,
+            IssuedAt = issuedAt,
+            Subject = new ClaimsIdentity(claims),
+            SigningCredentials = GetSigningCredentials(config.SigningKey),
+        };
+
+        var handler = new JsonWebTokenHandler();
+        var token = handler.CreateToken(descriptor);
+
+        return (SecurityToken.CreateValue(token), IsoTimestamp.FromDateTime(expiresAt));
     }
 
     /// <summary>

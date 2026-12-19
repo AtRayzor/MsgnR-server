@@ -1,10 +1,12 @@
-using Fyxr.Server.Infrastructure.Extensions.Upsert;
+using System.Collections.Immutable;
 using MessageR.Server.Core;
 using MessageR.Server.Core.PersistenceModels;
 using MessageR.Server.Core.Values;
 using MessageR.Server.Domain.Accounts;
 using MessageR.Server.Domain.Conversation;
+using MessageR.Server.Domain.Shared;
 using MessageR.Server.Infrastructure.Db;
+using MessageR.Server.Infrastructure.Extensions.Upsert;
 using Microsoft.EntityFrameworkCore;
 
 namespace MessageR.Server.Infrastructure.Repositories;
@@ -22,70 +24,36 @@ public class ConversationRepository(MessageRDbContext dbContext) : IConversation
     {
         var query = dbContext
             .Conversations.Where(e => e.Id == aggregateRoot.Id.Value)
-            .Select(e => new { Messages = e.Messages, MemberAccounts = e.MemberAccounts });
+            .Select(e => new { e.Messages, e.MemberAccounts });
         var collections = await query.SingleOrDefaultAsync();
 
         var entity = new Conversation
         {
-            OwnerAccountId = aggregateRoot.OwnerId.Value,
             Id = aggregateRoot.Id.Value,
             GroupId = aggregateRoot.Group.Id.Value,
             GroupName = aggregateRoot.Group.Name?.Value,
+            ResourceCreatedAt = aggregateRoot.SyncTimeStamps.CreatedAt,
+            ResourceUpdatedAt = aggregateRoot.SyncTimeStamps.UpdatedAt,
+            ResourceDeletedAt = aggregateRoot.SyncTimeStamps.SoftDeletedAt,
         };
 
-        if (aggregateRoot.DiscardMessageIds is { Length: > 0 } discardMessageIds)
-        {
-            var idsToDelete = discardMessageIds.Select(m => m.Value);
-            var updatedMessages =
-                collections?.Messages.Where(m => !idsToDelete.Contains(m.Id)) ?? [];
-            entity.Messages = [.. updatedMessages];
-        }
-
-        await dbContext.Conversations.AddOrUpdateAsync(
-            entity,
-            opt =>
-                opt.ExcludeFromUpdate(e => new
+        await dbContext.Conversations.AddOrUpdateAsync(entity, opt =>
+            opt.ExcludeFromAdd(e => new
+                {
+                    e.CreatedAt,
+                    e.UpdatedAt,
+                    e.DeletedAt,
+                    e.ResourceUpdatedAt,
+                    e.ResourceDeletedAt,
+                })
+                .ExcludeFromUpdate(e => new
                 {
                     e.Id,
                     e.GroupId,
-                    e.OwnerAccountId,
+                    e.CreatedAt,
+                    e.UpdatedAt,
                 })
         );
-
-        if (aggregateRoot.NewOrUpdatedMessages is { Length: > 0 } newMessages)
-        {
-            Message[] messageEntities =
-            [
-                .. entity.Messages,
-                .. newMessages.Select(m => new Message
-                {
-                    Id = m.Id.Value,
-                    ConversationId = aggregateRoot.Id.Value,
-                    Text = m.Text.Value,
-                    SenderAccountId = m.SenderId.Value,
-                    SentAt = m is NewConversationMessage { SentAt: var sa } ? sa : default,
-                    EditedAt = m is UpdatedConversationMessage { EditedAt: var ea } ? ea : null,
-                }),
-            ];
-
-            await dbContext.Messages.BulkAddOrUpdateAsync(
-                messageEntities,
-                opt =>
-                    opt.ExcludeFromAdd(e => new
-                        {
-                            e.CreatedAt,
-                            e.UpdatedAt,
-                            e.EditedAt,
-                        })
-                        .ExcludeFromUpdate(e => new
-                        {
-                            e.Id,
-                            e.CreatedAt,
-                            e.UpdatedAt,
-                            e.SentAt,
-                        })
-            );
-        }
 
         var memberIds = aggregateRoot.Group.MemberIds.Select(mId => mId.Value).ToArray();
 
@@ -93,20 +61,28 @@ public class ConversationRepository(MessageRDbContext dbContext) : IConversation
             .AccountConversations.Where(e => !memberIds.AsQueryable().Contains(e.AccountResourceId))
             .ExecuteDeleteAsync();
 
-        var accountConversations = memberIds
-            .LeftJoin(
-                collections?.MemberAccounts ?? [],
-                id => id,
-                acc => acc.PublicId,
-                Guid? (mId, acc) => acc is null ? mId : null
-            )
-            .OfType<Guid>()
-            .Select(id => new AccountConversation
+        AccountConversation[] accountConversations =
+        [
+            .. memberIds
+                .LeftJoin(
+                    collections?.MemberAccounts ?? [],
+                    id => id,
+                    acc => acc.PublicId,
+                    Guid? (mId, acc) => acc is null ? mId : null
+                )
+                .OfType<Guid>()
+                .Select(id => new AccountConversation
+                {
+                    AccountResourceId = id,
+                    ConversationId = aggregateRoot.Id.Value,
+                }),
+            new()
             {
-                AccountResourceId = id,
+                AccountResourceId = aggregateRoot.OwnerResourceId.Value,
                 ConversationId = aggregateRoot.Id.Value,
-            })
-            .ToArray();
+                ConversationOwnedByAccount = true,
+            },
+        ];
 
         if (accountConversations.Length > 0)
         {
@@ -138,12 +114,28 @@ public class ConversationRepository(MessageRDbContext dbContext) : IConversation
     {
         var query = queryable.Select(e => new
         {
-            Id = e.Id,
-            GroupId = e.GroupId,
-            GroupName = e.GroupName,
+            e.Id,
+            e.GroupId,
+            e.GroupName,
             GroupMemberIds = e.MemberAccounts.AsQueryable().Select(a => a.PublicId).ToList(),
-            ConversationOwnerId = e.OwnerAccount!.PublicId,
-            ConversationOwnerAccountId = e.OwnerAccountId,
+            InstallationIds = e
+                .MemberAccounts.AsQueryable()
+                .SelectMany(a => a.RegisteredInstallations),
+            ConversationOwnerId = e
+                .Memberships.AsQueryable()
+                .Where(m => m.ConversationOwnedByAccount)
+                .Select(m => m.Account!.Id)
+                .Single(),
+            ConversationOwnerResourceId = e
+                .Memberships.AsQueryable()
+                .Where(m => m.ConversationOwnedByAccount)
+                .Select(m => m.AccountResourceId)
+                .Single(),
+            e.FallbackColor,
+            MessageIds = e.Messages.AsQueryable().Select(m => m.Id).ToList(),
+            e.ResourceCreatedAt,
+            e.ResourceUpdatedAt,
+            e.ResourceDeletedAt,
         });
 
         if (
@@ -153,8 +145,14 @@ public class ConversationRepository(MessageRDbContext dbContext) : IConversation
                 GroupId: var groupId,
                 GroupName: var groupName,
                 GroupMemberIds: { } groupMemberIds,
+                InstallationIds: var installations,
                 ConversationOwnerId: var conversationOwnerId,
-                ConversationOwnerAccountId: var conversationOwnerAccountId
+                ConversationOwnerResourceId: var conversationOwnerAccountId,
+                MessageIds: var messageIds,
+                ResourceCreatedAt: { } resourceCreatedAt,
+                ResourceUpdatedAt: var resourceUpdatedAt,
+                ResourceDeletedAt: var resourceDeletedAt,
+                FallbackColor: { } fallbackColor,
             }
         )
         {
@@ -162,14 +160,71 @@ public class ConversationRepository(MessageRDbContext dbContext) : IConversation
         }
 
         var aggRoot = ConversationRoot.Create(
-            UserAccountId.Create(conversationOwnerAccountId),
+            AccountResourceId.Create(conversationOwnerAccountId),
             ConversationId.Create(id),
             GroupId.Create(groupId),
-            ConversationOwnerId.Create(conversationOwnerId),
             groupName is not null ? GroupName.CreateValue(groupName) : null,
-            [.. groupMemberIds.Select(mId => GroupMemberId.Create(mId))]
+            new SyncTimeStamps(resourceCreatedAt, resourceUpdatedAt, resourceDeletedAt),
+            FallbackColor.CreateValue(fallbackColor),
+            [.. groupMemberIds.Select(gid => GroupMemberId.Create(gid))],
+            [.. messageIds.Select(m => ConversationMessageId.Create(m))],
+            [
+                .. installations.Select(inst =>
+                    AppInstallationClientId.CreateValue(inst.InstallationId)
+                ),
+            ]
         );
 
         return aggRoot;
+    }
+
+    private async Task UpdateMessageReactionsAsync(ImmutableArray<ConversationMessageBase> messages)
+    {
+        var messageIds = messages.Select(m => m.Id.Value);
+        var updatedReactions = messages
+            .SelectMany(m =>
+                m.Content.Reactions.Select(r => new Reaction
+                {
+                    ReactorAccountResourceId = r.ReactorId.Value,
+                    MessageId = m.Id.Value,
+                    Emoji = r.Symbol.Value,
+                })
+            )
+            .ToArray();
+
+        var currentReactions = await dbContext
+            .Messages.Where(e => messageIds.Contains(e.Id))
+            .SelectMany(e => e.Reactions)
+            .ToArrayAsync();
+        var updated = updatedReactions
+            .LeftJoin(
+                currentReactions,
+                ur => (ur.ReactorAccountResourceId, ur.MessageId),
+                cr => (cr.ReactorAccountResourceId, cr.MessageId),
+                (ur, cr) =>
+                {
+                    ur.Id = cr?.Id ?? Guid.CreateVersion7();
+
+                    return ur;
+                }
+            )
+            .ToArray();
+
+        await dbContext.Reactions.BulkAddOrUpdateAsync(updated, opt =>
+            opt.ExcludeFromAdd(e => new { e.CreatedAt, e.UpdatedAt })
+                .ExcludeFromUpdate(e => new
+                {
+                    e.Id,
+                    e.CreatedAt,
+
+                    e.UpdatedAt,
+                })
+        );
+
+        var toBeRemoved = currentReactions
+            .LeftJoin(updated, cr => cr.Id, ur => ur.Id, (cr, ur) => ur is null ? cr : null)
+            .OfType<Reaction>();
+
+        dbContext.Reactions.RemoveRange(toBeRemoved);
     }
 }

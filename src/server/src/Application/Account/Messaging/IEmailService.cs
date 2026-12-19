@@ -10,12 +10,15 @@ public interface IEmailService
     /// <summary>
     /// Sends an email to a single recipient.
     /// </summary>
-    public Task SendAsync(EmailMessage message, CancellationToken cancellationToken = default);
+    public Task<SendEmailResult> SendAsync(
+        EmailMessage message,
+        CancellationToken cancellationToken = default
+    );
 
     /// <summary>
     /// Sends an email to one or more recipients.
     /// </summary>
-    public Task SendAsync(
+    public Task<SendEmailResult> SendAsync(
         IEnumerable<Email> to,
         string subject,
         string body,
@@ -23,3 +26,6 @@ public interface IEmailService
         CancellationToken cancellationToken = default
     );
 }
+
+public interface IEmailService<TOptions> : IEmailService
+    where TOptions : IEmailOptions;

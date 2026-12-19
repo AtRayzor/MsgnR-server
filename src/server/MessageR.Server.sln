@@ -32,6 +32,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessageR.Server.Api.Tests",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessageR.Server.Infrastructure.Tests", "tests\MessageR.Server.Infrastructure.Tests\MessageR.Server.Infrastructure.Tests.csproj", "{8FAF24AB-4A58-4FF9-9C62-D8F06ABCA8A8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessageR.Server.Auth", "src\MessageR.Server.Auth\MessageR.Server.Auth.csproj", "{85EDF5D2-D674-4953-9B9C-2A133CCA1145}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -82,6 +84,10 @@ Global
 		{8FAF24AB-4A58-4FF9-9C62-D8F06ABCA8A8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8FAF24AB-4A58-4FF9-9C62-D8F06ABCA8A8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8FAF24AB-4A58-4FF9-9C62-D8F06ABCA8A8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{85EDF5D2-D674-4953-9B9C-2A133CCA1145}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{85EDF5D2-D674-4953-9B9C-2A133CCA1145}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{85EDF5D2-D674-4953-9B9C-2A133CCA1145}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{85EDF5D2-D674-4953-9B9C-2A133CCA1145}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{0EBD7455-01F3-408D-9006-FCA0BC7F0A39} = {3E4A87DE-1FB5-40C2-9FAC-A2797DA22071}
@@ -95,5 +101,6 @@ Global
 		{468DE799-E955-4689-8BF6-6EEB1CC99BF5} = {3E4A87DE-1FB5-40C2-9FAC-A2797DA22071}
 		{F58BDD15-181A-479C-92CC-AD832EED48B3} = {AE109D73-439E-42F7-86AF-A0656E6597AA}
 		{8FAF24AB-4A58-4FF9-9C62-D8F06ABCA8A8} = {1B94AB02-60FE-4324-8125-9C42A8BF0069}
+		{85EDF5D2-D674-4953-9B9C-2A133CCA1145} = {C5E2C688-1D90-49AD-9394-CB84783B00E1}
 	EndGlobalSection
 EndGlobal

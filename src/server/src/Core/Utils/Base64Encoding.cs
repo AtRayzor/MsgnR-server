@@ -1,4 +1,7 @@
 using System.Runtime.InteropServices;
+using System.Text;
+using MessageR.Server.Core.Values;
+using JsonContent = MessageR.Server.Core.Values.JsonContent;
 
 namespace MessageR.Server.Core.Utils;
 
@@ -168,40 +171,130 @@ public static class Base64Encoding
         padding.Fill('=');
     }
 
+    private static string DecodeFromStandardBase64(ReadOnlySpan<char> base64)
+    {
+        if (base64.IsEmpty)
+        {
+            return string.Empty;
+        }
+
+        const int maxStackAllocSize = 2048;
+        var destinationLength = (int)Math.Floor(base64.Length * 0.75);
+        var destination =
+            destinationLength <= maxStackAllocSize
+                ? stackalloc byte[destinationLength]
+                : new byte[destinationLength];
+
+        Convert.TryFromBase64Chars(base64, destination, out _);
+
+        for (var i = 1; i <= destination.Length; i++)
+        {
+            if (destination[^i] is not 0)
+            {
+                return Encoding.UTF8.GetString(destination[..^(i - 1)]);
+            }
+        }
+
+        return string.Empty;
+    }
+
+    private static string EncodeToStandardBase64(ReadOnlySpan<char> input)
+    {
+        const int maxStackAllocLength = 2048;
+        var bytes =
+            input.Length <= maxStackAllocLength
+                ? stackalloc byte[input.Length]
+                : new byte[input.Length];
+        Encoding.UTF8.GetBytes(input, bytes);
+        var encodedLength = (int)Math.Ceiling(input.Length * 4 / 3.0);
+        encodedLength += encodedLength % 4 is var rem and not 0 ? 4 - rem : 0;
+
+        var destination =
+            encodedLength <= maxStackAllocLength / 2
+                ? stackalloc char[encodedLength]
+                : new char[encodedLength];
+
+        Convert.TryToBase64Chars(bytes, destination, out _);
+
+        return new string(destination);
+    }
+
+    private static string ToStandardBase64Padded(ReadOnlySpan<char> input)
+    {
+        if (input.IsEmpty)
+        {
+            return string.Empty;
+        }
+
+        if (input.Length % 4 is 0 or 2 or 3)
+        {
+            return EncodeToStandardBase64(input);
+        }
+
+        /*
+         *  Pad the data with a null character when the character count is
+         *  one more than a multiple of four.
+         */
+        const int maxStackAllocSize = 1024;
+        var destinationLength = input.Length + 1;
+        var destination =
+            destinationLength <= maxStackAllocSize
+                ? stackalloc char[destinationLength]
+                : new char[destinationLength];
+        input.CopyTo(destination);
+
+        return EncodeToStandardBase64(destination);
+    }
+
+    public static TId ConvertFromBase64Id<TId>(string base64Id)
+        where TId : ITypeSafeId<Guid>, new()
+    {
+        try
+        {
+            return new TId { Value = Base64Decode(base64Id) };
+        }
+        catch (Exception e)
+        {
+            var idName = typeof(TId).FullName;
+            throw new InvalidOperationException(
+                $"An id of type '{idName}' could not be created.",
+                e
+            );
+        }
+    }
+
     /// <summary>
     /// Extension methods to convert type-safe GUID-based IDs to and from URL-safe Base64 strings.
     /// </summary>
     /// <typeparam name="TId">A type-safe ID type containing a GUID value.</typeparam>
     /// <param name="id">The type-safe ID instance.</param>
     extension<TId>(TId id)
-        where TId : ITypeSafeId<Guid>, new()
+        where TId : struct, ITypeSafeId<Guid>
     {
         /// <summary>
         /// Creates a new <typeparamref name="TId"/> from a 22-character Base64 string.
         /// </summary>
         /// <param name="base64Id">The Base64-encoded identifier.</param>
         /// <returns>A new type-safe ID instance.</returns>
-        public static TId FromBase64(string base64Id)
-        {
-            try
-            {
-                return new TId { Value = Base64Decode(base64Id) };
-            }
-            catch (Exception e)
-            {
-                var idName = typeof(TId).FullName;
-                throw new InvalidOperationException(
-                    $"An id of type '{idName}' could not be created.",
-                    e
-                );
-            }
-        }
+        public static TId FromBase64(string base64Id) => ConvertFromBase64Id<TId>(base64Id);
+
+        public static TId? FromBase64OrNull(string? base64Id) =>
+            base64Id is not null ? ConvertFromBase64Id<TId>(base64Id) : default;
+
+        public static IEnumerable<TId> FromBase64(IEnumerable<string> base64Ids) =>
+            base64Ids.Select(id => FromBase64<TId>(id));
 
         /// <summary>
         /// Converts the ID value to a 22-character URL-safe Base64 string.
         /// </summary>
         /// <returns>The Base64-encoded string.</returns>
         public string ToBase64() => Base64Encode(id.Value);
+    }
+
+    extension<TId>(IEnumerable<TId> ids)
+        where TId : struct, ITypeSafeId<Guid>
+    {
+        public IEnumerable<string> ToBase64() => ids.Select(id => id.ToBase64());
     }
 
     /// <summary>
@@ -215,6 +308,20 @@ public static class Base64Encoding
         /// </summary>
         /// <returns>The Base64-encoded string.</returns>
         public string ToBase64() => Base64Encode(guid);
+    }
+
+    extension(Base64EncodedData encodedData)
+    {
+        public static Base64EncodedData FromData(string data) =>
+            Base64EncodedData.CreateValue(ToStandardBase64Padded(data));
+
+        public string Decode() => DecodeFromStandardBase64(encodedData.Value);
+
+        public static Base64EncodedData FromJsonContent(JsonContent content) =>
+            Base64EncodedData.FromData(content.Value.Trim('"'));
+
+        public JsonContent ToJsonContent() =>
+            JsonContent.CreateValue($"\"{encodedData.Decode()}\"");
     }
 
     /// <summary>

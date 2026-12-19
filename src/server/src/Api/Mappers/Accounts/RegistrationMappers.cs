@@ -1,32 +1,33 @@
 using MessageR.Server.Api.Models.Accounts;
 using MessageR.Server.Core.Values;
+using MessageR.Server.Domain.Accounts;
+using MessengeR.Server.Services.Account;
 using MessengeR.Server.Services.Account.DTOs;
 
 namespace MessageR.Server.Api.Mappers.Accounts;
 
 public static class RegistrationMappers
 {
-    extension(RegisterEndpointRequestModel endpointModel)
+    extension(RegistrationRequest endpointModel)
     {
-        public RegisterRequestDto ToDto()
-        {
-            if (
-                endpointModel
-                is not {
-                    Email: { } email,
-                    Password: { } password,
-                    RepeatedPassword: { } repeatedPassword
-                }
-            )
+        public RegistrationRequestDto ToDto() =>
+            endpointModel.Payload switch
             {
-                throw new ArgumentException();
-            }
-
-            return new RegisterRequestDto(
-                Email.CreateValue(email),
-                Password.CreateValue(password),
-                Password.CreateValue(repeatedPassword)
-            );
-        }
+                RegistrationRequestPayload.IdentityStage identityStage =>
+                    new RegistrationRequestDto.IdentityStage(
+                        Email.CreateValue(identityStage.Email),
+                        SessionIdentifier.CreateValue(endpointModel.Metadata.SessionId)
+                    ),
+                RegistrationRequestPayload.CredentialsStage passwordStage =>
+                    new RegistrationRequestDto.CredentialsStage(
+                        Email.CreateValue(passwordStage.Email),
+                        new PasswordCredentials(
+                            passwordStage.Password,
+                            passwordStage.RepeatedPassword
+                        ),
+                        AppInstallationClientId.CreateValue(endpointModel.Params.ClientId),
+                        SessionIdentifier.CreateValue(endpointModel.Metadata.SessionId)
+                    ),
+            };
     }
 }

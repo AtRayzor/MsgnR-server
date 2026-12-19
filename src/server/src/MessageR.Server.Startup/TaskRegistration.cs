@@ -25,27 +25,5 @@ public static class TaskRegistration
                 return builder.BuildQueue();
             }
         }
-
-        public IServiceCollection AddDefaultTasks()
-        {
-            services.AddSingleton<SuperUserOptions>(sp =>
-            {
-                var config = sp.GetRequiredService<IConfiguration>();
-
-                return config.GetSection(SuperUserOptions.SuperUserSection).Get<SuperUserOptions>()
-                    ?? throw new InvalidOperationException(
-                        "The super user options are not available."
-                    );
-            });
-
-            services.AddTaskQueue(tasks =>
-                tasks
-                    .RegisterTask<MigrationTask>()
-                    .RegisterTask<UserRoleSeedingTask>()
-                    .RegisterTask<SuperUserSeedingTask>()
-            );
-
-            return services;
-        }
     }
 }

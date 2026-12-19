@@ -1,10 +1,8 @@
-using System.Threading.Channels;
 using Mediator;
 using MessengeR.Server.Services.Account.Messaging;
+using MessengeR.Server.Services.Notifications;
 using MessengeR.Server.Services.Pipeline;
-using MessengeR.Server.Services.Result;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace MessengeR.Server.Services;
 
@@ -14,27 +12,47 @@ public static class ServiceRegistration
     {
         public IServiceCollection AddUseCases()
         {
+            services.AddSingleton(
+                typeof(IPipelineBehavior<,>),
+                typeof(UseCaseResultLoggingBehavior<,>)
+            );
+
             services.AddMediator(options =>
             {
                 options.Namespace = "MessageR.Server.Application.Mediator";
                 options.ServiceLifetime = ServiceLifetime.Scoped;
                 options.GenerateTypesAsInternal = true;
-                options.PipelineBehaviors = [typeof(UseCaseResultLoggingBehavior<,,>)];
+                options.PipelineBehaviors = [typeof(UseCaseResultLoggingBehavior<,>)];
             });
 
-            services.AddSingleton(
+            /*services.AddSingleton(
                 typeof(IUseCaseResultLoggingBehavior<,,>),
                 typeof(UseCaseResultLoggingBehavior<,,>)
-            );
+            );*/
 
             return services;
         }
 
-        public IServiceCollection AddMessageEventChannel()
+        public IServiceCollection AddApplicationServices()
         {
-            var channel = Channel.CreateUnbounded<MessageEvent?>();
-            services.TryAddSingleton(_ => channel.Writer);
-            services.TryAddSingleton(_ => channel.Reader);
+            services.AddSingleton<SseConnectionManager>();
+            services.AddScoped<NotificationExchange>();
+            services.AddSingleton<NotificationDispatcher>();
+            services.AddSingleton<INotificationDispatcher>(sp =>
+                sp.GetRequiredService<NotificationDispatcher>()
+            );
+            services.AddSingleton<INotificationSource>(sp =>
+                sp.GetRequiredService<NotificationDispatcher>()
+            );
+            //services.AddTransient(typeof(INotificationSource<>), typeof(NotificationDispatcher<>));
+            services.AddTransient(
+                typeof(INotificationDispatcher<>),
+                typeof(NotificationDispatcher<>)
+            );
+            services.AddSingleton<SendEmailMessageRequestDispatcher>();
+            services.AddSingleton<ISendEmailMessageRequestSource>(sp =>
+                sp.GetRequiredService<SendEmailMessageRequestDispatcher>()
+            );
 
             return services;
         }

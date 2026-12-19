@@ -39,16 +39,28 @@ namespace MessageR.Server.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("ActivatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("AddressBookId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
                     b.Property<DateOnly?>("Birthdate")
                         .HasColumnType("date");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
+                    b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamp without time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("DisplayName")
                         .HasColumnType("text");
+
+                    b.Property<string>("FallbackColor")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)");
 
                     b.Property<string>("FamilyName")
                         .HasMaxLength(50)
@@ -58,12 +70,12 @@ namespace MessageR.Server.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<string>("PhoneAreaCode")
-                        .HasMaxLength(5)
-                        .HasColumnType("character varying(5)");
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
 
-                    b.Property<string>("PhoneCountryCode")
-                        .HasColumnType("text");
+                    b.Property<string>("Preferrences")
+                        .HasColumnType("jsonb");
 
                     b.Property<Guid?>("ProfileId")
                         .HasColumnType("uuid");
@@ -71,16 +83,23 @@ namespace MessageR.Server.Infrastructure.Migrations
                     b.Property<Guid>("PublicId")
                         .HasColumnType("uuid");
 
-                    b.Property<string>("SubscriberNumber")
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)");
+                    b.Property<DateTimeOffset>("ResourceCreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTimeOffset?>("ResourceDeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ResourceUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset?>("SuspendedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset?>("UpdatedAt")
+                    b.Property<DateTime?>("UpdatedAt")
                         .ValueGeneratedOnUpdate()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamp without time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<Guid>("UserId")
@@ -98,19 +117,98 @@ namespace MessageR.Server.Infrastructure.Migrations
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.AccountConversation", b =>
                 {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("AccountResourceId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("ClientId")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
 
                     b.Property<Guid>("ConversationId")
                         .HasColumnType("uuid");
 
-                    b.HasKey("AccountResourceId", "ConversationId");
+                    b.Property<bool>("ConversationOwnedByAccount")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp without time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp without time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("ConversationId");
 
-                    b.HasIndex("AccountResourceId", "ConversationId");
+                    b.HasIndex("AccountResourceId", "ConversationId")
+                        .IsUnique();
 
                     b.ToTable("AccountConversations");
+                });
+
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.AccountRelationship", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AddressBookId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp without time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("ResourceCreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTimeOffset?>("ResourceDeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ResourceUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TargetAccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .ValueGeneratedOnUpdate()
+                        .HasColumnType("timestamp without time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("TargetAccountId");
+
+                    b.HasIndex("AddressBookId", "AccountId", "TargetAccountId", "Kind")
+                        .IsUnique();
+
+                    b.ToTable("AccountRelationships");
                 });
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Conversation", b =>
@@ -119,10 +217,22 @@ namespace MessageR.Server.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
+                    b.Property<string>("ClientId")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamp without time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("FallbackColor")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)");
 
                     b.Property<Guid>("GroupId")
                         .HasColumnType("uuid");
@@ -130,20 +240,24 @@ namespace MessageR.Server.Infrastructure.Migrations
                     b.Property<string>("GroupName")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("OwnerAccountId")
-                        .HasColumnType("uuid");
+                    b.Property<DateTimeOffset>("ResourceCreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset?>("UpdatedAt")
+                    b.Property<DateTimeOffset?>("ResourceDeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ResourceUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UpdatedAt")
                         .ValueGeneratedOnUpdate()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamp without time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.HasKey("Id");
 
                     b.HasIndex("GroupId")
                         .IsUnique();
-
-                    b.HasIndex("OwnerAccountId");
 
                     b.ToTable("Conversations");
                 });
@@ -160,10 +274,16 @@ namespace MessageR.Server.Infrastructure.Migrations
                     b.Property<string>("AltText")
                         .HasColumnType("text");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
+                    b.Property<Guid?>("ConversationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamp without time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Description")
                         .HasMaxLength(2048)
@@ -177,13 +297,25 @@ namespace MessageR.Server.Infrastructure.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<Guid?>("MessageId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("MimeType")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
-                    b.Property<DateTimeOffset?>("UpdatedAt")
+                    b.Property<DateTimeOffset>("ResourceCreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ResourceDeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ResourceUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UpdatedAt")
                         .ValueGeneratedOnUpdate()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamp without time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<string>("Url")
@@ -195,6 +327,11 @@ namespace MessageR.Server.Infrastructure.Migrations
                     b.HasIndex("AccountId")
                         .IsUnique();
 
+                    b.HasIndex("ConversationId")
+                        .IsUnique();
+
+                    b.HasIndex("MessageId");
+
                     b.ToTable("Images");
                 });
 
@@ -204,15 +341,38 @@ namespace MessageR.Server.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ClientId")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
                     b.Property<Guid>("ConversationId")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
+                    b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamp without time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<DateTimeOffset?>("EditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("IdempotencyId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ResourceCreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ResourceDeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ResourceUpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("SenderAccountId")
@@ -226,18 +386,62 @@ namespace MessageR.Server.Infrastructure.Migrations
                         .HasMaxLength(4096)
                         .HasColumnType("character varying(4096)");
 
-                    b.Property<DateTimeOffset?>("UpdatedAt")
+                    b.Property<DateTime?>("UpdatedAt")
                         .ValueGeneratedOnUpdate()
-                        .HasColumnType("timestamp with time zone")
+                        .HasColumnType("timestamp without time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ConversationId");
 
+                    b.HasIndex("IdempotencyId")
+                        .IsUnique();
+
+                    b.HasIndex("ParentId");
+
                     b.HasIndex("SenderAccountId");
 
                     b.ToTable("Messages");
+                });
+
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Reaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp without time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Emoji")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ReactorAccountResourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .ValueGeneratedOnUpdate()
+                        .HasColumnType("timestamp without time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MessageId");
+
+                    b.HasIndex("ReactorAccountResourceId");
+
+                    b.ToTable("Reactions");
                 });
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.RefreshToken", b =>
@@ -271,6 +475,39 @@ namespace MessageR.Server.Infrastructure.Migrations
                     b.HasIndex("AccountId");
 
                     b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.RegisteredInstallation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp without time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("InstallationId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .ValueGeneratedOnUpdate()
+                        .HasColumnType("timestamp without time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.ToTable("RegisteredInstallations");
                 });
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.User", b =>
@@ -485,14 +722,14 @@ namespace MessageR.Server.Infrastructure.Migrations
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.AccountConversation", b =>
                 {
                     b.HasOne("MessageR.Server.Core.PersistenceModels.Account", "Account")
-                        .WithMany()
+                        .WithMany("Memberships")
                         .HasForeignKey("AccountResourceId")
                         .HasPrincipalKey("PublicId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("MessageR.Server.Core.PersistenceModels.Conversation", "Conversation")
-                        .WithMany()
+                        .WithMany("Memberships")
                         .HasForeignKey("ConversationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -502,25 +739,47 @@ namespace MessageR.Server.Infrastructure.Migrations
                     b.Navigation("Conversation");
                 });
 
-            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Conversation", b =>
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.AccountRelationship", b =>
                 {
-                    b.HasOne("MessageR.Server.Core.PersistenceModels.Account", "OwnerAccount")
-                        .WithMany("OwnedConversations")
-                        .HasForeignKey("OwnerAccountId")
-                        .HasPrincipalKey("PublicId")
+                    b.HasOne("MessageR.Server.Core.PersistenceModels.Account", "Account")
+                        .WithMany("AccountRelationships")
+                        .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("OwnerAccount");
+                    b.HasOne("MessageR.Server.Core.PersistenceModels.Account", "TargetAccount")
+                        .WithMany()
+                        .HasForeignKey("TargetAccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+
+                    b.Navigation("TargetAccount");
                 });
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Image", b =>
                 {
                     b.HasOne("MessageR.Server.Core.PersistenceModels.Account", "Account")
                         .WithOne("ProfilePhoto")
-                        .HasForeignKey("MessageR.Server.Core.PersistenceModels.Image", "AccountId");
+                        .HasForeignKey("MessageR.Server.Core.PersistenceModels.Image", "AccountId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("MessageR.Server.Core.PersistenceModels.Conversation", "Conversation")
+                        .WithOne("DisplayPhoto")
+                        .HasForeignKey("MessageR.Server.Core.PersistenceModels.Image", "ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("MessageR.Server.Core.PersistenceModels.Message", "Message")
+                        .WithMany("Photos")
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Account");
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("Message");
                 });
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Message", b =>
@@ -531,6 +790,11 @@ namespace MessageR.Server.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("MessageR.Server.Core.PersistenceModels.Message", "Parent")
+                        .WithMany("Comments")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("MessageR.Server.Core.PersistenceModels.Account", "SenderAccount")
                         .WithMany()
                         .HasForeignKey("SenderAccountId")
@@ -539,13 +803,46 @@ namespace MessageR.Server.Infrastructure.Migrations
 
                     b.Navigation("Conversation");
 
+                    b.Navigation("Parent");
+
                     b.Navigation("SenderAccount");
+                });
+
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Reaction", b =>
+                {
+                    b.HasOne("MessageR.Server.Core.PersistenceModels.Message", "Message")
+                        .WithMany("Reactions")
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MessageR.Server.Core.PersistenceModels.Account", "ReactorAccount")
+                        .WithMany("MessageReactions")
+                        .HasForeignKey("ReactorAccountResourceId")
+                        .HasPrincipalKey("PublicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Message");
+
+                    b.Navigation("ReactorAccount");
                 });
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.RefreshToken", b =>
                 {
                     b.HasOne("MessageR.Server.Core.PersistenceModels.Account", "Account")
                         .WithMany("RefreshTokens")
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.RegisteredInstallation", b =>
+                {
+                    b.HasOne("MessageR.Server.Core.PersistenceModels.Account", "Account")
+                        .WithMany("RegisteredInstallations")
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -606,16 +903,35 @@ namespace MessageR.Server.Infrastructure.Migrations
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Account", b =>
                 {
-                    b.Navigation("OwnedConversations");
+                    b.Navigation("AccountRelationships");
+
+                    b.Navigation("Memberships");
+
+                    b.Navigation("MessageReactions");
 
                     b.Navigation("ProfilePhoto");
 
                     b.Navigation("RefreshTokens");
+
+                    b.Navigation("RegisteredInstallations");
                 });
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Conversation", b =>
                 {
+                    b.Navigation("DisplayPhoto");
+
+                    b.Navigation("Memberships");
+
                     b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.Message", b =>
+                {
+                    b.Navigation("Comments");
+
+                    b.Navigation("Photos");
+
+                    b.Navigation("Reactions");
                 });
 
             modelBuilder.Entity("MessageR.Server.Core.PersistenceModels.User", b =>

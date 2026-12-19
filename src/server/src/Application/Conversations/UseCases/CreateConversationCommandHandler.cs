@@ -1,13 +1,16 @@
 using Mediator;
 using MessageR.Server.Domain.Conversation;
 using MessengeR.Server.Services.Conversations.DTOs;
+using MessengeR.Server.Services.Notifications;
 using MessengeR.Server.Services.Result;
 using Microsoft.AspNetCore.Http;
 
 namespace MessengeR.Server.Services.Conversations.UseCases;
 
-internal sealed class CreateConversationCommandHandler(IConversationRepository repository)
-    : ICommandHandler<CreateConversationCommandDto, UseCaseResult<CreateConversationResponseDto>>
+internal sealed class CreateConversationCommandHandler(
+    IConversationRepository repository,
+    INotificationDispatcher<DispatchedConversationNotificationRequest> dispatcher
+) : ICommandHandler<CreateConversationCommandDto, UseCaseResult<CreateConversationResponseDto>>
 {
     public async ValueTask<UseCaseResult<CreateConversationResponseDto>> Handle(
         CreateConversationCommandDto command,
@@ -29,8 +32,10 @@ internal sealed class CreateConversationCommandHandler(IConversationRepository r
         }
 
         var conversation = ConversationRoot.New(
-            command.OwnerAccountId,
-            command.OwnerId,
+            command.OwnerResourceId,
+            command.ConversationId,
+            command.GroupId,
+            command.ResourceCreatedAt,
             command.GroupName,
             command.MemberIds
         );
@@ -38,6 +43,7 @@ internal sealed class CreateConversationCommandHandler(IConversationRepository r
         try
         {
             await repository.StoreAsync(conversation);
+            await dispatcher.DispatchAsync(conversation.CreateNotificationRequest());
         }
         catch (BadHttpRequestException e)
         {

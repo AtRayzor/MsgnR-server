@@ -11,9 +11,12 @@ namespace MessageR.Server.Infrastructure.Messaging;
 internal sealed partial class RestApiEmailService(
     RestApiEmailOptions options,
     ILogger<RestApiEmailService> logger
-) : IEmailService
+) : IEmailService<RestApiEmailOptions>
 {
-    public async Task SendAsync(EmailMessage message, CancellationToken cancellationToken = default)
+    public async Task<SendEmailResult> SendAsync(
+        EmailMessage message,
+        CancellationToken cancellationToken = default
+    )
     {
         LogClientInitialization(options.ApiUrl, options.FromAddress);
         var apiOptions = new RestClientOptions(options.ApiUrl)
@@ -50,15 +53,18 @@ internal sealed partial class RestApiEmailService(
                 );
             }
             LogSuccessfulSubmit();
+
+            return SendEmailResult.Success();
         }
         catch (Exception e)
         {
             LogException(e.Message);
-            throw;
+
+            return new SendEmailResult.FailureResult(e.Message);
         }
     }
 
-    public Task SendAsync(
+    public Task<SendEmailResult> SendAsync(
         IEnumerable<Email> to,
         string subject,
         string body,

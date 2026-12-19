@@ -1,20 +1,25 @@
+using System.IdentityModel.Tokens.Jwt;
 using MessageR.Server.Core.PersistenceModels;
+using MessageR.Server.Core.Utils;
 using MessageR.Server.Domain;
 using MessageR.Server.Domain.Accounts;
+using MessageR.Server.Domain.AddressBook;
 using MessageR.Server.Domain.Conversation;
+using MessageR.Server.Domain.Installation;
+using MessageR.Server.Domain.Messages;
 using MessageR.Server.Infrastructure.Db;
+using MessageR.Server.Infrastructure.Media;
 using MessageR.Server.Infrastructure.Messaging;
 using MessageR.Server.Infrastructure.Repositories;
-using MessengeR.Server.Services;
 using MessengeR.Server.Services.Account;
 using MessengeR.Server.Services.Account.Messaging;
-using MessengeR.Server.Services.Account.Services;
+using MessengeR.Server.Services.Media;
+using MessengeR.Server.Services.Notifications;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Primitives;
 using Microsoft.IdentityModel.Tokens;
 
 namespace MessageR.Server.Infrastructure;
@@ -27,12 +32,16 @@ public static class InfrastructureServiceRegistration
         {
             var serviceProvider = services.BuildServiceProvider();
             var configurations = serviceProvider.GetRequiredService<IConfiguration>();
-            var jwtConfig =
-                configurations.GetSection("Jwt").Get<JwtConfigSection>()
-                ?? throw new InvalidOperationException();
-            /*var lockoutOptions = SignInLockoutOptions.FromConfig(
-                configurations
-            );*/
+            var (jwtIssuer, jwtAudience, jwtSigningKey) = configurations
+                .GetSection("Jwt:Default")
+                .Get<JwtConfigSection>()
+                is {
+                    Issuer: (null or { IsEmpty: false }) and var iss,
+                    Audience: (null or { IsEmpty: false }) and var aud,
+                    SigningKey: { } sk
+                }
+                ? (iss, aud, sk)
+                : throw new InvalidOperationException("No JWT config was provided.");
 
             services
                 .AddAuthentication(config =>
@@ -44,17 +53,17 @@ public static class InfrastructureServiceRegistration
                 })
                 .AddJwtBearer(options =>
                 {
+                    options.MapInboundClaims = false;
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
-                        ValidateIssuer = false,
-                        ValidateAudience = false,
+                        ValidateIssuer = jwtIssuer is not null,
+                        ValidateAudience = jwtAudience is not null,
                         ValidateLifetime = true,
-                        ValidateIssuerSigningKey = false,
-                        //ValidIssuer = jwtConfig.Issuer,
-                        //ValidAudience = jwtConfig.Audience,
-                        IssuerSigningKey = JwtService
-                            .GetSigningCredentials(jwtConfig.SigningKey)
-                            .Key,
+                        ValidateIssuerSigningKey = true,
+                        ValidIssuer = jwtIssuer,
+                        ValidAudience = jwtAudience,
+                        IssuerSigningKey = JwtService.GetSigningCredentials(jwtSigningKey).Key,
+                        NameClaimType = MessageRClaimTypes.InstallationId,
                     };
 
                     options.Events = new JwtBearerEvents
@@ -79,11 +88,22 @@ public static class InfrastructureServiceRegistration
                     };
                 });
 
-            services.AddSingleton(JwtConfig.Register);
+            services.AddSingleton<JwtConfigFactory>();
 
             services
                 .AddIdentityCore<User>(options =>
                 {
+                    options.Password = new PasswordOptions
+                    {
+                        RequireDigit = false,
+                        RequiredLength = 0,
+                        RequireLowercase = false,
+                        RequireUppercase = false,
+                        RequireNonAlphanumeric = false,
+                        RequiredUniqueChars = 0,
+                    };
+                    options.ClaimsIdentity.UserIdClaimType = JwtRegisteredClaimNames.Sub;
+                    options.ClaimsIdentity.UserNameClaimType = MessageRClaimTypes.InstallationId;
                     options.SignIn.RequireConfirmedEmail = true;
                     /*options.Lockout = new LockoutOptions
                     {
@@ -98,7 +118,6 @@ public static class InfrastructureServiceRegistration
                 .AddSignInManager<SignInManager<User>>();
             services.AddScoped<JwtService>();
             services.AddSingleton<AccountEmailMessagesFactory>();
-            services.AddMessageEventChannel();
 
             return services;
         }
@@ -114,8 +133,7 @@ public static class InfrastructureServiceRegistration
         {
             var serviceProvider = services.BuildServiceProvider();
             var config = serviceProvider.GetRequiredService<IConfiguration>();
-            var connectionString =
-                config.GetConnectionString("MessageRDb")
+            var connectionString = config.GetConnectionString("MessageRDb")
                 ?? throw new InvalidOperationException("No DB connection string was configured.");
 
             services.AddDbContextFactory<MessageRDbContext>(options =>
@@ -125,25 +143,41 @@ public static class InfrastructureServiceRegistration
             return services;
         }
 
-        public IServiceCollection AddEmailMessages(Action<IEmailServiceOptionsBuilder> configure)
+        public IServiceCollection AddEmailMessages()
         {
+            services.AddSingleton<EmailOptionsFactory>();
+            services.AddSingleton<IInternalEmailServiceFactory, EmailEmailServiceFactory>();
             services.AddSingleton<IEmailServiceFactory>(sp =>
-            {
-                var optionsBuilder = new EmailServiceOptionsBuilder(sp);
-                configure(optionsBuilder);
-                var optionsMap = optionsBuilder.BuildOptions();
-
-                return new EmailServiceFactory(optionsMap.AsReadOnly(), sp);
-            });
+                sp.GetRequiredService<IInternalEmailServiceFactory>()
+            );
 
             return services;
         }
 
-        public IServiceCollection AddDomainRepositories()
+        public IServiceCollection AddMediaServices()
         {
+            services.AddSingleton<BucketClientFactory>();
+            services.AddSingleton<IImageService, ImageService>();
+
+            return services;
+        }
+
+        public IServiceCollection AddMessages()
+        {
+            services.AddScoped<INotificationService, INotificationService>();
+
+            return services;
+        }
+
+        public IServiceCollection AddRepositories()
+        {
+            services.AddScoped<IAddressBookRepository, AddressBookRepository>();
             services.AddScoped<IUserAccountRepository, UserAccountRepository>();
             services.AddScoped<IConversationRepository, ConversationRepository>();
             services.AddScoped(typeof(IReadRepository<>), typeof(ReadRepository<>));
+            services.AddScoped(typeof(ImageRepository<,>));
+            services.AddScoped<IAppInstallationRepository, AppIntegrationRepository>();
+            services.AddScoped<IMessageRepository, MessageRepository>();
 
             return services;
         }

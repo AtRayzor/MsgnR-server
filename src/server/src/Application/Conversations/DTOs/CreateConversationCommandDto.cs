@@ -6,8 +6,11 @@ using MessengeR.Server.Services.Result;
 namespace MessengeR.Server.Services.Conversations.DTOs;
 
 public sealed record CreateConversationCommandDto(
-    UserAccountId OwnerAccountId,
+    AccountResourceId OwnerResourceId,
+    ConversationId ConversationId,
+    GroupId GroupId,
     ConversationOwnerId OwnerId,
+    DateTimeOffset ResourceCreatedAt,
     GroupName? GroupName,
     IEnumerable<GroupMemberId> MemberIds
 ) : ICommand<UseCaseResult<CreateConversationResponseDto>>;

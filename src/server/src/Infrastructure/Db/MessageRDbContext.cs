@@ -15,6 +15,11 @@ public class MessageRDbContext(DbContextOptions options)
     public DbSet<Message> Messages { get; set; } = null!;
     public DbSet<Conversation> Conversations { get; set; } = null!;
     public DbSet<AccountConversation> AccountConversations { get; set; } = null!;
+    public DbSet<Reaction> Reactions { get; set; } = null!;
+
+    public DbSet<RegisteredInstallation> RegisteredInstallations { get; set; } = null!;
+
+    public DbSet<AccountRelationship> AccountRelationships { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

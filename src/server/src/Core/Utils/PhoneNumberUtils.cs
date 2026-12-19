@@ -5,40 +5,37 @@ namespace MessageR.Server.Core.Utils;
 
 public static class PhoneNumberUtils
 {
-    extension(AppPhoneNumber)
+    extension(AppPhoneNumber phoneNumber)
     {
         public static AppPhoneNumber Parse(string input) => ParsePhoneNumber(input);
+
+        public static AppPhoneNumber? ParseOrNull(string? input) =>
+            input is { IsEmptyOrWhiteSpace: false } ? ParsePhoneNumber(input) : null;
     }
 
-    private static AppPhoneNumber ParsePhoneNumber(string input, string? defaultRegion = "US")
+    private static string Normalize(string raw, string defaultRegion)
     {
-        if (string.IsNullOrWhiteSpace(input))
+        if (raw.IsEmptyOrWhiteSpace)
         {
-            throw new ArgumentException("Phone number is required.", nameof(input));
+            throw new ArgumentException("Phone numbers cannot be empty.", nameof(raw));
         }
 
         var util = PhoneNumberUtil.GetInstance();
+        var parsedNumber = util.Parse(raw, defaultRegion);
 
+        if (!util.IsValidNumber(parsedNumber))
+        {
+            throw new InvalidOperationException("The submitted phone number is invalid.");
+        }
+
+        return util.Format(parsedNumber, PhoneNumberFormat.E164);
+    }
+
+    private static AppPhoneNumber ParsePhoneNumber(string input, string defaultRegion = "US")
+    {
         try
         {
-            // If the number starts with '+', region can be null; otherwise, use provided default
-            var region = input.TrimStart().StartsWith('+') ? null : defaultRegion ?? "US";
-            var numberProto = util.Parse(input, region);
-
-            if (!util.IsValidNumber(numberProto))
-            {
-                throw new ArgumentException("Invalid phone number.");
-            }
-
-            var countryCode = numberProto.CountryCode.ToString();
-            var nsn = util.GetNationalSignificantNumber(numberProto).AsSpan();
-            var ndcLength = util.GetLengthOfNationalDestinationCode(numberProto);
-            var areaCodeSpan = ndcLength > 0 ? nsn[..ndcLength] : null;
-            var subscriberNumberSpan = nsn[ndcLength..];
-            var areaCode = new string(areaCodeSpan);
-            var subscriberNumber = new string(subscriberNumberSpan);
-
-            return new AppPhoneNumber(countryCode, areaCode, subscriberNumber);
+            return new AppPhoneNumber(Normalize(input, defaultRegion));
         }
         catch (NumberParseException ex)
         {

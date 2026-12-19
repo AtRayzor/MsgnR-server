@@ -6,5 +6,5 @@ namespace MessengeR.Server.Services.Account.Services;
 
 public interface IUserDataService
 {
-    ValueTask<UseCaseResult<FetchUserInfoResponseDto>> FetchAsync(UserAccountId id);
+    ValueTask<UseCaseResult<NewUserInfoQueryResponseDto>> FetchAsync(UserAccountId id);
 }

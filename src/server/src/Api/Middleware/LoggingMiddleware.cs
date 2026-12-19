@@ -1,39 +1,37 @@
-using Microsoft.AspNetCore.Identity.Data;
-
 namespace MessageR.Server.Api.Middleware;
 
 public partial class LoggingMiddleware(ILogger<LoggingMiddleware> logger) : IMiddleware
 {
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
-#if DEBUG
-
-#endif
-
-#if DEBUG
+#if DEBUG || STAGING
         context.Request.EnableBuffering();
 
-        if (context.Request.Path.Value is not "/ServerApiHealthCheck")
+        if (context.Request.Path.Value is not ("/health" or "/api/v1/connection-check"))
         {
             LogRequest(logger, context.Request.Method, context.Request.Path);
+
+            var requestReader = new StreamReader(context.Request.Body);
+
+            if (await requestReader.ReadToEndAsync() is { Length: > 0 } requestBody)
+            {
+                LogJsonContent(logger, context.Request.Method, context.Request.Path, requestBody);
+            }
+
+            if (context.Request.Body.CanSeek)
+            {
+                context.Request.Body.Position = 0;
+            }
         }
-
-        var requestReader = new StreamReader(context.Request.Body);
-
-        if (await requestReader.ReadToEndAsync() is { Length: > 0 } requestBody)
-        {
-            LogJsonContent(logger, context.Request.Method, context.Request.Path, requestBody);
-        }
-
-        if (context.Request.Body.CanSeek)
-        {
-            context.Request.Body.Position = 0;
-        }
-
 #else
         LogRequest(logger, context.Request.Method, context.Request.Path);
 #endif
         await next(context);
+
+        if (context.Request.Path is { Value: { } path } && path.Contains("message:send"))
+        {
+            _ = "anchor";
+        }
 
         LogResponse(
             logger,
@@ -67,7 +65,7 @@ public partial class LoggingMiddleware(ILogger<LoggingMiddleware> logger) : IMid
     )]
     private static partial void LogRequest(ILogger logger, string httpMethod, string endpointRoute);
 
-#if DEBUG
+#if DEBUG || STAGING
     [LoggerMessage(
         LogLevel.Information,
         "The {httpMethod} request at route {route} has the following elements."
@@ -92,7 +90,7 @@ public partial class LoggingMiddleware(ILogger<LoggingMiddleware> logger) : IMid
         int statusCode
     );
 
-#if DEBUG
+#if DEBUG || STAGING
     [LoggerMessage(
         LogLevel.Information,
         "The response to the {httpMethod} request at route {route} returned the following JSON body content."

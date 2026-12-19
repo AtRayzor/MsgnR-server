@@ -1,5 +1,3 @@
-using System.Collections.Immutable;
-
 namespace MessageR.Server.Domain.Conversation;
 
 public sealed record ConversationReadModel(
@@ -8,5 +6,8 @@ public sealed record ConversationReadModel(
     ConversationOwnerId OwnerId,
     GroupName? GroupName,
     IEnumerable<GroupMemberId> GroupMemberIds,
-    int MessageCount
-) : IReadModel<ConversationId>;
+    int MessageCount,
+    DateTimeOffset ResourceCreatedAt,
+    DateTimeOffset? ResourceUpdatedAt,
+    DateTimeOffset? ResourceDeletedAt
+) : IReadModel<ConversationId>, ISyncReadModel;

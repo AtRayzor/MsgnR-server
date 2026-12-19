@@ -1,16 +1,19 @@
 using System.Linq.Expressions;
+using Fyxr.Server.Infrastructure.Extensions.Upsert;
 using MessageR.Server.Core.Utils;
-using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using Npgsql;
+using NpgsqlTypes;
 using ZLinq;
 
-namespace Fyxr.Server.Infrastructure.Extensions.Upsert;
+namespace MessageR.Server.Infrastructure.Extensions.Upsert;
 
 internal static class SqlFactory
 {
     public static string RenderSqlTemplate(
         int rowCount,
         ref ResolvedProps resolvedProps,
-        ref EntityInfo entityInfo,
+        EntityInfo entityInfo,
+        ParameterDefinition[][] parameterDefinitions,
         IReadOnlyDictionary<string, BinaryExpression> methodBinaryMap
     )
     {
@@ -46,30 +49,35 @@ internal static class SqlFactory
         // USING (VALUES ...) AS s (col1, col2, ...)
         builder.Append("USING (VALUES ");
 
-        var columnCount = columns.Length;
-
-        // Generate row value tuples using argumentMap and rowCount
-        for (var rowIndex = 0; rowIndex < rowCount; rowIndex++)
+        for (var i = 0; i < parameterDefinitions.Length; i++)
         {
-            var startingParamIndex = rowIndex * columnCount;
+            var row = parameterDefinitions[i];
 
-            if (rowIndex > 0)
+            if (i > 0)
             {
                 builder.Append(", ");
             }
 
             builder.Append("(");
-            for (var colIndex = 0; colIndex < columns.Length; colIndex++)
+
+            for (var j = 0; j < row.Length; j++)
             {
-                if (colIndex > 0)
+                var paramDef = row[j];
+                var param = paramDef.Parameter;
+
+                if (j > 0)
                 {
                     builder.Append(", ");
                 }
 
-                var paramIndex = startingParamIndex + colIndex;
-                builder.Append("@p");
-                builder.Append($"{paramIndex}");
+                builder.Append(param.ParameterName);
+
+                if (param is NpgsqlParameter { NpgsqlDbType: NpgsqlDbType.Jsonb })
+                {
+                    builder.Append("::jsonb");
+                }
             }
+
             builder.Append(")");
         }
 

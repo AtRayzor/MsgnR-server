@@ -8,34 +8,29 @@ namespace MessageR.Server.Api.Mappers.Accounts;
 
 public static class CreateUserProfileMappers
 {
-    extension(CreateProfileEndpointRequestModel endpointRequestModel)
+    extension(UpdateProfileCommand command)
     {
-        public CreateProfileRequestDto ToDto()
-        {
-            if (
-                endpointRequestModel
-                is not {
-                    AccountId: { } accountId,
-                    Body:
-                    {
-                        GivenName: { } givenName,
-                        FamilyName: { } familyName,
-                        DisplayName: { } displayName,
-                        Birthdate: { } birthdate,
-                        PhoneNumber: var phoneNumber
-                    }
-                }
-            )
-            {
-                throw new ArgumentException();
-            }
+        public UpdateProfileDto ToUpdateDto() =>
+            new(
+                Id: UserAccountId.FromBase64(command.AccountId),
+                Name: Name.CreateOrNull(command.Payload.GivenName, command.Payload.FamilyName),
+                DisplayName: DisplayName.CreateValueOrNull(command.Payload.DisplayName),
+                Birthdate: Birthdate.ParseOrNull(command.Payload.Birthdate),
+                PhoneNumber: PhoneNumber.ParseOrNull(command.Payload.PhoneNumber)
+            );
+    }
 
-            return new CreateProfileRequestDto(
-                UserAccountId.FromBase64(accountId),
-                new Name(givenName, familyName),
-                DisplayName.CreateValue(displayName),
-                Birthdate.Parse(birthdate),
-                phoneNumber is not null ? PhoneNumber.Parse(phoneNumber) : null
+    extension(CreateProfileCommand command)
+    {
+        public CreateProfileCommandDto ToCreateDto()
+        {
+            return new CreateProfileCommandDto(
+                UserAccountId.FromBase64(command.AccountId),
+                UserProfileId.FromBase64(command.Payload.ProfileId),
+                new Name(command.Payload.GivenName, command.Payload.FamilyName),
+                DisplayName.CreateValue(command.Payload.DisplayName),
+                Birthdate.Parse(command.Payload.Birthdate),
+                PhoneNumber.ParseOrNull(command.Payload.PhoneNumber)
             );
         }
     }

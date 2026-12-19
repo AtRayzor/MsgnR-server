@@ -1,4 +1,5 @@
 using MessageR.Server.Core.PersistenceModels;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace MessageR.Server.Infrastructure.Db.TableConfiguration;
@@ -14,8 +15,21 @@ internal class ImageConfig : TableConfigBase<Image, Guid>
         builder.Property(e => e.Description).HasMaxLength(2048);
 
         builder
+            .HasOne(e => e.Message)
+            .WithMany(e => e.Photos)
+            .HasForeignKey(e => e.MessageId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder
             .HasOne(e => e.Account)
             .WithOne(e => e.ProfilePhoto)
-            .HasForeignKey<Image>(e => e.AccountId);
+            .HasForeignKey<Image>(e => e.AccountId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder
+            .HasOne(e => e.Conversation)
+            .WithOne(e => e.DisplayPhoto)
+            .HasForeignKey<Image>(e => e.ConversationId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

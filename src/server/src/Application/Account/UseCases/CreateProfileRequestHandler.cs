@@ -7,14 +7,14 @@ using MessengeR.Server.Services.Result;
 namespace MessengeR.Server.Services.Account.UseCases;
 
 public class CreateProfileRequestHandler(IUserAccountRepository repository)
-    : IRequestHandler<CreateProfileRequestDto, UseCaseResult<CreateProfileResponseDto>>
+    : IRequestHandler<CreateProfileCommandDto, UseCaseResult<CreateProfileResponseDto>>
 {
     public async ValueTask<UseCaseResult<CreateProfileResponseDto>> Handle(
-        CreateProfileRequestDto request,
+        CreateProfileCommandDto command,
         CancellationToken cancellationToken
     )
     {
-        if (await repository.GetAsync(request.Id) is not { } account)
+        if (await repository.GetAsync(command.Id) is not { } account)
         {
             return UseCaseResult.Failure<CreateProfileResponseDto>(
                 "The requested user account was not found.",
@@ -24,15 +24,15 @@ public class CreateProfileRequestHandler(IUserAccountRepository repository)
 
         account.NewProfile(
             AccountUserId.Create(account.Credentials.Id.Value),
+            command.ProfileId,
             account.Credentials.Email,
-            request.Name,
-            request.DisplayName,
-            request.Birthdate,
-            request.PhoneNumber
+            command.Name,
+            command.DisplayName,
+            command.Birthdate,
+            command.PhoneNumber
         );
 
-        var profileId =
-            account.Profile?.Id
+        var profileId = account.Profile?.Id
             ?? throw new InvalidOperationException("The profile was not created.");
         await repository.StoreAsync(account);
 

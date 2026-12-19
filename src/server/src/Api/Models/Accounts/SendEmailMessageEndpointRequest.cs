@@ -1,11 +1,9 @@
-using Microsoft.AspNetCore.Mvc;
+using MessageR.Server.Api.Models.Abstract;
 
 namespace MessageR.Server.Api.Models.Accounts;
 
-public sealed partial record SendEmailMessageEndpointRequestBody(string? Email = null);
+public sealed record SendEmailMessageRequestPayload(string? Email = null);
 
-public class SendEmailMessageEndpointRequestModel
-{
-    [FromBody]
-    private SendEmailMessageEndpointRequestBody? Body { get; set; }
-}
+public sealed record SendEmailMessageRequest(
+    SendEmailMessageRequestPayload Payload
+) : ICommandContract<SendEmailMessageRequestPayload>;

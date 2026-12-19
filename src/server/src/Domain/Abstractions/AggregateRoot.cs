@@ -12,7 +12,9 @@ public abstract class AggregateRoot<TId>(TId id) : IEntity<TId>
     /// <summary>
     /// Gets the unique identifier for this aggregate.
     /// </summary>
-    public TId Id { get; } = id;
+    public virtual TId Id { get; private set; } = id;
+
+    public virtual void SetId(TId id) => Id = id;
 }
 
 /// <summary>

@@ -1,5 +1,6 @@
 using MessageR.Server.Api.Models.Accounts;
 using MessageR.Server.Core.Values;
+using MessageR.Server.Domain.Accounts;
 using MessengeR.Server.Services.Account;
 using MessengeR.Server.Services.Account.DTOs;
 
@@ -7,21 +8,34 @@ namespace MessageR.Server.Api.Mappers.Accounts;
 
 public static class ConfirmTokenMappers
 {
-    extension(ConfirmTokenEndpointModel model)
+    extension(ConfirmTokenRequest model)
     {
-        public ConfirmTokenRequestDto? ToDto()
+        public ConfirmTokenRequestDto ToDto()
         {
-            return ParseKind(model.Kind) is { } kind
-                ? new ConfirmTokenRequestDto(kind, Email.CreateValue(model.Email), model.Code)
-                : null;
+            return model.Params switch
+            {
+                ConfirmTokenRequestParams.ResetPassword resetPassword => new ResetPassword(
+                    AppInstallationClientId.CreateValue(resetPassword.ClientId),
+                    resetPassword.Code,
+                    Email.CreateValue(resetPassword.Email)
+                ),
+                ConfirmTokenRequestParams.VerifyAccount verifyAccount => new VerifyAccount(
+                    AppInstallationClientId.CreateValue(verifyAccount.ClientId),
+                    verifyAccount.Code,
+                    Email.CreateValue(verifyAccount.Email),
+                    MapReason(verifyAccount.Reason)
+                ),
+            };
         }
     }
 
-    private static AccountEmailMessageKind? ParseKind(string input) =>
+    private static AccountVerificationRequiredNotificationReason MapReason(string input) =>
         input switch
         {
-            "verification" => AccountEmailMessageKind.Verification,
-            "password-reset" => AccountEmailMessageKind.PasswordReset,
-            _ => null,
+            nameof(AccountVerificationRequiredNotificationReason.NeverVerified) =>
+                AccountVerificationRequiredNotificationReason.NeverVerified,
+            nameof(AccountVerificationRequiredNotificationReason.Modified) =>
+                AccountVerificationRequiredNotificationReason.Modified,
+            _ => throw new ArgumentOutOfRangeException(),
         };
 }

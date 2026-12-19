@@ -6,17 +6,15 @@ using MessageR.Server.Api.Endpoints.AddressBook;
 using MessageR.Server.Api.Endpoints.Conversations;
 using MessageR.Server.Api.ExceptionHandlers;
 using MessageR.Server.Api.Hub;
-using MessageR.Server.Api.Messages;
 using MessageR.Server.Api.Middleware;
 using MessageR.Server.Api.Models;
 using MessageR.Server.Api.Services;
 using MessageR.Server.Api.Startup;
+using MessageR.Server.Api.Startup.Tasks;
 using MessageR.Server.Infrastructure;
-using MessageR.Server.Startup;
 using MessageR.Server.Tools.EmailUtils;
 using MessengeR.Server.Services;
 using MessengeR.Server.Services.Account;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Scalar.AspNetCore;
 
 const string corsPolicyName = "MessageRCorsPolicy";
@@ -27,11 +25,30 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 #endif
 
-var clientUrl =
-    builder.Configuration.GetValue<string>("ClientUrl")
+builder.Configuration.AddJsonFile("appsettings.json");
+builder.Configuration.AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json");
+
+builder.Services.ConfigureHttpJsonOptions(opt =>
+{
+    opt.SerializerOptions.InferClosedTypePolymorphism = true;
+    opt.SerializerOptions.AllowOutOfOrderMetadataProperties = true;
+});
+
+var clientUrl = builder.Configuration.GetValue<string>("ClientUrl")
     ?? throw new InvalidOperationException("The client URL is not available.");
 
 // Framework services
+builder
+    .Services.AddSignalR()
+    .AddJsonProtocol(opt =>
+    {
+        opt.PayloadSerializerOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        {
+            InferClosedTypePolymorphism = true,
+            AllowOutOfOrderMetadataProperties = true,
+        };
+        opt.PayloadSerializerOptions.TypeInfoResolverChain.Add(AppJsonSerializerContext.Default);
+    });
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.TypeInfoResolverChain.Add(AppJsonSerializerContext.Default);
@@ -40,45 +57,40 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(
-        corsPolicyName,
-        policyBuilder =>
-        {
-            policyBuilder.WithOrigins(clientUrl);
-            policyBuilder.AllowAnyHeader();
-            policyBuilder.AllowAnyMethod();
-            policyBuilder.AllowCredentials();
-        }
-    );
+    options.AddPolicy(corsPolicyName, policyBuilder =>
+    {
+        policyBuilder.WithOrigins(clientUrl);
+        policyBuilder.AllowAnyHeader();
+        policyBuilder.AllowAnyMethod();
+        policyBuilder.AllowCredentials();
+    });
 });
-builder.Services.AddSignalR();
 
 // Local lib services
 builder.Services.AddAppAuthentication();
 builder.Services.AddAppAuthorization();
 builder.Services.AddDatabase();
-builder.Services.AddDomainRepositories();
+builder.Services.AddRepositories();
 builder.Services.AddUseCases();
-builder.Services.AddEmailMessages(config =>
-{
-    config.AddEmailClientService(EmailClientKeys.AccountsClientKey);
-});
+builder.Services.AddEmailMessages();
 builder.Services.AddMessageGenerator(bld =>
 {
     bld.AddMessageType<VerifyAccountMessageModel, AccountVerificationMessage>();
     bld.AddMessageType<ResetPasswordMessageModel, PasswordResetMessage>();
 });
 builder.Services.AddDefaultTasks();
+builder.Services.AddMediaServices();
+builder.Services.AddApplicationServices();
 
 // Local services
+builder.Services.AddHostedService<SendEmailMessageBackgroundService>();
+builder.Services.AddHostedService<MessagesNotificationBackgroundService>();
 builder.Services.AddAppMiddleware();
-builder.Services.AddSingleton<IBaseUrlProvider, BaseUrlProvider>();
+builder.Services.AddSingleton<IUrlsProvider, UrlsProvider>();
 builder.Services.AddHostedService<PreStartupService>();
 builder.Services.AddExceptionHandler<BadHttpRequestExceptionHandler>();
 builder.Services.AddExceptionHandler<ServerErrorExceptionHandler>();
-builder.Services.AddSingleton<IConnectionTracker, InMemoryConnectionTracker>();
-builder.Services.AddSingleton<IGroupTracker, InMemoryGroupTracker>();
-builder.Services.AddSingleton<NotificationService>();
+builder.Services.AddHubSupportServices();
 
 var app = builder.Build();
 
@@ -90,15 +102,25 @@ app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.MapScalarApiReference("/");
+    //app.MapScalarApiReference("/");
 }
+
+#if DEBUG
+app.MapDefaultEndpoints();
+#endif
 
 app.UseCors(corsPolicyName);
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapHub<MessageRHub>("/hub").RequireAuthorization();
-app.ApiEndpoints.MapAuthEndpoints();
-app.ApiEndpoints.MapConversationEndpoints();
-app.ApiEndpoints.MapContactsEndpoints();
+
+app.MapHub<MessageRHub>("/hub");
+var apiGroup = app.MapApiGroup();
+apiGroup.MapAccountEndpoints();
+apiGroup.MapAuthEndpoints();
+apiGroup.MapJwtEndpoints();
+apiGroup.MapContactsEndpoints();
+apiGroup.MapConversationEndpoints();
+apiGroup.MapMessagesEndpoints();
+apiGroup.MapUtilityEndpoints();
 
 app.Run();

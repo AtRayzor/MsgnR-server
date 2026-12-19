@@ -1,14 +1,16 @@
+using System.Collections.ObjectModel;
+using System.Data.Common;
+using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
-using MessageR.Server.Core.Utils;
+using Fyxr.Server.Infrastructure.Extensions.Upsert;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Npgsql;
 using ZLinq;
 using ZLinq.Linq;
 
-namespace Fyxr.Server.Infrastructure.Extensions.Upsert;
+namespace MessageR.Server.Infrastructure.Extensions.Upsert;
 
 internal static class UpsertCommand
 {
@@ -28,7 +30,15 @@ internal static class UpsertCommand
         public void BulkAddOrUpdate(
             IEnumerable<TEntity> entities,
             Expression<Action<AddOrUpdateOptions<TEntity>>> optionsAction
-        ) => BulkAddOrUpdateCore(dbSet, entities, optionsAction);
+        )
+        {
+            if (entities.ToArray() is not { Length: > 0 } entitiesArray)
+            {
+                return;
+            }
+
+            BulkAddOrUpdateCore(dbSet, entitiesArray, optionsAction);
+        }
 
         public Task AddOrUpdateAsync(TEntity entity) => BulkAddOrUpdateCoreAsync(dbSet, [entity]);
 
@@ -43,7 +53,15 @@ internal static class UpsertCommand
         public Task BulkAddOrUpdateAsync(
             IEnumerable<TEntity> entities,
             Expression<Action<AddOrUpdateOptions<TEntity>>> optionsAction
-        ) => BulkAddOrUpdateCoreAsync(dbSet, entities, optionsAction);
+        )
+        {
+            if (entities.ToArray() is not { Length: > 0 } entitiesArray)
+            {
+                return Task.CompletedTask;
+            }
+
+            return BulkAddOrUpdateCoreAsync(dbSet, entitiesArray, optionsAction);
+        }
     }
 
     private static void BulkAddOrUpdateCore<TEntity>(
@@ -53,15 +71,13 @@ internal static class UpsertCommand
     )
         where TEntity : class
     {
-        var sqlTemplate = Core(
-            dbSet,
-            entities,
-            optionsAction,
-            out var dbContext,
-            out var insertValues
-        );
+        var dbContext = dbSet.GetService<ICurrentDbContext>().Context;
+        using var dbConnection = dbContext.Database.GetDbConnection();
+        using var command = dbConnection.CreateCommand();
+        var sqlTemplate = Core(dbSet, entities, optionsAction, command, out var insertValues);
 
         dbContext.Database.BeginTransaction();
+        dbContext.Database.ExecuteSqlRaw(sqlTemplate, insertValues.SelectMany(r => r));
         dbContext.Database.ExecuteSqlRaw(sqlTemplate, insertValues.Select(EF.Parameter));
     }
 
@@ -72,77 +88,34 @@ internal static class UpsertCommand
     )
         where TEntity : class
     {
-        var sqlTemplate = Core(
-            dbSet,
-            entities,
-            optionsAction,
-            out var dbContext,
-            out var insertValues
-        );
+        var dbContext = dbSet.GetService<ICurrentDbContext>().Context;
+        var dbConnection = dbContext.Database.GetDbConnection();
+        await using var command = dbConnection.CreateCommand();
 
-        await using var transaction = await dbContext.Database.BeginTransactionAsync();
-        await dbContext.Database.ExecuteSqlRawAsync(
-            sqlTemplate,
-            TransformInsertValues(insertValues)
-        );
-        await transaction.CommitAsync();
-    }
+        var sqlTemplate = Core(dbSet, entities, optionsAction, command, out var insertValues);
 
-    private static object[] TransformInsertValues(object[] values)
-    {
-        return TransformEnumerable(values).ToArray();
-
-        static IEnumerable<object> TransformEnumerable(object[] values)
-        {
-            foreach (var valueObj in values)
-            {
-                switch (valueObj)
-                {
-                    case NpgsqlParameter<DateTime>
-                    {
-                        ParameterName: var name,
-                        TypedValue: var dateTime
-                    }:
-                    {
-                        yield return new NpgsqlParameter<DateTime>(
-                            name,
-                            dateTime.ToUniversalTime().ToUnspecified()
-                        );
-                        continue;
-                    }
-                    case NpgsqlParameter<DateTimeOffset>
-                    {
-                        ParameterName: var name,
-                        TypedValue: { Offset: var offset } dateTimeOffset
-                    } when offset != TimeSpan.Zero:
-                    {
-                        yield return new NpgsqlParameter<DateTimeOffset>(
-                            name,
-                            dateTimeOffset.ToUniversalTime()
-                        );
-                        continue;
-                    }
-                    default:
-                    {
-                        yield return valueObj;
-                        continue;
-                    }
-                }
-            }
-        }
+        await using var transaction = await dbContext
+            .Database.BeginTransactionAsync()
+            .ConfigureAwait(ConfigureAwaitOptions.None);
+        await dbContext
+            .Database.ExecuteSqlRawAsync(
+                sqlTemplate,
+                [.. insertValues.SelectMany(r => r.Select(object (p) => p.Parameter))]
+            )
+            .ConfigureAwait(ConfigureAwaitOptions.None);
+        await transaction.CommitAsync().ConfigureAwait(ConfigureAwaitOptions.None);
     }
 
     private static string Core<TEntity>(
         DbSet<TEntity> dbSet,
         IEnumerable<TEntity> entities,
         Expression<Action<AddOrUpdateOptions<TEntity>>>? optionsAction,
-        out DbContext dbContext,
-        out object[] insertValues
+        DbCommand command,
+        out ParameterDefinition[][] parameterDefinitions
     )
         where TEntity : class
     {
         var entityType = typeof(TEntity);
-        dbContext = dbSet.GetService<ICurrentDbContext>().Context;
 
         if (optionsAction is null && entityType.GetProperty("Id") is null)
         {
@@ -155,34 +128,89 @@ internal static class UpsertCommand
         var visitor = new ConfigurationExpressionVisitor<TEntity>();
         visitor.Visit(optionsAction);
         var entityInfo = GetEntityInfo(dbSet.EntityType);
-        var properties = entityType.GetProperties();
         var resolvedProps = ResolveProps(
             entityInfo.PropertyColumnMap.Keys.ToArray(),
             visitor.MethodToPropertiesMap
         );
-        var columnPropsInfo = properties
-            .AsValueEnumerable()
-            .IntersectBy(
-                entityInfo
-                    .Properties.AsValueEnumerable()
-                    .Select(prop => prop.Name)
-                    .Intersect(resolvedProps.ColumnProps),
-                prop => prop.Name
-            )
+
+        var dbInsertProps = resolvedProps
+            .InsertProps.Union(resolvedProps.UpdateProps)
+            .LeftJoin(entityInfo.Properties, p => p, prop => prop.Name, (_, prop) => prop)
+            .OfType<IProperty>()
             .ToArray();
-        TEntity[] tEntities = [.. entities];
-        insertValues = DbFormatter.GetInsertValues(
-            tEntities,
-            columnPropsInfo,
-            resolvedProps.ColumnProps
+
+        var entityProperties = entityType.GetProperties().ToDictionary(p => p.Name).AsReadOnly();
+        var paramFactoryBuilder = CreateDbParamFactoryBuilder<TEntity>(
+            command,
+            dbInsertProps.Length,
+            entityProperties
         );
+        var parameterFactories = dbInsertProps
+            .OrderBy(p => p.Name, StringComparer.Ordinal)
+            .Select(paramFactoryBuilder)
+            .ToArray();
+
+        TEntity[] tEntities = [.. entities];
+        parameterDefinitions =
+        [
+            .. tEntities.Select(
+                (e, rowIdx) => parameterFactories.Select(factory => factory(e, rowIdx)).ToArray()
+            ),
+        ];
 
         return SqlFactory.RenderSqlTemplate(
             tEntities.Length,
             ref resolvedProps,
-            ref entityInfo,
+            entityInfo,
+            parameterDefinitions,
             visitor.BinaryExpressionMap
         );
+    }
+
+    private static Func<
+        IProperty,
+        int,
+        Func<TEntity, int, ParameterDefinition>
+    > CreateDbParamFactoryBuilder<TEntity>(
+        DbCommand command,
+        int columnCount,
+        ReadOnlyDictionary<string, PropertyInfo> entityProperties
+    )
+        where TEntity : class
+    {
+        return (prop, idx) =>
+            CreateDbParamFactoryCore<TEntity>(prop, command, idx, columnCount, entityProperties);
+    }
+
+    private static Func<TEntity, int, ParameterDefinition> CreateDbParamFactoryCore<TEntity>(
+        IProperty property,
+        DbCommand command,
+        int index,
+        int columnCount,
+        ReadOnlyDictionary<string, PropertyInfo> entityProperties
+    )
+        where TEntity : class
+    {
+        var typeMapping = property.GetRelationalTypeMapping();
+
+        return Factory;
+
+        ParameterDefinition Factory(TEntity entity, int rowIndex)
+        {
+            if (entityProperties.GetValueOrDefault(property.Name) is not { } propertyInfo)
+            {
+                throw new InvalidOperationException(
+                    $"The factory for the parameter with name {property.Name} could not be constructed."
+                );
+            }
+
+            var paramIndex = rowIndex * columnCount + index;
+            var paramName = $"@p{paramIndex}";
+            var value = propertyInfo.GetValue(entity);
+            var dbParam = typeMapping.CreateParameter(command, paramName, value);
+
+            return new ParameterDefinition(property.Name, dbParam);
+        }
     }
 
     private static ResolvedProps ResolveProps(
@@ -254,3 +282,5 @@ internal static class UpsertCommand
         };
     }
 }
+
+internal record struct ParameterDefinition(string PropertyName, DbParameter Parameter);

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
+using MessageR.Server.Infrastructure.Extensions.Upsert;
 
 namespace Fyxr.Server.Infrastructure.Extensions.Upsert;
 
@@ -8,22 +9,17 @@ internal class ConfigurationExpressionVisitor<TEntity> : ExpressionVisitor
     where TEntity : class
 {
     [field: AllowNull, MaybeNull]
-    public Dictionary<string, List<PropertyInfo>> MethodToPropertiesMap =>
-        field ??= [];
+    public Dictionary<string, List<PropertyInfo>> MethodToPropertiesMap => field ??= [];
 
     [field: AllowNull, MaybeNull]
-    public Dictionary<string, BinaryExpression> BinaryExpressionMap =>
-        field ??= [];
+    public Dictionary<string, BinaryExpression> BinaryExpressionMap => field ??= [];
 
     protected override Expression VisitMethodCall(MethodCallExpression node)
     {
         var visited = base.VisitMethodCall(node);
         var method = node.Method;
 
-        if (
-            method.DeclaringType?.Equals(typeof(AddOrUpdateOptions<TEntity>))
-            is not true
-        )
+        if (method.DeclaringType?.Equals(typeof(AddOrUpdateOptions<TEntity>)) is not true)
         {
             return visited;
         }
@@ -32,11 +28,7 @@ internal class ConfigurationExpressionVisitor<TEntity> : ExpressionVisitor
         var lambda = node.Arguments.SingleOrDefault() switch
         {
             LambdaExpression le => le,
-            UnaryExpression
-            {
-                NodeType: ExpressionType.Quote,
-                Operand: LambdaExpression le
-            } => le,
+            UnaryExpression { NodeType: ExpressionType.Quote, Operand: LambdaExpression le } => le,
             _ => null,
         };
 
@@ -78,8 +70,7 @@ internal class ConfigurationExpressionVisitor<TEntity> : ExpressionVisitor
                 expr
                     is UnaryExpression
                     {
-                        NodeType: ExpressionType.Convert
-                            or ExpressionType.ConvertChecked
+                        NodeType: ExpressionType.Convert or ExpressionType.ConvertChecked
                     } u
             )
             {

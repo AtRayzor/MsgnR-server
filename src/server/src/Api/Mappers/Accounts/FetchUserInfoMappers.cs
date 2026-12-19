@@ -6,18 +6,26 @@ namespace MessageR.Server.Api.Mappers.Accounts;
 
 public static class FetchUserInfoMappers
 {
-    extension(FetchUserInfoEndpointResponseModel)
+    extension(NewUserInfoQueryResponse)
     {
-        public static FetchUserInfoEndpointResponseModel FromDto(FetchUserInfoResponseDto dto)
+        public static NewUserInfoQueryResponse FromDto(NewUserInfoQueryResponseDto dto)
         {
-            return new FetchUserInfoEndpointResponseModel(
-                dto.AccountId.ToBase64(),
-                dto.ResourceId.ToBase64(),
-                dto.ProfileId?.ToBase64(),
-                dto.Email.Value,
-                dto.DisplayName?.Value,
-                dto.AccountStatus,
-                dto.EmailStatus
+            return new NewUserInfoQueryResponse(
+                AccountId: dto.AccountId.ToBase64(),
+                ResourceId: dto.ResourceId.ToBase64(),
+                AddressBookId: dto.AddressBookId.ToBase64(),
+                ProfileId: dto.ProfileId?.ToBase64(),
+                Email: dto.Email.Value,
+                FallbackColor: dto.FallbackColor.Value,
+                GivenName: dto.Name?.GivenName,
+                FamilyName: dto.Name?.FamilyName,
+                DisplayName: dto.DisplayName?.Value,
+                PhoneNumber: dto.PhoneNumber?.Format(),
+                Birthdate: dto.Birthdate?.ToDateString(),
+                AccountStatus: dto.AccountStatus,
+                EmailStatus: dto.EmailStatus,
+                AvatarPhoto: dto.AvatarPhoto?.ToResponse(),
+                CreatedAt: dto.CreatedAt.ToUnixTimeMilliseconds()
             );
         }
     }

@@ -1,5 +1,3 @@
-using System.Collections.Immutable;
-
 namespace MessageR.Server.Api.Hub;
 
 public class InMemoryGroupTracker(IConnectionTracker connectionTracker) : IGroupTracker

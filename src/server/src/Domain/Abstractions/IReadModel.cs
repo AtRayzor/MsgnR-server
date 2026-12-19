@@ -1,5 +1,3 @@
-using MessageR.Server.Core;
-
 namespace MessageR.Server.Domain;
 
 public interface IReadModel;

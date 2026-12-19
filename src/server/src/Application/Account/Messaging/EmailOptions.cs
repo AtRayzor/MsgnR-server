@@ -14,20 +14,14 @@ public enum SendEmailRequestMethod
     /// Send email using the SMTP protocol
     /// </summary>
     Smtp,
+
+    Resend,
 }
 
-/// <summary>
-/// Base options configurations for <see cref="IEmailService"/> implementations.
-/// </summary>
-/// <param name="RequestMethod">The request used.</param>
-/// <param name="FromAddress">
-/// Default From email address used for outgoing emails.
-/// </param>
-/// <param name="FromName">
-/// Default From display name used for outgoing emails.
-/// </param>
-public abstract record EmailOptions(
-    SendEmailRequestMethod RequestMethod,
-    string FromAddress,
-    string FromName
-);
+public interface IEmailOptions
+{
+    string FromAddress { get; }
+    string FromName { get; }
+
+    static virtual SendEmailRequestMethod Method => throw new NotImplementedException();
+}

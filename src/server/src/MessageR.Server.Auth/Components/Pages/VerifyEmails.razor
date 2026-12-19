@@ -1,0 +1,99 @@
+@page "/email/verification"
+@using MessageR.Server.Auth.Clients
+@using Microsoft.AspNetCore.Http.Extensions
+@inject EmailVerificationClient Client
+
+<h1>Verify Account</h1>
+
+<EditForm Model="@Model" OnSubmit="@HandleSubmit" FormName="CacheForm">
+    <InputText type="hidden" @bind-Value="@(Model.Kind)"/>
+    <InputText type="hidden" @bind-Value="@(Model.ClientId)"/>
+    <InputText type="hidden" @bind-Value="@(Model.Email)"/>
+    <InputText type="hidden" @bind-Value="@(Model.Code)"/>
+    <InputText type="hidden" @bind-Value="@(Model.Reason)"/>
+    <button type="submit">Confirm Email</button>
+</EditForm>
+
+
+@code {
+
+    [CascadingParameter]
+    public HttpContext HttpContext { get; set; } = null!;
+
+    [SupplyParameterFromQuery(Name = "kind")]
+    public string? Kind { get; set; }
+
+    [SupplyParameterFromQuery(Name = "email")]
+    public string? Email { get; set; }
+
+    [SupplyParameterFromQuery(Name = "code")]
+    public string? Code { get; set; }
+
+    [SupplyParameterFromQuery(Name = "cid")]
+    public string? ClientId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "reason")]
+    public string? Reason { get; set; }
+
+    private string Url => HttpContext.Request.GetDisplayUrl();
+
+    private FormModel Model { get; set; } = new();
+
+    protected override void OnParametersSet()
+    {
+        Model = new FormModel
+        {
+            Email = Email,
+            ClientId = ClientId,
+            Code = Code,
+            Reason = Reason,
+            Kind = Kind,
+        };
+    }
+
+    public async Task HandleSubmit()
+    {
+        await Client.SendAsync(BuildRequest());
+    }
+
+    class FormModel
+    {
+        public string? Kind { get; set; }
+
+        public string? Email { get; set; }
+
+        public string? Code { get; set; }
+
+        public string? ClientId { get; set; }
+
+        public string? Reason { get; set; }
+    }
+
+    public ConfirmTokenRequest BuildRequest()
+    {
+        if (Model is not
+            {
+                Kind: "accountverification",
+                Email: { } email,
+                Code: { } code,
+                ClientId: { } clientId,
+                Reason: { } reason,
+            })
+        {
+            throw new BadHttpRequestException("Bad Request", 400);
+        }
+
+        var request = new ConfirmTokenRequest(
+            Params: new ConfirmTokenRequestParams.VerifyAccount(
+                ClientId: clientId,
+                Code: code,
+                Email: email,
+                Reason: reason
+            ),
+            Metadata: new ConfirmTokenRequestMetadata()
+        );
+
+        return request;
+    }
+
+}

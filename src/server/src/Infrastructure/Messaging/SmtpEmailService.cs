@@ -9,12 +9,15 @@ using MimeKit;
 namespace MessageR.Server.Infrastructure.Messaging;
 
 internal sealed class SmtpEmailService(SmtpEmailOptions options, ILogger<SmtpEmailService> logger)
-    : IEmailService
+    : IEmailService<SmtpEmailOptions>
 {
     /// <summary>
     /// Sends an email using a pre-built EmailMessage.
     /// </summary>
-    public Task SendAsync(EmailMessage message, CancellationToken cancellationToken = default) =>
+    public Task<SendEmailResult> SendAsync(
+        EmailMessage message,
+        CancellationToken cancellationToken = default
+    ) =>
         SendAsync(
             message.To,
             message.Subject.Value,
@@ -26,7 +29,7 @@ internal sealed class SmtpEmailService(SmtpEmailOptions options, ILogger<SmtpEma
     /// <summary>
     /// Sends an email to a single recipient.
     /// </summary>
-    public Task SendAsync(
+    public Task<SendEmailResult> SendAsync(
         Email to,
         string subject,
         string body,
@@ -37,7 +40,7 @@ internal sealed class SmtpEmailService(SmtpEmailOptions options, ILogger<SmtpEma
     /// <summary>
     /// Sends an email to one or more recipients.
     /// </summary>
-    public async Task SendAsync(
+    public async Task<SendEmailResult> SendAsync(
         IEnumerable<Email> to,
         string subject,
         string body,
@@ -71,10 +74,10 @@ internal sealed class SmtpEmailService(SmtpEmailOptions options, ILogger<SmtpEma
             );
             logger.LogDebug("Email Body (IsHtml={IsHtml}):\n{Body}", isHtml, body);
 
-            return;
+            return SendEmailResult.Failure("SMTP not configured.");
         }
 
-        // Create MimeMessage
+        // MapToAccountStatuses MimeMessage
         var message = new MimeMessage();
         message.From.Add(new MailboxAddress(options.FromName, options.FromAddress));
         message.Subject = subject;
@@ -109,7 +112,7 @@ internal sealed class SmtpEmailService(SmtpEmailOptions options, ILogger<SmtpEma
 
             await client.ConnectAsync(
                 options.Host,
-                options.Port,
+                options.Port ?? 1025,
                 secureSocketOptions,
                 cancellationToken
             );
@@ -130,6 +133,8 @@ internal sealed class SmtpEmailService(SmtpEmailOptions options, ILogger<SmtpEma
             );
 
             await client.DisconnectAsync(true, cancellationToken);
+
+            return SendEmailResult.Success();
         }
         catch (Exception ex)
         {
@@ -138,7 +143,7 @@ internal sealed class SmtpEmailService(SmtpEmailOptions options, ILogger<SmtpEma
                 "[SmtpEmailService] Failed to send email to {To}.",
                 string.Join(", ", recipients.Select(r => r.Value))
             );
-            throw;
+            return SendEmailResult.Failure(ex.Message);
         }
     }
 }

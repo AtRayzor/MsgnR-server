@@ -1,9 +1,8 @@
-using System.Threading.Channels;
 using Mediator;
 using MessageR.Server.Core.PersistenceModels;
 using MessageR.Server.Core.Utils;
 using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Account.Messaging;
+using MessengeR.Server.Services.Notifications;
 using MessengeR.Server.Services.Result;
 using Microsoft.AspNetCore.Identity;
 
@@ -11,7 +10,8 @@ namespace MessengeR.Server.Services.Account.UseCases;
 
 internal sealed class ConfirmTokenRequestHandler(
     UserManager<User> userManager,
-    ChannelWriter<MessageEvent?> channelWriter
+    INotificationDispatcher<DispatchedTokenVerificationNotificationRequest> dispatcher,
+    JwtService tokenService
 ) : IRequestHandler<ConfirmTokenRequestDto, UseCaseResult<Unit>>
 {
     public async ValueTask<UseCaseResult<Unit>> Handle(
@@ -19,55 +19,60 @@ internal sealed class ConfirmTokenRequestHandler(
         CancellationToken cancellationToken
     )
     {
-        if (await userManager.FindByEmailAsync(request.Email.Value) is not { } user)
+        var requestCase = request.AsCase();
+
+        if (await userManager.FindByEmailAsync(requestCase.Email.Value) is not { } user)
         {
             return UseCaseResult.Failure<Unit>(
-                $"No user was found with the email address {request.Email.Value}",
+                $"No user was found with the email address {requestCase.Email.Value}",
                 statusCode: 400
             );
         }
 
-        var (purpose, tokenProvider) = request.Kind switch
+        var (purpose, tokenProvider) = requestCase switch
         {
-            AccountEmailMessageKind.Verification => (
-                UserManager<User>.ConfirmEmailTokenPurpose,
-                TokenOptions.DefaultProvider
-            ),
-            AccountEmailMessageKind.PasswordReset => (
+            ResetPassword => (
                 UserManager<User>.ResetPasswordTokenPurpose,
                 TokenOptions.DefaultProvider
             ),
-            _ => (null, null),
+            VerifyAccount => (
+                UserManager<User>.ConfirmEmailTokenPurpose,
+                TokenOptions.DefaultProvider
+            ),
         };
 
-        if (purpose is null || tokenProvider is null)
+        var code = Base64Encoding.ToStandardBase64(requestCase.Code);
+
+        var kind = request switch
         {
-            //return UseCaseResult.Failure<Unit>($"Invalid email message kind.", statusCode: 404);
-            await channelWriter.WriteAsync(
-                new FailureEvent(
-                    request.Kind,
-                    "Something went wrong while trying to verify your request."
-                ),
-                cancellationToken
-            );
-
-            return UseCaseResult.Success(Unit.Value);
-        }
-
-        var code = Base64Encoding.ToStandardBase64(request.Code);
+            VerifyAccount => TokenKind.AccountVerification,
+            ResetPassword => TokenKind.PasswordReset,
+        };
 
         if (await userManager.VerifyUserTokenAsync(user, tokenProvider, purpose, code) is not true)
         {
-            await channelWriter.WriteAsync(
-                new FailureEvent(request.Kind, "Verification failed."),
-                cancellationToken
+            await dispatcher.DispatchAsync(
+                new DispatchedTokenVerificationNotificationRequest(
+                    requestCase.ClientId,
+                    kind,
+                    new TokenVerificationNotificationPayload.Failure()
+                )
             );
 
-            return UseCaseResult.Success(Unit.Value);
+            return UseCaseResult.Failure("The requested token is not valid", statusCode: 400);
         }
 
-        var response = new SuccessEvent(request.Kind);
-        await channelWriter.WriteAsync(response, cancellationToken);
+        var (token, _) = tokenService.GenerateShortLivedAccessToken(
+            requestCase.Email,
+            requestCase.ClientId
+        );
+        await dispatcher.DispatchAsync(
+            new DispatchedTokenVerificationNotificationRequest(
+                requestCase.ClientId,
+                kind,
+                new TokenVerificationNotificationPayload.Success(token.Value)
+            )
+        );
 
         return UseCaseResult.Success(Unit.Value);
     }

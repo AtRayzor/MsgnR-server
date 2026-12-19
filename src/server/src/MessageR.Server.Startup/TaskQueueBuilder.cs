@@ -36,8 +36,7 @@ public sealed class TaskQueueBuilder(IServiceProvider serviceProvider)
     /// <returns>A configured <see cref="TaskQueue"/> instance.</returns>
     public TaskQueue BuildQueue()
     {
-        var scopeFactory =
-            serviceProvider.GetRequiredService<IServiceScopeFactory>();
+        var scopeFactory = serviceProvider.GetRequiredService<IServiceScopeFactory>();
 
         return new TaskQueue(scopeFactory, Factories);
     }

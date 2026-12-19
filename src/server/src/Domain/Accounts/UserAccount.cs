@@ -1,9 +1,15 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 using MessageR.Server.Core;
 using MessageR.Server.Core.Accounts;
+using MessageR.Server.Core.Utils;
 using MessageR.Server.Core.Values;
+using MessageR.Server.Domain.AddressBook;
 
 namespace MessageR.Server.Domain.Accounts;
+
+public sealed record UserAppInstallation(AppInstallationId Id, AppInstallationClientId ClientId)
+    : IEntity<AppInstallationId>;
 
 public sealed class UserAccount : AggregateRoot<UserAccountId>
 {
@@ -15,9 +21,29 @@ public sealed class UserAccount : AggregateRoot<UserAccountId>
 
     public UserProfile? Profile { get; private set; }
 
-    public UserCredentials Credentials { get; private set; }
+    public UserCredentials Credentials { get; private set; } = null!;
 
     public UserSecurityToken? RefreshToken { get; private set; }
+
+    public AccountPreferences Preferences { get; private set; }
+
+    public UserAppInstallation[] AppInstallations { get; init; } = [];
+
+    public FallbackColor FallbackColor { get; private init; }
+
+    public AddressBookId AddressBookId
+    {
+        get
+        {
+            if (field.IsEmpty)
+            {
+                field = AddressBookId.New();
+            }
+
+            return field;
+        }
+        private init;
+    }
 
     [MemberNotNullWhen(true, nameof(Profile))]
     public bool HasProfile => Profile is not null;
@@ -25,40 +51,78 @@ public sealed class UserAccount : AggregateRoot<UserAccountId>
     public static UserAccount Create(
         UserAccountId id,
         AccountResourceId resourceId,
+        AddressBookId addressBookId,
         ulong accountNumber,
         UserCredentials credentials,
-        UserSecurityToken? refreshToken = null
+        FallbackColor fallbackColor,
+        UserSecurityToken? refreshToken = null,
+        IEnumerable<UserAppInstallation>? installations = null
     ) =>
         new(id)
         {
             ResourceId = resourceId,
+            AddressBookId = addressBookId,
             AccountNumber = accountNumber,
             Credentials = credentials,
             RefreshToken = refreshToken,
+            AppInstallations = [],
+            FallbackColor = fallbackColor,
         };
 
     public static UserAccount Create(
         UserAccountId id,
         AccountResourceId resourceId,
+        AddressBookId addressBookId,
         ulong accountNumber,
         UserCredentials credentials,
         UserProfile userProfile,
-        UserSecurityToken? refreshToken = null
+        FallbackColor fallbackColor,
+        UserSecurityToken? refreshToken = null,
+        IEnumerable<UserAppInstallation>? installationIds = null
     ) =>
         new(id)
         {
             ResourceId = resourceId,
             AccountNumber = accountNumber,
+            AddressBookId = addressBookId,
             Credentials = credentials,
             Profile = userProfile,
             RefreshToken = refreshToken,
+            AppInstallations = [.. installationIds ?? []],
+            FallbackColor = fallbackColor,
         };
 
+    public static UserAccount New(Email email, Guid userId) =>
+        New(new UserCredentials(UserCredentialsId.Create(userId), [], email));
+
     public static UserAccount New(UserCredentials credentials) =>
-        Create(UserAccountId.New(), AccountResourceId.New(), 0, credentials);
+        AccountResourceId
+            .New()
+            .Let(resourceId =>
+                Create(
+                    UserAccountId.New(),
+                    resourceId,
+                    AddressBookId.New(),
+                    0,
+                    credentials,
+                    resourceId.GenerateFallbackColor()
+                )
+            );
 
     public static UserAccount New(UserCredentials credentials, UserProfile userProfile) =>
-        Create(UserAccountId.New(), AccountResourceId.New(), 0, credentials, userProfile);
+        AccountResourceId
+            .New()
+            .Let(resourceId =>
+                Create(
+                    UserAccountId.New(),
+                    resourceId,
+                    AddressBookId.New(),
+                    0,
+                    credentials,
+                    userProfile,
+                    resourceId.GenerateFallbackColor()
+                )
+            );
 
     public void UpdateStatuses(AccountStatus status, EmailStatus emailStatus)
     {
@@ -83,6 +147,62 @@ public sealed class UserAccount : AggregateRoot<UserAccountId>
         Credentials = Credentials with { Roles = [.. Credentials.Roles, role] };
     }
 
+    public void ValidateAccountData()
+    {
+        ValidateProfile();
+
+        if (this is not { AddressBookId.IsEmpty: false, ResourceId.IsEmpty: false })
+        {
+            throw new InvalidOperationException(
+                "The account is in and invalid state and cannot be stored."
+            );
+        }
+    }
+
+    private void ValidateProfile()
+    {
+        if (Profile is null)
+        {
+            return;
+        }
+
+        if (
+            Profile
+            is not {
+                Id.Value.IsEmpty: false,
+                Name: { FamilyName: not null, GivenName: not null },
+                Email: { Value: not null },
+                DisplayName: { Value: not null },
+            }
+        )
+        {
+            throw new InvalidOperationException(
+                "The client attempted to submit and invalid user profile."
+            );
+        }
+    }
+
+    public void EncodeAndSetPreferences(string data)
+    {
+        var encodedData = Base64EncodedData.FromData(data);
+        SetPreferences(encodedData);
+    }
+
+    public void SetPreferences(Base64EncodedData encodedData)
+    {
+        Preferences = new AccountPreferences(encodedData);
+    }
+
+    public string DecodePreferences()
+    {
+        if (Preferences is not { EncodedData: { IsEmpty: false, Value: not null } encodedData })
+        {
+            return "{ }";
+        }
+
+        return encodedData.Decode();
+    }
+
     public void AddRole(string role)
     {
         if (MapRole(role) is not { } mappedRole)
@@ -94,12 +214,14 @@ public sealed class UserAccount : AggregateRoot<UserAccountId>
     }
 
     private UserRole? MapRole(string role) =>
+#pragma warning disable CS8509 // The switch expression does not handle all possible values of its input type (it is not exhaustive).
         role switch
         {
             nameof(UserRole.SuperUser) or "superuser" => UserRole.SuperUser,
             nameof(UserRole.Admin) or "admin" => UserRole.Admin,
             nameof(UserRole.Customer) or "customer" => UserRole.Customer,
         };
+#pragma warning restore CS8509 // The switch expression does not handle all possible values of its input type (it is not exhaustive).
 
     public void SetUserProfile(UserProfile profile)
     {
@@ -108,6 +230,7 @@ public sealed class UserAccount : AggregateRoot<UserAccountId>
 
     public void NewProfile(
         AccountUserId userId,
+        UserProfileId profileId,
         Email email,
         Name name,
         DisplayName displayName,
@@ -121,7 +244,7 @@ public sealed class UserAccount : AggregateRoot<UserAccountId>
         }
 
         Profile = new UserProfile(
-            UserProfileId.New(),
+            profileId,
             userId,
             email,
             name,
@@ -131,6 +254,41 @@ public sealed class UserAccount : AggregateRoot<UserAccountId>
         );
 
         Credentials = Credentials with { Status = AccountStatus.Active };
+    }
+
+    public void UpdateProfile(
+        Name? name,
+        DisplayName? displayName,
+        Birthdate? birthdate,
+        PhoneNumber? phoneNumber
+    )
+    {
+        if (!HasProfile)
+        {
+            throw new InvalidOleVariantTypeException("No profile was found for the given user.");
+        }
+
+        Profile = Profile with
+        {
+            Name = name ?? Profile.Name,
+            Birthdate = birthdate ?? Profile.Birthdate,
+            PhoneNumber = phoneNumber ?? Profile.PhoneNumber,
+        };
+    }
+
+    public void SetProfilePhoto(
+        FileHandle fileHandle,
+        MediaUrl mediaUrl,
+        AltText altText,
+        DescriptionText description
+    )
+    {
+        if (Profile is null)
+            return;
+
+        var avatar = new UserAvatar(UserAvatarId.New(), fileHandle, mediaUrl, altText, description);
+
+        Profile = Profile with { AvatarPhoto = avatar };
     }
 
     public void SetRefreshToken(

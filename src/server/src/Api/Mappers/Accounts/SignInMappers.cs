@@ -1,39 +1,42 @@
+using Mediator;
 using MessageR.Server.Api.Models.Accounts;
+using MessageR.Server.Core.Utils;
 using MessageR.Server.Core.Values;
+using MessageR.Server.Domain.Accounts;
 using MessengeR.Server.Services.Account.DTOs;
 
 namespace MessageR.Server.Api.Mappers.Accounts;
 
 public static class SignInMappers
 {
-    extension(SignInEndpointRequestModel endpointRequestModel)
+    extension(SignInRequest request)
     {
-        public SignInRequestDto ToDto()
-        {
-            if (endpointRequestModel is not { Email: { } email, Password: { } password })
+        public SignInRequestDto ToDto() =>
+            request.Payload switch
             {
-                throw new ArgumentException();
-            }
-
-            return new SignInRequestDto(Email.CreateValue(email), Password.CreateValue(password));
-        }
+                SignInRequestPayload.IdentityStage identityStage =>
+                    new SignInRequestDto.IdentityStage(Email.CreateValue(identityStage.Email)),
+                SignInRequestPayload.CredentialsStage passwordStage =>
+                    new SignInRequestDto.CredentialsStage(
+                        AppInstallationClientId.CreateValue(request.Params.InstallationId),
+                        Email.CreateValue(passwordStage.Email),
+                        Password.CreateValue(passwordStage.Password)
+                    ),
+            };
     }
 
-    extension(SignInEndpointResponseModel)
+    extension(SignInResponseDto dto)
     {
-        public static SignInEndpointResponseModel FromDto(
-            SignInResponseDto dto,
-            bool withRefreshToken = false
-        )
-        {
-            return new SignInEndpointResponseModel(
-                dto.Email.Value,
-                dto.AccessToken.Value,
-                dto.Status.ToString(),
-                dto.EmailStatus.ToString(),
-                dto.DisplayName?.Value,
-                withRefreshToken ? dto.RefreshToken.Value : null
-            );
-        }
+        public IResult ToResult() =>
+            dto switch
+            {
+                SignInResponseDto.IdentityResult => Results.Accepted(),
+                SignInResponseDto.CredentialsResult credentialsResult => Results.Ok(
+                    new SignInResponse(
+                        credentialsResult.AccessToken.Value,
+                        credentialsResult.RefreshToken.Value
+                    )
+                ),
+            };
     }
 }

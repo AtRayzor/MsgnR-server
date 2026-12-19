@@ -1,19 +1,18 @@
+using System.Text.Json;
 using Mediator;
 using MessengeR.Server.Services.Result;
 using Microsoft.Extensions.Logging;
 
 namespace MessengeR.Server.Services.Pipeline;
 
-public interface IUseCaseResultLoggingBehavior<TRequest, TResponse, TDto>
+public interface IUseCaseResultLoggingBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : IMessage
-    where TResponse : UseCaseResult<TDto>;
+    where TRequest : IMessage;
 
-public partial class UseCaseResultLoggingBehavior<TRequest, TResponse, TDto>(
-    ILogger<UseCaseResultLoggingBehavior<TRequest, TResponse, TDto>> logger
-) : IUseCaseResultLoggingBehavior<TRequest, TResponse, TDto>
+public partial class UseCaseResultLoggingBehavior<TRequest, TResponse>(
+    ILogger<UseCaseResultLoggingBehavior<TRequest, TResponse>> logger
+) : IUseCaseResultLoggingBehavior<TRequest, TResponse>
     where TRequest : IMessage
-    where TResponse : UseCaseResult<TDto>
 {
     public async ValueTask<TResponse> Handle(
         TRequest message,
@@ -21,22 +20,32 @@ public partial class UseCaseResultLoggingBehavior<TRequest, TResponse, TDto>(
         CancellationToken ct
     )
     {
-        var result = await next(message, ct);
+        var modelName = message.GetType().FullName ?? "[Unknown]";
+        var returned = await next(message, ct);
 
-        if (message.GetType().FullName is not { } modelName)
+        if (returned is not IUseCaseResult { Value: var result })
         {
-            return result;
+            throw new InvalidOperationException(
+                "The returned result is required to be of type 'UseCaseResult'."
+            );
         }
 
-        if (!result.Success)
+        if (result is FailureResult failureResult)
         {
-            LogError(logger, modelName, result.Error.Message, result.Error.StatusCode);
-            return result;
+            var json = JsonSerializer.Serialize(message);
+            LogError(
+                logger,
+                modelName,
+                json,
+                failureResult.Error.Message,
+                failureResult.Error.StatusCode
+            );
+            return returned;
         }
 
         LogSuccess(logger, modelName);
 
-        return result;
+        return returned;
     }
 
     [LoggerMessage(LogLevel.Information, message: "Handling request with model of type {model}")]
@@ -44,12 +53,13 @@ public partial class UseCaseResultLoggingBehavior<TRequest, TResponse, TDto>(
 
     [LoggerMessage(
         LogLevel.Error,
-        message: "An error occured while trying to a request for the model '{model}'."
+        message: "An error occured while trying to handle a request for the model '{model}' with payload {json}."
             + "\nError: {error}\nStatusCode: {statusCode}"
     )]
     private static partial void LogError(
         ILogger logger,
         string model,
+        string json,
         string error,
         int statusCode
     );

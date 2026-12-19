@@ -4,9 +4,9 @@ internal static class BaseEndpoints
 {
     extension(IEndpointRouteBuilder endpoints)
     {
-        public IEndpointRouteBuilder ApiEndpoints =>
-            _apiBaseGroup ??= endpoints.MapGroup("/api/v1");
+        public IEndpointRouteBuilder MapApiGroup()
+        {
+            return (RouteGroupBuilder)endpoints.MapGroup("/api/v1");
+        }
     }
-
-    private static IEndpointRouteBuilder? _apiBaseGroup;
 }

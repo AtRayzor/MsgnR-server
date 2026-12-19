@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace MessengeR.Server.Services.Account;
 
 /// <summary>
-/// Well-known claim type keys used across Fyxr services for identity and authorization.
+/// Well-known claim type keys used across MessageR services for identity and authorization.
 /// </summary>
 public static class MessageRClaimTypes
 {
@@ -11,6 +11,10 @@ public static class MessageRClaimTypes
     /// The application user's account identifier.
     /// </summary>
     public const string AccountId = "acc_id";
+
+    public const string ReferenceId = "ref_id";
+
+    public const string InstallationId = "inst_id";
 
     /// <summary>
     /// The application user's account number.

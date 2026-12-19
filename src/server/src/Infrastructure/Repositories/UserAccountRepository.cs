@@ -1,10 +1,12 @@
-using Fyxr.Server.Infrastructure.Extensions.Upsert;
 using MessageR.Server.Core;
 using MessageR.Server.Core.Accounts;
 using MessageR.Server.Core.PersistenceModels;
+using MessageR.Server.Core.Utils;
 using MessageR.Server.Core.Values;
 using MessageR.Server.Domain.Accounts;
+using MessageR.Server.Domain.AddressBook;
 using MessageR.Server.Infrastructure.Db;
+using MessageR.Server.Infrastructure.Extensions.Upsert;
 using Microsoft.EntityFrameworkCore;
 
 namespace MessageR.Server.Infrastructure.Repositories;
@@ -13,10 +15,7 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
 {
     public ValueTask<UserAccount?> GetAsync(UserAccountId id)
     {
-        var query = dbContext
-            .Accounts.Include(e => e.User)
-            .Include(e => e.RefreshTokens)
-            .Where(e => e.Id == id.Value);
+        var query = dbContext.Accounts.Include(e => e.User).Where(e => e.Id == id.Value);
 
         return GetCoreAsync(query);
     }
@@ -25,7 +24,6 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
     {
         var query = dbContext
             .Accounts.Include(e => e.User)
-            .Include(e => e.RefreshTokens)
             .Where(e => e.User!.Email == email.Value);
 
         return GetCoreAsync(query);
@@ -33,6 +31,8 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
 
     public async ValueTask StoreAsync(UserAccount aggregateRoot)
     {
+        aggregateRoot.ValidateAccountData();
+
         var data = await dbContext
             .Accounts.Where(e => e.Id == aggregateRoot.Id.Value)
             .Select(e => new
@@ -54,15 +54,16 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
             Id = aggregateRoot.Id.Value,
             PublicId = aggregateRoot.ResourceId.Value,
             AccountNumber = (long)aggregateRoot.AccountNumber,
+            AddressBookId = aggregateRoot.AddressBookId.Value,
             UserId = aggregateRoot.Credentials.Id.Value,
             ProfileId = aggregateRoot.Profile?.Id.Value,
             GivenName = aggregateRoot.Profile?.Name.GivenName,
             FamilyName = aggregateRoot.Profile?.Name.FamilyName,
             DisplayName = aggregateRoot.Profile?.DisplayName.Value,
             Birthdate = aggregateRoot.Profile?.Birthdate.Value,
-            PhoneCountryCode = aggregateRoot.Profile?.PhoneNumber?.CountryCode,
-            PhoneAreaCode = aggregateRoot.Profile?.PhoneNumber?.AreaCode,
-            SubscriberNumber = aggregateRoot.Profile?.PhoneNumber?.SubscriberNumber,
+            PhoneNumber = aggregateRoot.Profile?.PhoneNumber?.Normalized,
+            Preferrences = aggregateRoot.DecodePreferences(),
+            FallbackColor = aggregateRoot.FallbackColor.Value,
         };
 
         switch (aggregateRoot.Credentials.Status)
@@ -103,41 +104,64 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
                 UsedAt = wasUsed ? DateTimeOffset.UtcNow : null,
             };
 
-            await dbContext.RefreshTokens.AddOrUpdateAsync(
-                refreshToken,
-                options =>
+            await dbContext.RefreshTokens.AddOrUpdateAsync(refreshToken, options =>
+                options
+                    .ExcludeFromAdd(e => new { e.RevokedAt, e.UsedAt })
+                    .ExcludeFromUpdate(e => new
+                    {
+                        e.Id,
+                        e.AccountId,
+                        e.Token,
+                        e.IssuedAt,
+                        e.ExpiresAt,
+                    })
+            );
+
+            if (aggregateRoot.HasProfile && aggregateRoot.Profile.AvatarPhoto is { } imageModel)
+            {
+                var image = new Image
+                {
+                    Id = imageModel.Id.Value,
+                    AccountId = aggregateRoot.Id.Value,
+                    FileName = imageModel.FileHandle.Name,
+                    Extension = imageModel.FileHandle.Extension,
+                    AltText = imageModel.AltText.Value,
+                    Url = imageModel.Url.Value,
+                    Description = imageModel.Description.Value,
+                    MimeType = imageModel.FileHandle.GetMimeType().Value,
+                };
+
+                await dbContext.Images.AddOrUpdateAsync(image, options =>
                     options
-                        .ExcludeFromAdd(e => new { e.RevokedAt, e.UsedAt })
+                        .ExcludeFromAdd(e => new { e.CreatedAt, e.UpdatedAt })
                         .ExcludeFromUpdate(e => new
                         {
                             e.Id,
                             e.AccountId,
-                            e.Token,
-                            e.IssuedAt,
-                            e.ExpiresAt,
+                            e.UpdatedAt,
+                            e.CreatedAt,
                         })
-            );
+                );
+            }
         }
 
-        await dbContext.Accounts.AddOrUpdateAsync(
-            account,
-            options =>
-                options
-                    .ExcludeFromAdd(e => new
-                    {
-                        e.AccountNumber,
-                        e.CreatedAt,
-                        e.UpdatedAt,
-                        e.SuspendedAt,
-                    })
-                    .ExcludeFromUpdate(e => new
-                    {
-                        e.CreatedAt,
-                        e.UpdatedAt,
-                        e.Id,
-                        e.UserId,
-                        e.AccountNumber,
-                    })
+        await dbContext.Accounts.AddOrUpdateAsync(account, options =>
+            options
+                .ExcludeFromAdd(e => new
+                {
+                    e.AccountNumber,
+                    e.CreatedAt,
+                    e.UpdatedAt,
+                    e.SuspendedAt,
+                })
+                .ExcludeFromUpdate(e => new
+                {
+                    e.CreatedAt,
+                    e.UpdatedAt,
+                    e.Id,
+                    e.UserId,
+                    e.AccountNumber,
+                })
         );
     }
 
@@ -149,22 +173,44 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
     private async ValueTask<UserAccount?> GetCoreAsync(IQueryable<Account> queryable)
     {
         if (
-            await queryable.SingleOrDefaultAsync()
+            await queryable
+                .Select(e => new
+                {
+                    e.Id,
+                    e.PublicId,
+                    e.AddressBookId,
+                    e.AccountNumber,
+                    e.ActivatedAt,
+                    e.SuspendedAt,
+                    UserId = e.User!.Id,
+                    e.User.Email,
+                    e.User.EmailConfirmed,
+                    e.User.EmailModified,
+                    e.RefreshTokens,
+                    e.RegisteredInstallations,
+                    e.ProfileId,
+                    e.GivenName,
+                    e.FamilyName,
+                    e.Birthdate,
+                    e.DisplayName,
+                    e.PhoneNumber,
+                    e.FallbackColor,
+                })
+                .SingleOrDefaultAsync()
             is not {
                 Id: var id,
                 PublicId: var resourceId,
+                AddressBookId: var addressBookId,
                 AccountNumber: > 0 and var accountNumber,
-                CreatedAt: var createdAt,
                 ActivatedAt: var activatedAt,
                 SuspendedAt: var suspendedAt,
-                User:
-                {
-                    Id: var userId,
-                    Email: { } email,
-                    EmailConfirmed: var emailConfirmed,
-                    EmailModified: var emailModified
-                },
-                RefreshTokens: var refreshTokens
+                UserId: var userId,
+                Email: { } email,
+                EmailConfirmed: var emailConfirmed,
+                EmailModified: var emailModified,
+                RefreshTokens: var refreshTokens,
+                FallbackColor: { } fallbackColor,
+                RegisteredInstallations: var registeredInstallations,
             } account
         )
         {
@@ -185,8 +231,14 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
         var aggRoot = UserAccount.Create(
             accountId,
             AccountResourceId.Create(resourceId),
+            AddressBookId.Create(addressBookId),
             (ulong)accountNumber,
-            credentials
+            credentials,
+            FallbackColor.CreateValue(fallbackColor),
+            installations: registeredInstallations.Select(ri => new UserAppInstallation(
+                AppInstallationId.Create(ri.Id),
+                AppInstallationClientId.CreateValue(ri.InstallationId)
+            ))
         );
 
         if (
@@ -197,17 +249,10 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
                 FamilyName: { } familyName,
                 Birthdate: { } birthdate,
                 DisplayName: { } displayName,
-                PhoneCountryCode: var phoneCountryCode,
-                PhoneAreaCode: var phoneNumberAreaCode,
-                SubscriberNumber: var phoneSubscriberNumber,
+                PhoneNumber: var phoneNumber,
             }
         )
         {
-            var phoneNumber =
-                phoneCountryCode is not null && phoneSubscriberNumber is not null
-                    ? new PhoneNumber(phoneCountryCode, phoneNumberAreaCode, phoneSubscriberNumber)
-                    : null;
-
             var profile = new UserProfile(
                 UserProfileId.Create(profileId),
                 AccountUserId.Create(userId),
@@ -215,7 +260,7 @@ public class UserAccountRepository(MessageRDbContext dbContext) : IUserAccountRe
                 new Name(givenName, familyName),
                 DisplayName.CreateValue(displayName),
                 new Birthdate(birthdate),
-                phoneNumber
+                PhoneNumber: PhoneNumber.CreateOrNull(phoneNumber)
             );
 
             aggRoot.SetUserProfile(profile);

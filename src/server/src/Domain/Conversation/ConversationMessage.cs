@@ -1,26 +1,36 @@
+using System.Collections.Immutable;
 using MessageR.Server.Core;
 using MessageR.Server.Core.Values;
+using MessageR.Server.Domain.Messages;
 
 namespace MessageR.Server.Domain.Conversation;
 
-public abstract record ConversationMessage(
+
+public abstract record ConversationMessageBase(
     ConversationMessageId Id,
+    IdempotencyId IdempotencyId,
     MessageSenderId SenderId,
-    MessageText Text,
-    DateTimeOffset SentAt
+    MessageContent Content,
+    CommentParentId? ParentId,
+    ImmutableArray<GroupMemberId> HideFromMembers
 ) : IEntity<ConversationMessageId>;
 
-public sealed record NewConversationMessage(
+public sealed record ConversationMessage(
     ConversationMessageId Id,
+    IdempotencyId IdempotencyId,
     MessageSenderId SenderId,
-    MessageText Text,
-    DateTimeOffset SentAt
-) : ConversationMessage(Id, SenderId, Text, SentAt);
+    MessageContent Content,
+    ImmutableArray<GroupMemberId> HideFromMembers
+) : ConversationMessageBase(Id, IdempotencyId, SenderId, Content, null, HideFromMembers);
 
-public sealed record UpdatedConversationMessage(
+public sealed record ConversationCommentMessage(
     ConversationMessageId Id,
+    IdempotencyId IdempotencyId,
     MessageSenderId SenderId,
-    MessageText Text,
-    DateTimeOffset SentAt,
-    DateTimeOffset EditedAt
-) : ConversationMessage(Id, SenderId, Text, SentAt);
+    MessageContent Content,
+    CommentParentId ParentId,
+    ImmutableArray<GroupMemberId> HideFromMembers
+) : ConversationMessageBase(Id, IdempotencyId, SenderId, Content, ParentId, HideFromMembers)
+{
+    public new CommentParentId ParentId { get; } = ParentId;
+}

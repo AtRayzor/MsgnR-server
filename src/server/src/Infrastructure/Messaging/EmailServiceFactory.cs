@@ -1,49 +1,45 @@
-using System.Collections.ObjectModel;
-using System.Runtime.InteropServices;
 using MessengeR.Server.Services.Account.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MessageR.Server.Infrastructure.Messaging;
 
-/// <summary>
-///
-/// </summary>
-/// <param name="emailOptionsMap"></param>
-/// <param name="serviceProvider"></param>
-public sealed class EmailServiceFactory(
-    ReadOnlyDictionary<string, EmailOptions> emailOptionsMap,
-    IServiceProvider serviceProvider
-) : IEmailServiceFactory
+internal sealed class EmailEmailServiceFactory(
+    IServiceProvider serviceProvider,
+    EmailOptionsFactory factory
+) : IInternalEmailServiceFactory
 {
-    /// <summary>
-    ///
-    /// </summary>
-    /// <param name="key"></param>
-    /// <returns></returns>
-    /// <exception cref="InvalidOperationException"></exception>
-    /// <exception cref="InvalidOleVariantTypeException"></exception>
-    public IEmailService Create(string key)
+    public IEmailService<TOptions> Create<TOptions>(string messageKind)
+        where TOptions : class, IEmailOptions
     {
-        if (!emailOptionsMap.TryGetValue(key, out var options))
-        {
-            throw new InvalidOperationException(
-                "No email client has been configured with the requested key."
-            );
-        }
+        var options = factory.GetOptions<TOptions>(messageKind);
 
-        return options switch
-        {
-            RestApiEmailOptions restApiEmailOptions =>
-                ActivatorUtilities.CreateInstance<RestApiEmailService>(
+        return (IEmailService<TOptions>)(
+            TOptions.Method switch
+            {
+                SendEmailRequestMethod.RestApi => ActivatorUtilities.CreateInstance(
                     serviceProvider,
-                    restApiEmailOptions
+                    typeof(RestApiEmailService),
+                    options
                 ),
-            SmtpEmailOptions smtpEmailOptions =>
-                ActivatorUtilities.CreateInstance<SmtpEmailService>(
+                SendEmailRequestMethod.Smtp => ActivatorUtilities.CreateInstance(
                     serviceProvider,
-                    smtpEmailOptions
+                    typeof(SmtpEmailService),
+                    options
                 ),
-            _ => throw new InvalidOleVariantTypeException(),
-        };
+                SendEmailRequestMethod.Resend => ActivatorUtilities.CreateInstance(
+                    serviceProvider,
+                    typeof(ResendEmailService),
+                    options
+                ),
+                _ => throw new ArgumentOutOfRangeException(),
+            }
+        );
     }
+
+    IEmailService IEmailServiceFactory.Create(string messageKind) =>
+#if DEBUG
+        Create<SmtpEmailOptions>(messageKind);
+#else
+        Create<ResendEmailOptions>(messageKind);
+#endif
 }

@@ -25,6 +25,7 @@ public interface IEntity<out TId> : IEntity
     new TId Id { get; }
 
     ITypeSafeId<Guid> IEntity.Id => Id;
+    
 }
 
 /// <summary>

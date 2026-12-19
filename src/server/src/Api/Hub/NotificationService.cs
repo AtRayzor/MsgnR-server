@@ -1,59 +1,76 @@
-using MessageR.Server.Api.Models.HubMessages;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Domain.Conversation;
-using MessengeR.Server.Services.Conversations.DTOs;
+using MessengeR.Server.Services.Notifications;
 using Microsoft.AspNetCore.SignalR;
 
 namespace MessageR.Server.Api.Hub;
 
 internal sealed class NotificationService(
-    IGroupTracker groupTracker,
-    IHubContext<MessageRHub, IMessageRClient> hubContext
-)
+    IInstallationTracker installationTracker,
+    IHubContext<MessageRHub, IMessageRClient> hubContext,
+    ILogger<NotificationService> logger
+) : INotificationService
 {
-    public async ValueTask SendNotificationsAsync(
-        CreateConversationResponseDto dto,
-        IEnumerable<GroupMemberId> groupMemberIds
-    ) =>
-        await SendNotificationsAsync(
-            dto.Id.ToBase64(),
-            dto.GroupId.ToBase64(),
-            [.. groupMemberIds.Select(mId => mId.ToBase64())]
-        );
-
-    public async ValueTask SendNotificationsAsync(
-        string id,
-        string groupId,
-        IEnumerable<string> memberIds,
-        ServerToClientMessage? serverToClientMessage = null
+    public async Task SendNotificationAsync(
+        NotificationRequest request,
+        CancellationToken ct = default
     )
     {
-        var tempGroupId = Guid.CreateVersion7().ToBase64();
+        var notificationId = request.Body.NotificationId;
 
-        foreach (var memberId in memberIds)
+        if (
+            installationTracker.GetMatchingConnections(request.Fids).ToArray()
+            is not { Length: > 0 } connectionIds
+        )
         {
-            groupTracker.AddUserToGroup(memberId, groupId);
+            return;
         }
 
-        foreach (var connectionId in groupTracker.GetActiveGroupConnections(groupId))
-        {
-            await hubContext.Groups.AddToGroupAsync(connectionId, tempGroupId);
-        }
-
-        var tempGroup = hubContext.Clients.Group(tempGroupId);
-
-        await tempGroup.ReceiveNewConversationNotification(
-            new NewConversationNotification(id, groupId)
+        _ = Task.Run(
+            () => RunNotificationTask(notificationId, request.Body, connectionIds, ct),
+            ct
         );
+    }
 
-        if (serverToClientMessage is not null)
+    private async Task RunNotificationTask(
+        string notificationId,
+        NotificationBody body,
+        string[] connectionIds,
+        CancellationToken ct
+    )
+    {
+        foreach (var id in connectionIds)
         {
-            await tempGroup.ReceiveMessageAsync(serverToClientMessage);
-        }
+            ct.ThrowIfCancellationRequested();
 
-        foreach (var connectionId in groupTracker.GetActiveGroupConnections(groupId))
-        {
-            await hubContext.Groups.RemoveFromGroupAsync(connectionId, tempGroupId);
+            Func<NotificationBody, Task<string>> clientFunction = body switch
+            {
+                TokenVerificationNotificationBody => hubContext
+                    .Clients.Client(id)
+                    .ReceivePublicNotificationAsync,
+                _ => hubContext.Clients.Client(id).ReceiveNotificationAsync,
+            };
+
+            try
+            {
+                if (
+                    await clientFunction(body) is not { } returnedNotificationId
+                    || returnedNotificationId != notificationId
+                )
+                {
+                    logger.LogDebug(
+                        "The client with id {clientId} did not receive the request.",
+                        id
+                    );
+                }
+            }
+            catch (IOException ioException)
+            {
+                logger.LogError("The following exception occured.\n{}", ioException.Message);
+            }
+            catch (Exception exc)
+            {
+                logger.LogError("The following exception occured.\n{}", exc.Message);
+                // Suppress exceptions
+            }
         }
     }
 }

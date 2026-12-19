@@ -1,13 +1,18 @@
 using MessageR.Server.Core.Accounts;
 using MessageR.Server.Core.Values;
+using MessageR.Server.Domain.Accounts;
 
 namespace MessengeR.Server.Services.Account.DTOs;
 
-public sealed record SignInResponseDto(
-    Email Email,
-    SecurityToken AccessToken,
-    SecurityToken RefreshToken,
-    AccountStatus Status,
-    EmailStatus EmailStatus,
-    DisplayName? DisplayName
-);
+public closed record SignInResponseDto
+{
+    public sealed record IdentityResult : SignInResponseDto
+    {
+        public static IdentityResult Instance => field ??= new();
+    }
+
+    public sealed record CredentialsResult(
+        SecurityToken AccessToken,
+        SecurityToken RefreshToken
+    ) : SignInResponseDto;
+}

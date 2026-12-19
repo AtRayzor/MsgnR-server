@@ -1,3 +1,5 @@
+using MessageR.Server.Core;
+
 namespace MessengeR.Server.Services.Result;
 
 /// <summary>
@@ -14,4 +16,10 @@ public sealed record ErrorResponse(
     int StatusCode = 400,
     Dictionary<string, string>? FieldErrors = null,
     Dictionary<string, string>? Tags = null
-);
+)
+{
+    public static ErrorResponse FromValidationResponse(ValidationResponse response) =>
+        !response.IsValid
+            ? new ErrorResponse(response.Message)
+            : throw new ArgumentException(null, nameof(response));
+}

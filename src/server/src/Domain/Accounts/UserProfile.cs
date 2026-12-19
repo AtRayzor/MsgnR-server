@@ -9,5 +9,6 @@ public record UserProfile(
     Name Name,
     DisplayName DisplayName,
     Birthdate Birthdate,
-    PhoneNumber? PhoneNumber
+    PhoneNumber? PhoneNumber,
+    UserAvatar? AvatarPhoto = null
 ) : IEntity<UserProfileId>;
