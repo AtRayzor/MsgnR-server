@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">MessageR</string>
+    <string name="notification_channel_id">FCM_CHANNEL</string>
+    <string name="state_update_channel_id">STATE_UPDATE_CHANNEL_CHANNEL</string>
+</resources>

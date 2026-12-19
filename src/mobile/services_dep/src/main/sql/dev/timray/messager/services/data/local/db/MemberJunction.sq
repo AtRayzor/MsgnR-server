@@ -1,0 +1,9 @@
+CREATE TABLE  MemberJunction(
+    conversationId TEXT NOT NULL,
+    memberId TEXT NOT NULL,
+    contactId TEXT,
+    PRIMARY KEY (conversationId, memberId),
+    FOREIGN KEY (conversationId) REFERENCES Conversation(id),
+    FOREIGN KEY (memberId) REFERENCES Member(id),
+    FOREIGN KEY (contactId) REFERENCES Contact(id)
+);

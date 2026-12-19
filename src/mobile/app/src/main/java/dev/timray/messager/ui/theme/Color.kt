@@ -1,225 +1,499 @@
 package dev.timray.messager.ui.theme
+
+import androidx.compose.material3.ColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import dynamiccolor.ExtendedDynamicScheme
+import dynamiccolor.Variant
+import hct.Hct
+import palettes.TonalPalette
+import scheme.SchemeCmf
+import scheme.SchemeContent
+import scheme.SchemeExpressive
+import scheme.SchemeFidelity
+import scheme.SchemeFruitSalad
+import scheme.SchemeMonochrome
+import scheme.SchemeNeutral
+import scheme.SchemeRainbow
 
-val primaryLight = Color(0xFF39608F)
-val onPrimaryLight = Color(0xFFFFFFFF)
-val primaryContainerLight = Color(0xFFD3E4FF)
-val onPrimaryContainerLight = Color(0xFF1E4876)
-val secondaryLight = Color(0xFF545F70)
-val onSecondaryLight = Color(0xFFFFFFFF)
-val secondaryContainerLight = Color(0xFFD7E3F8)
-val onSecondaryContainerLight = Color(0xFF3C4758)
-val tertiaryLight = Color(0xFF6C5677)
-val onTertiaryLight = Color(0xFFFFFFFF)
-val tertiaryContainerLight = Color(0xFFF5D9FF)
-val onTertiaryContainerLight = Color(0xFF533F5E)
-val errorLight = Color(0xFFBA1A1A)
-val onErrorLight = Color(0xFFFFFFFF)
-val errorContainerLight = Color(0xFFFFDAD6)
-val onErrorContainerLight = Color(0xFF93000A)
-val backgroundLight = Color(0xFFF8F9FF)
-val onBackgroundLight = Color(0xFF191C20)
-val surfaceLight = Color(0xFFF8F9FF)
-val onSurfaceLight = Color(0xFF191C20)
-val surfaceVariantLight = Color(0xFFDFE2EB)
-val onSurfaceVariantLight = Color(0xFF43474E)
-val outlineLight = Color(0xFF73777F)
-val outlineVariantLight = Color(0xFFC3C6CF)
-val scrimLight = Color(0xFF000000)
-val inverseSurfaceLight = Color(0xFF2E3035)
-val inverseOnSurfaceLight = Color(0xFFEFF0F7)
-val inversePrimaryLight = Color(0xFFA3C9FE)
-val surfaceDimLight = Color(0xFFD8DAE0)
-val surfaceBrightLight = Color(0xFFF8F9FF)
-val surfaceContainerLowestLight = Color(0xFFFFFFFF)
-val surfaceContainerLowLight = Color(0xFFF2F3FA)
-val surfaceContainerLight = Color(0xFFECEDF4)
-val surfaceContainerHighLight = Color(0xFFE7E8EE)
-val surfaceContainerHighestLight = Color(0xFFE1E2E8)
+val lightColorScheme = ColorScheme(
+    primary = Color(0xFF38608F),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFD2E4FF),
+    onPrimaryContainer = Color(0xFF1D4875),
+    secondary = Color(0xFF535F70),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD7E3F8),
+    onSecondaryContainer = Color(0xFF3C4858),
+    tertiary = Color(0xFF6C5677),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFF4D9FF),
+    onTertiaryContainer = Color(0xFF533F5F),
+    error = Color(0xFFBA1A1A),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF93000A),
+    background = Color(0xFFF8F9FF),
+    onBackground = Color(0xFF191C20),
+    surface = Color(0xFFF8F9FF),
+    onSurface = Color(0xFF191C20),
+    surfaceVariant = Color(0xFFDFE2EB),
+    onSurfaceVariant = Color(0xFF43474E),
+    surfaceDim = Color(0xFFD8DAE0),
+    surfaceBright = Color(0xFFF8F9FF),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF2F3FA),
+    surfaceContainer = Color(0xFFECEDF4),
+    surfaceContainerHigh = Color(0xFFE7E8EE),
+    surfaceContainerHighest = Color(0xFFE1E2E8),
+    surfaceTint = Color(0xFF38608F),
+    inverseSurface = Color(0xFF2E3035),
+    inverseOnSurface = Color(0xFFEFF0F7),
+    inversePrimary = Color(0xFFA2C9FE),
+    outline = Color(0xFF73777F),
+    outlineVariant = Color(0xFFC3C6CF),
+    scrim = Color(0xFF000000),
+    primaryFixed = Color(0xFFD2E4FF),
+    primaryFixedDim = Color(0xFFA2C9FE),
+    onPrimaryFixed = Color(0xFF001C38),
+    onPrimaryFixedVariant = Color(0xFF1D4875),
+    secondaryFixed = Color(0xFFD7E3F8),
+    secondaryFixedDim = Color(0xFFBBC7DB),
+    onSecondaryFixed = Color(0xFF101C2B),
+    onSecondaryFixedVariant = Color(0xFF3C4858),
+    tertiaryFixed = Color(0xFFF4D9FF),
+    tertiaryFixedDim = Color(0xFFD8BDE4),
+    onTertiaryFixed = Color(0xFF261431),
+    onTertiaryFixedVariant = Color(0xFF533F5F),
+)
 
-val primaryLightMediumContrast = Color(0xFF033764)
-val onPrimaryLightMediumContrast = Color(0xFFFFFFFF)
-val primaryContainerLightMediumContrast = Color(0xFF496F9F)
-val onPrimaryContainerLightMediumContrast = Color(0xFFFFFFFF)
-val secondaryLightMediumContrast = Color(0xFF2C3747)
-val onSecondaryLightMediumContrast = Color(0xFFFFFFFF)
-val secondaryContainerLightMediumContrast = Color(0xFF626E80)
-val onSecondaryContainerLightMediumContrast = Color(0xFFFFFFFF)
-val tertiaryLightMediumContrast = Color(0xFF422F4D)
-val onTertiaryLightMediumContrast = Color(0xFFFFFFFF)
-val tertiaryContainerLightMediumContrast = Color(0xFF7B6587)
-val onTertiaryContainerLightMediumContrast = Color(0xFFFFFFFF)
-val errorLightMediumContrast = Color(0xFF740006)
-val onErrorLightMediumContrast = Color(0xFFFFFFFF)
-val errorContainerLightMediumContrast = Color(0xFFCF2C27)
-val onErrorContainerLightMediumContrast = Color(0xFFFFFFFF)
-val backgroundLightMediumContrast = Color(0xFFF8F9FF)
-val onBackgroundLightMediumContrast = Color(0xFF191C20)
-val surfaceLightMediumContrast = Color(0xFFF8F9FF)
-val onSurfaceLightMediumContrast = Color(0xFF0E1116)
-val surfaceVariantLightMediumContrast = Color(0xFFDFE2EB)
-val onSurfaceVariantLightMediumContrast = Color(0xFF32363D)
-val outlineLightMediumContrast = Color(0xFF4F535A)
-val outlineVariantLightMediumContrast = Color(0xFF696D75)
-val scrimLightMediumContrast = Color(0xFF000000)
-val inverseSurfaceLightMediumContrast = Color(0xFF2E3035)
-val inverseOnSurfaceLightMediumContrast = Color(0xFFEFF0F7)
-val inversePrimaryLightMediumContrast = Color(0xFFA3C9FE)
-val surfaceDimLightMediumContrast = Color(0xFFC5C6CC)
-val surfaceBrightLightMediumContrast = Color(0xFFF8F9FF)
-val surfaceContainerLowestLightMediumContrast = Color(0xFFFFFFFF)
-val surfaceContainerLowLightMediumContrast = Color(0xFFF2F3FA)
-val surfaceContainerLightMediumContrast = Color(0xFFE7E8EE)
-val surfaceContainerHighLightMediumContrast = Color(0xFFDBDCE3)
-val surfaceContainerHighestLightMediumContrast = Color(0xFFD0D1D8)
+val darkColorScheme = ColorScheme(
+    primary = Color(0xFFA2C9FE),
+    onPrimary = Color(0xFF00325B),
+    primaryContainer = Color(0xFF1D4875),
+    onPrimaryContainer = Color(0xFFD2E4FF),
+    secondary = Color(0xFFBBC7DB),
+    onSecondary = Color(0xFF263141),
+    secondaryContainer = Color(0xFF3C4858),
+    onSecondaryContainer = Color(0xFFD7E3F8),
+    tertiary = Color(0xFFD8BDE4),
+    onTertiary = Color(0xFF3C2947),
+    tertiaryContainer = Color(0xFF533F5F),
+    onTertiaryContainer = Color(0xFFF4D9FF),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+    background = Color(0xFF111418),
+    onBackground = Color(0xFFE1E2E8),
+    surface = Color(0xFF111418),
+    onSurface = Color(0xFFE1E2E8),
+    surfaceVariant = Color(0xFF43474E),
+    onSurfaceVariant = Color(0xFFC3C6CF),
+    surfaceDim = Color(0xFF111418),
+    surfaceBright = Color(0xFF37393E),
+    surfaceContainerLowest = Color(0xFF0B0E13),
+    surfaceContainerLow = Color(0xFF191C20),
+    surfaceContainer = Color(0xFF1D2024),
+    surfaceContainerHigh = Color(0xFF272A2F),
+    surfaceContainerHighest = Color(0xFF32353A),
+    surfaceTint = Color(0xFFA2C9FE),
+    inverseSurface = Color(0xFFE1E2E8),
+    inverseOnSurface = Color(0xFF2E3035),
+    inversePrimary = Color(0xFF38608F),
+    outline = Color(0xFF8D9199),
+    outlineVariant = Color(0xFF43474E),
+    scrim = Color(0xFF000000),
+    primaryFixed = Color(0xFFD2E4FF),
+    primaryFixedDim = Color(0xFFA2C9FE),
+    onPrimaryFixed = Color(0xFF001C38),
+    onPrimaryFixedVariant = Color(0xFF1D4875),
+    secondaryFixed = Color(0xFFD7E3F8),
+    secondaryFixedDim = Color(0xFFBBC7DB),
+    onSecondaryFixed = Color(0xFF101C2B),
+    onSecondaryFixedVariant = Color(0xFF3C4858),
+    tertiaryFixed = Color(0xFFF4D9FF),
+    tertiaryFixedDim = Color(0xFFD8BDE4),
+    onTertiaryFixed = Color(0xFF261431),
+    onTertiaryFixedVariant = Color(0xFF533F5F),
+)
 
-val primaryLightHighContrast = Color(0xFF002D54)
-val onPrimaryLightHighContrast = Color(0xFFFFFFFF)
-val primaryContainerLightHighContrast = Color(0xFF214B78)
-val onPrimaryContainerLightHighContrast = Color(0xFFFFFFFF)
-val secondaryLightHighContrast = Color(0xFF212D3C)
-val onSecondaryLightHighContrast = Color(0xFFFFFFFF)
-val secondaryContainerLightHighContrast = Color(0xFF3E4A5A)
-val onSecondaryContainerLightHighContrast = Color(0xFFFFFFFF)
-val tertiaryLightHighContrast = Color(0xFF382542)
-val onTertiaryLightHighContrast = Color(0xFFFFFFFF)
-val tertiaryContainerLightHighContrast = Color(0xFF564161)
-val onTertiaryContainerLightHighContrast = Color(0xFFFFFFFF)
-val errorLightHighContrast = Color(0xFF600004)
-val onErrorLightHighContrast = Color(0xFFFFFFFF)
-val errorContainerLightHighContrast = Color(0xFF98000A)
-val onErrorContainerLightHighContrast = Color(0xFFFFFFFF)
-val backgroundLightHighContrast = Color(0xFFF8F9FF)
-val onBackgroundLightHighContrast = Color(0xFF191C20)
-val surfaceLightHighContrast = Color(0xFFF8F9FF)
-val onSurfaceLightHighContrast = Color(0xFF000000)
-val surfaceVariantLightHighContrast = Color(0xFFDFE2EB)
-val onSurfaceVariantLightHighContrast = Color(0xFF000000)
-val outlineLightHighContrast = Color(0xFF282C33)
-val outlineVariantLightHighContrast = Color(0xFF454951)
-val scrimLightHighContrast = Color(0xFF000000)
-val inverseSurfaceLightHighContrast = Color(0xFF2E3035)
-val inverseOnSurfaceLightHighContrast = Color(0xFFFFFFFF)
-val inversePrimaryLightHighContrast = Color(0xFFA3C9FE)
-val surfaceDimLightHighContrast = Color(0xFFB7B8BF)
-val surfaceBrightLightHighContrast = Color(0xFFF8F9FF)
-val surfaceContainerLowestLightHighContrast = Color(0xFFFFFFFF)
-val surfaceContainerLowLightHighContrast = Color(0xFFEFF0F7)
-val surfaceContainerLightHighContrast = Color(0xFFE1E2E8)
-val surfaceContainerHighLightHighContrast = Color(0xFFD3D4DA)
-val surfaceContainerHighestLightHighContrast = Color(0xFFC5C6CC)
+val successLight = Color(0xFF426834)
+val onSuccessLight = Color(0xFFFFFFFF)
+val successContainerLight = Color(0xFFC3EFAD)
+val onSuccessContainerLight = Color(0xFF2B4F1E)
+val warningLight = Color(0xFF865319)
+val onWarningLight = Color(0xFFFFFFFF)
+val warningContainerLight = Color(0xFFFFDCBE)
+val onWarningContainerLight = Color(0xFF6A3C01)
+val infoLight = Color(0xFF0B6780)
+val onInfoLight = Color(0xFFFFFFFF)
+val infoContainerLight = Color(0xFFBAEAFF)
+val onInfoContainerLight = Color(0xFF004D62)
 
-val primaryDark = Color(0xFFA3C9FE)
-val onPrimaryDark = Color(0xFF00315B)
-val primaryContainerDark = Color(0xFF1E4876)
-val onPrimaryContainerDark = Color(0xFFD3E4FF)
-val secondaryDark = Color(0xFFBBC7DB)
-val onSecondaryDark = Color(0xFF263141)
-val secondaryContainerDark = Color(0xFF3C4758)
-val onSecondaryContainerDark = Color(0xFFD7E3F8)
-val tertiaryDark = Color(0xFFD8BDE3)
-val onTertiaryDark = Color(0xFF3C2947)
-val tertiaryContainerDark = Color(0xFF533F5E)
-val onTertiaryContainerDark = Color(0xFFF5D9FF)
-val errorDark = Color(0xFFFFB4AB)
-val onErrorDark = Color(0xFF690005)
-val errorContainerDark = Color(0xFF93000A)
-val onErrorContainerDark = Color(0xFFFFDAD6)
-val backgroundDark = Color(0xFF111418)
-val onBackgroundDark = Color(0xFFE1E2E8)
-val surfaceDark = Color(0xFF111418)
-val onSurfaceDark = Color(0xFFE1E2E8)
-val surfaceVariantDark = Color(0xFF43474E)
-val onSurfaceVariantDark = Color(0xFFC3C6CF)
-val outlineDark = Color(0xFF8D9199)
-val outlineVariantDark = Color(0xFF43474E)
-val scrimDark = Color(0xFF000000)
-val inverseSurfaceDark = Color(0xFFE1E2E8)
-val inverseOnSurfaceDark = Color(0xFF2E3035)
-val inversePrimaryDark = Color(0xFF39608F)
-val surfaceDimDark = Color(0xFF111418)
-val surfaceBrightDark = Color(0xFF37393E)
-val surfaceContainerLowestDark = Color(0xFF0C0E13)
-val surfaceContainerLowDark = Color(0xFF191C20)
-val surfaceContainerDark = Color(0xFF1D2024)
-val surfaceContainerHighDark = Color(0xFF272A2F)
-val surfaceContainerHighestDark = Color(0xFF32353A)
+val successDark = Color(0xFFA7D293)
+val onSuccessDark = Color(0xFF143809)
+val successContainerDark = Color(0xFF2B4F1E)
+val onSuccessContainerDark = Color(0xFFC3EFAD)
+val warningDark = Color(0xFFFDB975)
+val onWarningDark = Color(0xFF4A2800)
+val warningContainerDark = Color(0xFF6A3C01)
+val onWarningContainerDark = Color(0xFFFFDCBE)
+val infoDark = Color(0xFF89D0ED)
+val onInfoDark = Color(0xFF003544)
+val infoContainerDark = Color(0xFF004D62)
+val onInfoContainerDark = Color(0xFFBAEAFF)
 
-val primaryDarkMediumContrast = Color(0xFFC8DEFF)
-val onPrimaryDarkMediumContrast = Color(0xFF002649)
-val primaryContainerDarkMediumContrast = Color(0xFF6D93C5)
-val onPrimaryContainerDarkMediumContrast = Color(0xFF000000)
-val secondaryDarkMediumContrast = Color(0xFFD1DDF2)
-val onSecondaryDarkMediumContrast = Color(0xFF1B2635)
-val secondaryContainerDarkMediumContrast = Color(0xFF8691A4)
-val onSecondaryContainerDarkMediumContrast = Color(0xFF000000)
-val tertiaryDarkMediumContrast = Color(0xFFEFD3FA)
-val onTertiaryDarkMediumContrast = Color(0xFF311E3B)
-val tertiaryContainerDarkMediumContrast = Color(0xFFA188AC)
-val onTertiaryContainerDarkMediumContrast = Color(0xFF000000)
-val errorDarkMediumContrast = Color(0xFFFFD2CC)
-val onErrorDarkMediumContrast = Color(0xFF540003)
-val errorContainerDarkMediumContrast = Color(0xFFFF5449)
-val onErrorContainerDarkMediumContrast = Color(0xFF000000)
-val backgroundDarkMediumContrast = Color(0xFF111418)
-val onBackgroundDarkMediumContrast = Color(0xFFE1E2E8)
-val surfaceDarkMediumContrast = Color(0xFF111418)
-val onSurfaceDarkMediumContrast = Color(0xFFFFFFFF)
-val surfaceVariantDarkMediumContrast = Color(0xFF43474E)
-val onSurfaceVariantDarkMediumContrast = Color(0xFFD9DCE5)
-val outlineDarkMediumContrast = Color(0xFFAEB2BA)
-val outlineVariantDarkMediumContrast = Color(0xFF8D9099)
-val scrimDarkMediumContrast = Color(0xFF000000)
-val inverseSurfaceDarkMediumContrast = Color(0xFFE1E2E8)
-val inverseOnSurfaceDarkMediumContrast = Color(0xFF272A2F)
-val inversePrimaryDarkMediumContrast = Color(0xFF1F4977)
-val surfaceDimDarkMediumContrast = Color(0xFF111418)
-val surfaceBrightDarkMediumContrast = Color(0xFF42444A)
-val surfaceContainerLowestDarkMediumContrast = Color(0xFF05070B)
-val surfaceContainerLowDarkMediumContrast = Color(0xFF1B1E22)
-val surfaceContainerDarkMediumContrast = Color(0xFF25282D)
-val surfaceContainerHighDarkMediumContrast = Color(0xFF303338)
-val surfaceContainerHighestDarkMediumContrast = Color(0xFF3B3E43)
+class ExtendedColorScheme(
+    val materialColorScheme: ColorScheme,
+    val info: Color,
+    val onInfo: Color,
+    val infoContainer: Color,
+    val onInfoContainer: Color,
+    val success: Color,
+    val onSuccess: Color,
+    val successContainer: Color,
+    val onSuccessContainer: Color,
+    val warning: Color,
+    val onWarning: Color,
+    val warningContainer: Color,
+    val onWarningContainer: Color,
+) {
+    val primary: Color = materialColorScheme.primary
+    val onPrimary: Color = materialColorScheme.onPrimary
+    val primaryContainer: Color = materialColorScheme.primaryContainer
+    val onPrimaryContainer: Color = materialColorScheme.onPrimaryContainer
+    val inversePrimary: Color = materialColorScheme.inversePrimary
+    val secondary: Color = materialColorScheme.secondary
+    val onSecondary: Color = materialColorScheme.onSecondary
+    val secondaryContainer: Color = materialColorScheme.secondaryContainer
+    val onSecondaryContainer: Color = materialColorScheme.onSecondaryContainer
+    val tertiary: Color = materialColorScheme.tertiary
+    val onTertiary: Color = materialColorScheme.onTertiary
+    val tertiaryContainer: Color = materialColorScheme.tertiaryContainer
+    val onTertiaryContainer: Color = materialColorScheme.tertiaryContainer
+    val background: Color = materialColorScheme.background
+    val onBackground: Color = materialColorScheme.onBackground
+    val surface: Color = materialColorScheme.surface
+    val onSurface: Color = materialColorScheme.onSurface
+    val surfaceVariant: Color = materialColorScheme.surfaceVariant
+    val onSurfaceVariant: Color = materialColorScheme.onSurfaceVariant
+    val surfaceTint: Color = materialColorScheme.surfaceTint
+    val inverseSurface: Color = materialColorScheme.inverseSurface
+    val inverseOnSurface: Color = materialColorScheme.inverseOnSurface
+    val error: Color = materialColorScheme.error
+    val onError: Color = materialColorScheme.onError
+    val errorContainer: Color = materialColorScheme.errorContainer
+    val onErrorContainer: Color = materialColorScheme.onErrorContainer
+    val outline: Color = materialColorScheme.outline
+    val outlineVariant: Color = materialColorScheme.outlineVariant
+    val scrim: Color = materialColorScheme.scrim
+    val surfaceBright: Color = materialColorScheme.surfaceBright
+    val surfaceDim: Color = materialColorScheme.surfaceDim
+    val surfaceContainer: Color = materialColorScheme.surfaceContainer
+    val surfaceContainerHigh: Color = materialColorScheme.surfaceContainerHigh
+    val surfaceContainerHighest: Color = materialColorScheme.surfaceContainerHighest
+    val surfaceContainerLow: Color = materialColorScheme.surfaceContainerLow
+    val surfaceContainerLowest: Color = materialColorScheme.surfaceContainerHighest
+    val primaryFixed: Color = materialColorScheme.primaryFixed
+    val primaryFixedDim: Color = materialColorScheme.primaryFixedDim
+    val onPrimaryFixed: Color = materialColorScheme.onPrimaryFixed
+    val onPrimaryFixedVariant: Color = materialColorScheme.onPrimaryFixedVariant
+    val secondaryFixed: Color = materialColorScheme.secondaryFixed
+    val secondaryFixedDim: Color = materialColorScheme.secondaryFixedDim
+    val onSecondaryFixed: Color = materialColorScheme.onSecondaryFixedVariant
+    val onSecondaryFixedVariant: Color = materialColorScheme.onSecondaryFixedVariant
+    val tertiaryFixed: Color = materialColorScheme.tertiaryFixed
+    val tertiaryFixedDim: Color = materialColorScheme.tertiaryFixedDim
+    val onTertiaryFixed: Color = materialColorScheme.onTertiaryFixed
+    val onTertiaryFixedVariant: Color = materialColorScheme.onTertiaryFixedVariant
+}
 
-val primaryDarkHighContrast = Color(0xFFE9F0FF)
-val onPrimaryDarkHighContrast = Color(0xFF000000)
-val primaryContainerDarkHighContrast = Color(0xFF9FC5FA)
-val onPrimaryContainerDarkHighContrast = Color(0xFF000C1C)
-val secondaryDarkHighContrast = Color(0xFFE9F0FF)
-val onSecondaryDarkHighContrast = Color(0xFF000000)
-val secondaryContainerDarkHighContrast = Color(0xFFB8C3D7)
-val onSecondaryContainerDarkHighContrast = Color(0xFF020C1A)
-val tertiaryDarkHighContrast = Color(0xFFFCEBFF)
-val onTertiaryDarkHighContrast = Color(0xFF000000)
-val tertiaryContainerDarkHighContrast = Color(0xFFD4B9DF)
-val onTertiaryContainerDarkHighContrast = Color(0xFF14041F)
-val errorDarkHighContrast = Color(0xFFFFECE9)
-val onErrorDarkHighContrast = Color(0xFF000000)
-val errorContainerDarkHighContrast = Color(0xFFFFAEA4)
-val onErrorContainerDarkHighContrast = Color(0xFF220001)
-val backgroundDarkHighContrast = Color(0xFF111418)
-val onBackgroundDarkHighContrast = Color(0xFFE1E2E8)
-val surfaceDarkHighContrast = Color(0xFF111418)
-val onSurfaceDarkHighContrast = Color(0xFFFFFFFF)
-val surfaceVariantDarkHighContrast = Color(0xFF43474E)
-val onSurfaceVariantDarkHighContrast = Color(0xFFFFFFFF)
-val outlineDarkHighContrast = Color(0xFFEDF0F9)
-val outlineVariantDarkHighContrast = Color(0xFFBFC2CB)
-val scrimDarkHighContrast = Color(0xFF000000)
-val inverseSurfaceDarkHighContrast = Color(0xFFE1E2E8)
-val inverseOnSurfaceDarkHighContrast = Color(0xFF000000)
-val inversePrimaryDarkHighContrast = Color(0xFF1F4977)
-val surfaceDimDarkHighContrast = Color(0xFF111418)
-val surfaceBrightDarkHighContrast = Color(0xFF4E5055)
-val surfaceContainerLowestDarkHighContrast = Color(0xFF000000)
-val surfaceContainerLowDarkHighContrast = Color(0xFF1D2024)
-val surfaceContainerDarkHighContrast = Color(0xFF2E3035)
-val surfaceContainerHighDarkHighContrast = Color(0xFF393B40)
-val surfaceContainerHighestDarkHighContrast = Color(0xFF44474C)
+class Palette(
+    val l0: Color = Color.Unspecified,
+    val l5: Color = Color.Unspecified,
+    val l10: Color = Color.Unspecified,
+    val l15: Color = Color.Unspecified,
+    val l20: Color = Color.Unspecified,
+    val l25: Color = Color.Unspecified,
+    val l30: Color = Color.Unspecified,
+    val l35: Color = Color.Unspecified,
+    val l40: Color = Color.Unspecified,
+    val l50: Color = Color.Unspecified,
+    val l60: Color = Color.Unspecified,
+    val l70: Color = Color.Unspecified,
+    val l80: Color = Color.Unspecified,
+    val l90: Color = Color.Unspecified,
+    val l95: Color = Color.Unspecified,
+    val l98: Color = Color.Unspecified,
+    val l99: Color = Color.Unspecified,
+    val l100: Color = Color.Unspecified,
+)
+
+class Palettes(
+    val primary: Palette = Palette(),
+    val secondary: Palette = Palette(),
+    val tertiary: Palette = Palette(),
+    val neutral: Palette = Palette(),
+    val neutralVariant: Palette = Palette(),
+    val error: Palette = Palette(),
+    val success: Palette = Palette(),
+    val info: Palette = Palette(),
+    val warning: Palette = Palette(),
+)
+
+//  [0, 5, 10, 15, 20, 25, 30, 35, 40, 50, 60, 70, 80, 90, 95, 98, 99, 100];
+
+private const val DEFAULT_SOURCE_COLOR_ARGB = 0xFF5279A9
+private const val DEFAULT_CONTRAST_LEVEL = 0.0
+
+object ColorSchemes {
+    @Composable
+    private fun rememberDynamicColorScheme(
+        sourceColor: Color = Color(DEFAULT_SOURCE_COLOR_ARGB),
+        variant: Variant = Variant.CONTENT,
+        isDark: Boolean = false,
+    ) = remember { getDynamicScheme(sourceColor, variant, isDark) }
+
+    @Composable
+    fun rememberColorScheme(
+        sourceColor: Color = Color(DEFAULT_SOURCE_COLOR_ARGB),
+        isDark: Boolean = false,
+    ): ExtendedColorScheme {
+        val dynamicScheme = rememberDynamicColorScheme(sourceColor = sourceColor, isDark = isDark)
+
+        return remember(isDark) {
+            getColorScheme(
+                isDark,
+                dynamicScheme = dynamicScheme,
+            )
+        }
+    }
+
+    @Composable
+    fun rememberPalettes(
+        sourceColor: Color = Color(DEFAULT_SOURCE_COLOR_ARGB),
+        isDark: Boolean = false,
+    ): Palettes {
+        val dynamicScheme = rememberDynamicColorScheme(sourceColor = sourceColor, isDark = isDark)
+
+        return remember(sourceColor, isDark) {
+            generatePalettes(scheme = dynamicScheme)
+        }
+    }
 
 
+    fun generatePalettes(scheme: ExtendedDynamicScheme): Palettes {
+        return Palettes(
+            primary = generatePalette(scheme.primaryPalette),
+            secondary = generatePalette(scheme.secondaryPalette),
+            tertiary = generatePalette(scheme.tertiaryPalette),
+            neutral = generatePalette(scheme.neutralPalette),
+            neutralVariant = generatePalette(scheme.neutralPalette),
+            error = generatePalette(scheme.errorPalette),
+            success = generatePalette(scheme.successPalette),
+            info = generatePalette(scheme.infoPalette),
+            warning = generatePalette(scheme.warningPalette),
+        )
+    }
 
+    private fun generatePalette(tonalPalette: TonalPalette): Palette {
+        return Palette(
+            l0 = Color(tonalPalette.tone(0)),
+            l5 = Color(tonalPalette.tone(5)),
+            l10 = Color(tonalPalette.tone(10)),
+            l15 = Color(tonalPalette.tone(15)),
+            l20 = Color(tonalPalette.tone(20)),
+            l25 = Color(tonalPalette.tone(25)),
+            l30 = Color(tonalPalette.tone(30)),
+            l35 = Color(tonalPalette.tone(35)),
+            l40 = Color(tonalPalette.tone(40)),
+            l50 = Color(tonalPalette.tone(50)),
+            l60 = Color(tonalPalette.tone(60)),
+            l70 = Color(tonalPalette.tone(70)),
+            l80 = Color(tonalPalette.tone(80)),
+            l90 = Color(tonalPalette.tone(90)),
+            l95 = Color(tonalPalette.tone(95)),
+            l98 = Color(tonalPalette.tone(98)),
+            l99 = Color(tonalPalette.tone(99)),
+            l100 = Color(tonalPalette.tone(100))
+        )
+    }
 
+    fun getDynamicScheme(
+        sourceColor: Color = Color(DEFAULT_SOURCE_COLOR_ARGB),
+        variant: Variant = Variant.CONTENT,
+        isDark: Boolean = false,
+    ): ExtendedDynamicScheme {
+        val sourceColorHtc = Hct.fromInt(sourceColor.toArgb())
 
+        return when (variant) {
+            Variant.MONOCHROME -> SchemeMonochrome(
+                sourceColorHct = sourceColorHtc,
+                isDark = isDark,
+                contrastLevel = DEFAULT_CONTRAST_LEVEL,
+            )
 
+            Variant.NEUTRAL -> SchemeNeutral(
+                sourceColorHct = sourceColorHtc,
+                isDark = isDark,
+                contrastLevel = DEFAULT_CONTRAST_LEVEL,
+            )
 
+            Variant.TONAL_SPOT -> SchemeNeutral(
+                sourceColorHct = sourceColorHtc,
+                isDark = isDark,
+                contrastLevel = DEFAULT_CONTRAST_LEVEL,
+            )
+
+            Variant.VIBRANT -> SchemeNeutral(
+                sourceColorHct = sourceColorHtc,
+                isDark = isDark,
+                contrastLevel = DEFAULT_CONTRAST_LEVEL,
+            )
+
+            Variant.EXPRESSIVE -> SchemeExpressive(
+                sourceColorHct = sourceColorHtc,
+                isDark = isDark,
+                contrastLevel = DEFAULT_CONTRAST_LEVEL,
+            )
+
+            Variant.FIDELITY -> SchemeFidelity(
+                sourceColorHct = sourceColorHtc,
+                isDark = isDark,
+                contrastLevel = DEFAULT_CONTRAST_LEVEL,
+            )
+
+            Variant.CONTENT -> SchemeContent(
+                sourceColorHct = sourceColorHtc,
+                isDark = isDark,
+                contrastLevel = DEFAULT_CONTRAST_LEVEL,
+            )
+
+            Variant.RAINBOW -> SchemeRainbow(
+                sourceColorHct = sourceColorHtc,
+                isDark = isDark,
+                contrastLevel = DEFAULT_CONTRAST_LEVEL,
+            )
+
+            Variant.FRUIT_SALAD -> SchemeFruitSalad(
+                sourceColorHct = sourceColorHtc,
+                isDark = isDark,
+                contrastLevel = DEFAULT_CONTRAST_LEVEL,
+            )
+
+            Variant.CMF -> SchemeCmf(
+                sourceColorHct = sourceColorHtc,
+                isDark = isDark,
+                contrastLevel = DEFAULT_CONTRAST_LEVEL,
+            )
+
+        }
+    }
+
+    fun getColorScheme(
+        isDark: Boolean = false,
+        dynamicScheme: ExtendedDynamicScheme = getDynamicScheme(isDark = isDark),
+    ): ExtendedColorScheme {
+        return ExtendedColorScheme(
+            materialColorScheme = generateMaterialScheme(dynamicScheme),
+            info = Color(dynamicScheme.info),
+            onInfo = Color(dynamicScheme.onInfo),
+            infoContainer = Color(dynamicScheme.onInfoContainer),
+            onInfoContainer = Color(dynamicScheme.onInfoContainer),
+            warning = Color(dynamicScheme.warning),
+            onWarning = Color(dynamicScheme.onWarning),
+            warningContainer = Color(dynamicScheme.warningContainer),
+            onWarningContainer = Color(dynamicScheme.onWarningContainer),
+            success = Color(dynamicScheme.success),
+            onSuccess = Color(dynamicScheme.onSuccess),
+            successContainer = Color(dynamicScheme.onSuccessContainer),
+            onSuccessContainer = Color(dynamicScheme.onSuccessContainer),
+        )
+
+        /*return if (!isDark) ExtendedColorScheme(
+            materialColorScheme = lightColorScheme,
+            success = successLight,
+            onSuccess = onSuccessLight,
+            successContainer = successContainerLight,
+            onSuccessContainer = onSuccessContainerLight,
+            info = infoLight,
+            onInfo = onInfoLight,
+            infoContainer = infoContainerLight,
+            onInfoContainer = onInfoContainerLight,
+            warning = warningLight,
+            onWarning = onWarningLight,
+            warningContainer = onWarningContainerLight,
+            onWarningContainer = onWarningContainerLight,
+        ) else ExtendedColorScheme(
+            materialColorScheme = darkColorScheme,
+            success = successDark,
+            onSuccess = onSuccessDark,
+            successContainer = successContainerDark,
+            onSuccessContainer = onSuccessContainerDark,
+            info = infoDark,
+            onInfo = onInfoDark,
+            infoContainer = infoContainerDark,
+            onInfoContainer = onInfoContainerDark,
+            warning = warningDark,
+            onWarning = onWarningDark,
+            warningContainer = onWarningContainerDark,
+            onWarningContainer = onWarningContainerDark,
+        )*/
+    }
+
+    private fun generateMaterialScheme(scheme: ExtendedDynamicScheme): ColorScheme {
+        return ColorScheme(
+            primary = Color(scheme.primary),
+            onPrimary = Color(scheme.onPrimary),
+            primaryContainer = Color(scheme.primaryContainer),
+            onPrimaryContainer = Color(scheme.onPrimaryContainer),
+            secondary = Color(scheme.secondary),
+            onSecondary = Color(scheme.onSecondary),
+            secondaryContainer = Color(scheme.secondaryContainer),
+            onSecondaryContainer = Color(scheme.onSecondaryContainer),
+            tertiary = Color(scheme.tertiary),
+            onTertiary = Color(scheme.onTertiary),
+            tertiaryContainer = Color(scheme.tertiaryContainer),
+            onTertiaryContainer = Color(scheme.onTertiaryContainer),
+            error = Color(scheme.error),
+            onError = Color(scheme.onError),
+            errorContainer = Color(scheme.errorContainer),
+            onErrorContainer = Color(scheme.onErrorContainer),
+            background = Color(scheme.background),
+            onBackground = Color(scheme.onBackground),
+            surface = Color(scheme.surface),
+            onSurface = Color(scheme.onSurface),
+            surfaceVariant = Color(scheme.surfaceVariant),
+            onSurfaceVariant = Color(scheme.onSurfaceVariant),
+            surfaceDim = Color(scheme.surfaceDim),
+            surfaceBright = Color(scheme.surfaceBright),
+            surfaceContainerLowest = Color(scheme.surfaceContainerLowest),
+            surfaceContainerLow = Color(scheme.surfaceContainerLow),
+            surfaceContainer = Color(scheme.surfaceContainer),
+            surfaceContainerHigh = Color(scheme.surfaceContainerHigh),
+            surfaceContainerHighest = Color(scheme.surfaceContainerHighest),
+            surfaceTint = Color(scheme.surfaceTint),
+            inverseSurface = Color(scheme.inverseSurface),
+            inverseOnSurface = Color(scheme.inverseOnSurface),
+            inversePrimary = Color(scheme.inversePrimary),
+            outline = Color(scheme.outline),
+            outlineVariant = Color(scheme.outlineVariant),
+            scrim = Color(scheme.scrim),
+            primaryFixed = Color(scheme.primaryFixed),
+            primaryFixedDim = Color(scheme.primaryFixed),
+            onPrimaryFixed = Color(scheme.onPrimaryFixed),
+            onPrimaryFixedVariant = Color(scheme.onPrimaryFixedVariant),
+            secondaryFixed = Color(scheme.secondaryFixed),
+            secondaryFixedDim = Color(scheme.secondaryFixed),
+            onSecondaryFixed = Color(scheme.onSecondaryFixedVariant),
+            onSecondaryFixedVariant = Color(scheme.onSecondaryFixedVariant),
+            tertiaryFixed = Color(scheme.tertiaryFixed),
+            tertiaryFixedDim = Color(scheme.tertiaryFixedDim),
+            onTertiaryFixed = Color(scheme.onTertiaryFixed),
+            onTertiaryFixedVariant = Color(scheme.onTertiaryFixedVariant),
+        )
+    }
+}

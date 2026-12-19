@@ -1,5 +1,0 @@
-package dev.timray.messager.data.dtos.conversations
-
-import dev.timray.messager.data.contracts.conversations.CreateConversationEndpointResponseModel
-
-typealias CreateConversationResponseDto = CreateConversationEndpointResponseModel

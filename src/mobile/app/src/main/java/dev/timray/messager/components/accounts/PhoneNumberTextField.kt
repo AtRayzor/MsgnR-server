@@ -25,6 +25,7 @@ val phonNumberRegex = Regex("^\\d{0,10}")
 
 @Composable
 fun PhoneNumberTextField(
+    modifier: Modifier = Modifier,
     label: String? = null,
     value: String? = null,
     onChange: (String) -> Unit = { },
@@ -37,6 +38,7 @@ fun PhoneNumberTextField(
     var currentText by remember { mutableStateOf("") }
 
     OutlinedTextField(
+        modifier = modifier,
         value = TextFieldValue(value ?: "", selection),
         label = { Text(label ?: "") },
         onValueChange = {

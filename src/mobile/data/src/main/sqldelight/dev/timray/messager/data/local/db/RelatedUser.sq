@@ -1,0 +1,112 @@
+import kotlin.Boolean;
+
+CREATE TABLE RelatedUser (
+    id TEXT PRIMARY KEY,
+    resourceId TEXT NOT NULL,
+    userId TEXT NOT NULL,
+    accountResourceId TEXT NOT NULL,
+    addressBookId TEXT NOT NULL,
+    displayName TEXT NOT NULL,
+    givenName TEXT NOT NULL,
+    familyName TEXT NOT NULL,
+    email TEXT NOT NULL,
+    fallbackColor TEXT  NOT NULL,
+    phoneNumber TEXT,
+    isContact INTEGER AS Boolean NOT NULL,
+    editeAt INTEGER,
+    createdAt INTEGER NOT NULL,
+    updatedAt INTEGER,
+    deletedAt INTEGER,
+    UNIQUE (resourceId),
+    FOREIGN KEY (userId) REFERENCES User(id)
+);
+
+upsert:
+INSERT OR IGNORE INTO RelatedUser(
+    id,
+    resourceId,
+    userId,
+    accountResourceId,
+    addressBookId,
+    displayName,
+    givenName,
+    familyName,
+    email,
+    fallbackColor,
+    phoneNumber,
+    createdAt,
+    isContact
+) VALUES ?
+    ON CONFLICT(resourceId) DO UPDATE
+        SET givenName = excluded.givenName,
+            familyName = excluded.familyName,
+            displayName = excluded.displayName,
+            email = excluded.email,
+            phoneNumber = excluded.phoneNumber,
+            fallbackColor = excluded.fallbackColor,
+            isContact = excluded.isContact,
+            updatedAt = (SELECT unixepoch('now') * 1000);
+
+softDelete:
+    UPDATE RelatedUser SET deletedAt = :deletedAt,
+        deletedAt = (SELECT unixepoch('now') * 1000)
+        WHERE resourceId= :remoteId;
+query:
+    SELECT * FROM RelatedUser
+        WHERE id = :id;
+
+queryPrimaryKeyByResourceId:
+    SELECT id FROM RelatedUser
+        WHERE resourceId = :remoteId;
+
+queryContactsByUser:
+    SELECT DISTINCT rel.*, i.*, c.id AS conversationId FROM RelatedUser rel
+        LEFT JOIN MemberJunction mj ON mj.memberId = rel.resourceId
+        LEFT JOIN Conversation c ON c.id = mj.conversationId AND c.type = 0
+        LEFT JOIN Image i ON i.contactId = rel.id
+        WHERE rel.isContact > 0 AND rel.userId = :userId
+        ORDER BY displayName;
+
+
+contactsSearchQuery:
+    SELECT DISTINCT rel.*, i.*, c.id AS conversationId FROM RelatedUser rel
+        LEFT JOIN MemberJunction mj ON mj.memberId = rel.resourceId
+        LEFT JOIN Conversation c ON c.id = mj.conversationId AND c.type = 0
+        LEFT JOIN Image i ON i.contactId = rel.id
+        WHERE rel.isContact > 0 AND rel.userId = :userId
+            AND (TRIM(:q) = ''
+                OR ('Email' IN :types AND LOWER(TRIM(rel.email)) LIKE LOWER(TRIM(:emailQuery)))
+                OR ('Phone' IN :types  AND LOWER(rel.phoneNumber) LIKE LOWER(TRIM(:phoneQuery)))
+                OR 'Name' IN :types
+                    AND (
+                        LOWER(rel.givenName) LIKE LOWER(TRIM(:nameQuery))
+                        OR LOWER(rel.familyName) LIKE LOWER(TRIM(:nameQuery))
+                    )
+                )
+        ORDER BY displayName;
+
+
+queryExistsByContactResourceId:
+    SELECT 1 FROM RelatedUser
+        WHERE isContact > 0 AND userId = :userId AND resourceId = :contactResourcedId
+        ORDER BY displayName;
+
+
+queryByContactResourceId:
+    SELECT c.*, i.* FROM RelatedUser c
+        LEFT JOIN Image i ON i.contactId = c.id
+        WHERE c.userId = :userId AND c.resourceId = :userResourceId
+        ORDER BY c.displayName;
+
+queryByUserResourceId:
+    SELECT c.*, i.* FROM RelatedUser c
+        JOIN User u ON  c.userId = u.id
+        LEFT JOIN Image i ON i.contactId = c.id
+        WHERE u.resourceId = :userResourceId
+        ORDER BY c.displayName;
+
+queryGroupConversationIds:
+    SELECT mj.* FROM RelatedUser rel
+    JOIN MemberJunction mj ON mj.memberId = rel.resourceId
+    JOIN Conversation c ON c.id = mj.conversationId
+    WHERE rel.userId = :userId AND c.type = 1 AND rel.id IN :ids;

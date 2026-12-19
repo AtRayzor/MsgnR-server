@@ -13,93 +13,110 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import dev.timray.messager.app.LocalNavigator
-import dev.timray.messager.app.currentOrThrow
-import dev.timray.messager.model.chats.AppScreensViewModel
-import dev.timray.messager.model.chats.NewGroupChatViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.EntryProviderScope
+import dev.timray.messager.navigation.ChatScreensKey
+import dev.timray.messager.navigation.ChatsGroupKey
+import dev.timray.messager.navigation.DestinationNavKey
+import dev.timray.messager.navigation.localViewModel
+import dev.timray.messager.navigation.sharedViewModel
+import dev.timray.messager.screens.ScreenView
+import dev.timray.messager.screens.chats.model.ChatsNavGroupViewModel
+import dev.timray.messager.screens.chats.model.NewGroupChatIntent
+import dev.timray.messager.screens.chats.model.NewGroupChatViewModel
+import dev.timray.messager.screens.chats.model.getContacts
 import dev.timray.messager.ui.theme.LocalColorScheme
 import dev.timray.messager.ui.theme.LocalTypography
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoSet
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
 
-@Composable
-fun NewGroupChat() {
-    val appScreensViewModel =
-        hiltViewModel<AppScreensViewModel, AppScreensViewModel.Factory> { factory ->
-            factory.create()
-        }
-    val appScreensState by appScreensViewModel.state.collectAsState()
-    val viewModel = hiltViewModel<
-            NewGroupChatViewModel,
-            NewGroupChatViewModel.Factory
-            > { factory -> factory.create() }
-    val state by viewModel.state.collectAsState()
-    val navigator = LocalNavigator.currentOrThrow
+@Inject
+@ContributesIntoSet(AppScope::class, binding = binding<ScreenView<ChatsGroupKey>>())
+class NewGroupChatView : ScreenView<ChatsGroupKey> {
+    override val entryProvider: EntryProviderScope<DestinationNavKey<ChatsGroupKey>>.() -> Unit = {
+        entry<ChatScreensKey.NewGroupChat> { key ->
+            val viewModel = localViewModel<ChatsGroupKey, NewGroupChatViewModel>(key)
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            val groupViewModel = sharedViewModel<ChatsNavGroupViewModel>(key.groupKey)
+            val contacts = groupViewModel.getContacts()
 
-    Column(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Box {
-            OutlinedTextField(
-                label = { Text("Group name") },
-                value = state.groupName,
-                onValueChange = {
-                    viewModel.updatedGroupName(it)
-                },
-                isError = state.hasGroupNameError,
-                supportingText = {
-                    if (state.hasGroupNameError) {
-                        Text(state.errorMessage!!)
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Box {
+                    OutlinedTextField(
+                        label = { Text("Group name") },
+                        value = state.groupName,
+                        onValueChange = { value ->
+                            viewModel.handle(NewGroupChatIntent.UpdateGroupName(value))
+                        },
+                        isError = state.hasGroupNameError,
+                        supportingText = {
+                            if (state.hasGroupNameError) {
+                                Text(state.errorMessage!!)
+                            }
+                        },
+                    )
+                }
+                HorizontalDivider(color = LocalColorScheme.current.outlineVariant)
+                Box {
+                    Text(
+                        text = "Contacts",
+                        style =
+                            LocalTypography
+                                .current
+                                .titleSmall
+                                .copy(fontWeight = FontWeight.SemiBold),
+                    )
+                }
+                LazyColumn(modifier = Modifier.weight(1f)) {
+                    items(items = contacts, key = { it.id }) { contact ->
+                        ListItem(
+                            modifier =
+                                Modifier.clickable(
+                                    enabled = true,
+                                    onClick = {
+                                        viewModel.handle(
+                                            NewGroupChatIntent.AddOrRemoveMember(contact.id),
+                                        )
+                                    },
+                                ),
+                            leadingContent = {
+                                RadioButton(
+                                    onClick = {
+                                        viewModel.handle(
+                                            NewGroupChatIntent.AddOrRemoveMember(contact.id),
+                                        )
+                                    },
+                                    selected = state.selectedMemberIds.contains(contact.id),
+                                )
+                            },
+                            headlineContent = { Text(contact.displayName) },
+                            supportingContent = { Text(contact.email) },
+                        )
                     }
                 }
-            )
-        }
-        HorizontalDivider(color = LocalColorScheme.current.outlineVariant)
-        Box {
-            Text(
-                text = "Contacts",
-                style =
-                    LocalTypography
-                        .current
-                        .titleSmall
-                        .copy(fontWeight = FontWeight.SemiBold)
-            )
-        }
-        LazyColumn(modifier = Modifier.weight(1f)) {
-            items(items = appScreensState.contacts, key = { it.id }) { contact ->
-                ListItem(
-                    modifier = Modifier.clickable(
-                        enabled = true,
-                        onClick = { viewModel.addOrRemoveMember(contact.id) }
-                    ),
-                    leadingContent = {
-                        RadioButton(
-                            onClick = { viewModel.addOrRemoveMember(contact.id) },
-                            selected = state.selectedMemberIds.contains(contact.id)
-                        )
-                    },
-                    headlineContent = { Text(contact.name) },
-                    supportingContent = { Text(contact.email) },
-                )
-            }
-        }
-        Box(
-            modifier = Modifier
-                .align(Alignment.End)
-                .padding(top = 8.dp)
-        ) {
-            Button(
-                onClick = { viewModel.submit() },
-                enabled = state.isReadyToSubmit
-            ) {
-                Text("Submit")
+                Box(
+                    modifier =
+                        Modifier
+                            .align(Alignment.End)
+                            .padding(top = 8.dp),
+                ) {
+                    Button(
+                        onClick = { viewModel.handle(NewGroupChatIntent.Submit) },
+                        enabled = state.isReadyToSubmit,
+                    ) {
+                        Text("Submit")
+                    }
+                }
             }
         }
     }

@@ -1,0 +1,144 @@
+import dev.timray.messager.services.local.data.dtos.ChatType;
+
+CREATE TABLE Conversation (
+    id TEXT PRIMARY KEY,
+    sharedId TEXT NOT NULL ,
+    groupId TEXT NOT NULL,
+    ownerId TEXT NOT NULL,
+    groupName TEXT,
+    groupFallbackColor TEXT  NOT NULL,
+    type INTEGER AS ChatType NOT NULL,
+    createdAt INTEGER,
+    updatedAt INTEGER,
+    deletedAt INTEGER,
+    resourceCreatedAt INTEGER  NOT NULL,
+    resourceUpdatedAt INTEGER,
+    resourceSoftDeletedAt INTEGER,
+    UNIQUE (sharedId)
+);
+
+upsert:
+    INSERT INTO Conversation(
+        id,
+        sharedId,
+        groupId,
+        ownerId,
+        type,
+        groupName,
+        groupFallbackColor,
+        createdAt,
+        resourceCreatedAt
+    )
+        VALUES ?
+        ON CONFLICT (id) DO UPDATE
+            SET groupName = excluded.groupName,
+                groupFallbackColor = excluded.groupFallbackColor,
+                updatedAt = (SELECT unixepoch('now') * 1000);
+
+
+insertMember:
+    INSERT OR REPLACE INTO MemberJunction (
+        conversationId,
+        memberId,
+        userMemberId
+    )
+    VALUES ?;
+
+softDelete:
+    UPDATE Conversation SET deletedAt = :deletedAt
+        WHERE sharedId = :remoteId;
+
+update:
+    UPDATE Conversation SET
+        groupName = :groupName
+        WHERE sharedId = :remoteId;
+
+
+queryHasExistingPairChat:
+    SELECT 1 FROM Conversation c
+        JOIN  MemberJunction mj0 ON mj0.conversationId = c.id
+        JOIN User u ON  u.resourceId = mj0.userMemberId = u.id
+        JOIN MemberJunction mj ON mj.conversationId = c.id
+        JOIN RelatedUser rel ON  rel.resourceId = mj.memberId
+        WHERE u.id = :userId AND rel.resourceId = :relatedResourceId AND c.type = 0;
+
+ queryConversation:
+    SELECT * FROM Conversation c
+        LEFT JOIN Image i ON i.contactId = c.id
+        WHERE c.id = :id;
+
+ queryByRemoteId:
+    SELECT * FROM Conversation
+        WHERE sharedId = :remoteId;
+
+ queryByMember:
+    SELECT c.*, m.* FROM Conversation c
+        JOIN MemberJunction j ON j.conversationId = c.id
+        LEFT JOIN (SELECT * FROM Message WHERE sentAt = (SELECT Max(sentAt) FROM Message)) m
+            ON m.conversationId = c.id
+        WHERE j.memberId = :memberId AND m.deletedAt IS NOT NULL
+        ORDER BY m.sentAt DESC;
+
+
+ queryConversationByUserId:
+    SELECT DISTINCT
+        c.id,
+        c.groupName,
+        c.groupId,
+        c.groupFallbackColor,
+        m.id AS messageId,
+        m.text AS messageText,
+        m.senderName,
+        m.sentAt,
+        m.editedAt,
+        ri.id AS imageId,
+        ri.url,
+        ri.altText,
+        ri.description,
+        rel.id
+        FROM Conversation c
+        JOIN MemberJunction j ON j.conversationId = c.id
+        JOIN RelatedUser rel ON j.memberId = rel.resourceId
+        LEFT JOIN (SELECT * FROM Message WHERE sentAt = (SELECT Max(sentAt) FROM Message)) m
+            ON m.conversationId = c.id
+        LEFT JOIN Image ri ON ri.memberResourceId = rel.resourceId
+        WHERE rel.userId = :userId AND m.deletedAt IS NULL
+        ORDER BY m.sentAt DESC;
+
+ queryRecent:
+    SELECT c.*, m.text FROM Conversation c
+        JOIN Message m ON m.conversationId = c.id
+        ORDER BY m.sentAt DESC
+        LIMIT :maxCount;
+
+
+  queryRelatedMembers:
+    SELECT DISTINCT
+        rel.resourceId,
+        rel.displayName,
+        i.id AS imageId,
+        i.url,
+        i.altText,
+        i.description
+        FROM Conversation c
+        JOIN MemberJunction mj
+        JOIN RelatedUser rel ON rel.resourceId = mj.memberId
+        LEFT JOIN Image i ON i.memberResourceId = rel.resourceId
+        WHERE c.id = :conversationId;
+
+
+  queryUserMember:
+    SELECT
+        u.resourceId,
+        up.displayName,
+        i.id AS imageId,
+        i.url,
+        i.altText,
+        i.description
+        FROM Conversation c
+        JOIN MemberJunction mj
+        JOIN User u ON u.resourceId = mj.userMemberId
+        JOIN UserProfile up ON up.userId = u.id
+        LEFT JOIN Image i ON i.userResourceId = u.resourceId
+        WHERE c.id = :conversationId
+        LIMIT 1;

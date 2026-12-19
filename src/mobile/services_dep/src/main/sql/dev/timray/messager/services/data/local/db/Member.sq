@@ -1,0 +1,15 @@
+import dev.timray.messager.services.data.local.db.SyncStatus;
+
+CREATE TABLE Member (
+    id TEXT PRIMARY KEY,
+    remoteId TEXT NOT NULL,
+    resourceId TEXT NOT NULL,
+    displayName TEXT NOT NULL,
+    createdAt INTEGER NOT NULL,
+    updatedAt INTEGER,
+    deletedAt INTEGER,
+    lastSyncedAt INTEGER,
+    syncStatus INTEGER AS SyncStatus,
+    UNIQUE (remoteId),
+    UNIQUE (resourceId)
+);

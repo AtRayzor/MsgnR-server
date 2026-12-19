@@ -34,6 +34,7 @@ fun NameTextField(
         value = TextFieldValue(text = value, selection = selection),
         label = { if (label != null) Text(label) },
         singleLine = true,
+        isError = isError,
         onValueChange = {
             val text = if (regex.matches(it.text)) it.text else return@OutlinedTextField
             selection =

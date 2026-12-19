@@ -1,0 +1,56 @@
+import dev.timray.messager.services.local.SyncOperation;
+import dev.timray.messager.services.local.data.SyncEntityType;
+
+CREATE TABLE SyncOutbox (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    entityType TEXT AS SyncEntityType NOT NULL ,
+    operation INTEGER AS SyncOperation NOT NULL ,
+    payload TEXT NOT NULL,
+    changedAt INTEGER NOT NULL,
+    syncedAt INTEGER,
+    retry INTEGER DEFAULT 0
+);
+
+
+insert:
+INSERT OR IGNORE INTO SyncOutbox (
+    entityType,
+    operation,
+    payload,
+    changedAt
+)
+ VALUES ?;
+
+
+ updateSyncedAt:
+ UPDATE OR IGNORE SyncOutbox SET syncedAt = :syncedAt
+    WHERE id = :id;
+
+ updateSyncedAtForAll:
+ UPDATE OR IGNORE SyncOutbox SET syncedAt = :syncedAt
+    WHERE id IN :ids;
+
+updateRetries:
+UPDATE OR IGNORE SyncOutbox SET retry = :retry
+    WHERE id = :id;
+
+queryBatchByEntityType:
+    SELECT * FROM SyncOutbox
+        WHERE entityType = :entityType AND syncedAt IS NULL AND retry < :maxRetries;
+
+
+queryBatch:
+    SELECT * FROM SyncOutbox
+        WHERE syncedAt IS NULL AND retry < :maxRetries;
+
+queryTypesWithChanges:
+    SELECT DISTINCT entityType FROM SyncOutbox
+        WHERE syncedAt IS NULL  AND retry < :maxRetries
+        GROUP BY entityType;
+
+queryHasChanges:
+    SELECT 1 FROM (
+        SELECT * FROM SyncOutbox
+            WHERE syncedAt IS NULL AND retry < :maxRetries
+            LIMIT 1
+    );

@@ -1,0 +1,68 @@
+import dev.timray.messager.services.data.local.db.SyncStatus;
+
+CREATE TABLE Contact (
+    id TEXT PRIMARY KEY,
+    remoteId TEXT NOT NULL,
+    userId TEXT NOT NULL,
+    accountResourceId TEXT NOT NULL,
+    addressBookId TEXT NOT NULL,
+    displayName TEXT NOT NULL,
+    familyName TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phoneNumber TEXT NOT NULL,
+    editeAt INTEGER,
+    createdAt INTEGER NOT NULL,
+    updatedAt INTEGER,
+    deletedAt INTEGER,
+    lastSyncedAt INTEGER,
+    syncStatus INTEGER AS SyncStatus DEFAULT 0,
+    UNIQUE (remoteId)
+);
+
+insert:
+INSERT OR IGNORE INTO Contact(
+    id,
+    remoteId,
+    userId,
+    accountResourceId,
+    addressBookId,
+    displayName,
+    familyName,
+    email,
+    phoneNumber,
+    createdAt,
+    lastSyncedAt
+) VALUES ?;
+
+softDelete:
+    UPDATE Contact SET deletedAt = :deletedAt,
+        syncStatus = 0,
+        lastSyncedAt = unixepoch('now')
+        WHERE remoteId = :remoteId;
+
+query:
+    SELECT * FROM Contact
+        WHERE id = :id;
+
+queryPrimaryKeyByRemoteId:
+    SELECT id FROM Contact
+        WHERE remoteId = :remoteId;
+
+queryByUser:
+    SELECT * FROM Contact
+        WHERE userId = :userId
+        ORDER BY displayName;
+
+
+queryByUserRemoteId:
+    SELECT c.* FROM Contact c
+        JOIN User u ON  c.userId = u.id
+        WHERE u.remoteId = :userRemotId
+        ORDER BY c.displayName;
+
+queryByUserResourceId:
+    SELECT c.*, i.* FROM Contact c
+        JOIN User u ON  c.userId = u.id
+        LEFT JOIN Image i ON i.contactId = c.id
+        WHERE u.resourceId = :userResourceId
+        ORDER BY c.displayName;

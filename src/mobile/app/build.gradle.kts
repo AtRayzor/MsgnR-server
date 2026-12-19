@@ -1,41 +1,81 @@
+import dev.timray.messager.gradle.buildtypes.staging
+import dev.timray.messager.gradle.network.BackendEnvironments
+import dev.timray.messager.gradle.network.configureBaseUrls
+import dev.zacsweers.metro.gradle.DelicateMetroGradleApi
+import dev.zacsweers.metro.gradle.ExperimentalMetroGradleApi
+import dev.zacsweers.metro.gradle.RequiresIdeSupport
+import java.io.FileInputStream
+import java.util.Properties
+import kotlin.apply
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.hilt)
-    alias(libs.plugins.ksp)
-}
-
-kotlin {
-    compilerOptions {
-        freeCompilerArgs.add("-Xcontext-parameters")
-    }
+    alias(libs.plugins.dev.zacsweers.metro)
+    // alias(libs.plugins.ksp)
+    alias(libs.plugins.io.kotest)
+    alias(libs.plugins.dev.timray.messager.gradle.network)
+    alias(libs.plugins.dev.timray.messager.gradle.buildtypes)
 }
 
 android {
     namespace = "dev.timray.messager"
     compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
+        version =
+            release(37) {
+                minorApiLevel = 1
+            }
     }
 
     defaultConfig {
         applicationId = "dev.timray.messager"
         minSdk = 35
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("staging") {
+            val keystorePropertiesFile = rootProject.file("keystore.staging.properties")
+            val keystoreProperties =
+                Properties().apply {
+                    load(FileInputStream(keystorePropertiesFile))
+                }
+
+            storeFile = file("$rootDir/staging.jks")
+            storePassword = keystoreProperties["storePassword"] as String
+            keyAlias = keystoreProperties["keyAlias"] as String
+            keyPassword = keystoreProperties["storePassword"] as String
+        }
+    }
+
     buildTypes {
+        debug {
+            configureBaseUrls(BackendEnvironments.debug)
+            manifestPlaceholders["usesCleartextTraffic"] = true
+        }
+
+        staging {
+
+            configureBaseUrls(BackendEnvironments.staging)
+            manifestPlaceholders["usesCleartextTraffic"] = false
+            signingConfig = signingConfigs.getByName("staging")
+            isDebuggable = true
+            optimization {
+                enable = true
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
+        }
+
         release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            manifestPlaceholders["usesCleartextTraffic"] = false
+            optimization {
+                enable = true
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
         }
     }
     compileOptions {
@@ -44,46 +84,60 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+}
+
+@OptIn(DelicateMetroGradleApi::class, RequiresIdeSupport::class)
+metro {
+    reportsDestination.set(layout.buildDirectory.dir("reports/metro"))
+    generateAssistedFactories.set(true)
+    generateContributionProviders.set(true)
+    debug.set(true)
+
+    @OptIn(ExperimentalMetroGradleApi::class)
+    hiddenDependencies {
+        checkOnCompile.set(true)
     }
 }
 
 dependencies {
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.activity.compose)
+    implementation(projects.colorUtilities)
+    implementation(projects.core)
+    implementation(projects.utils)
+    implementation(projects.di)
+    implementation(project(":data"))
+    implementation(project(":services"))
+    implementation(projects.navigation)
     implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.slf4j.api)
+    implementation(libs.slf4j.android)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.coil.compose)
+    runtimeOnly(libs.coil.network.ktor3.android)
+    implementation(libs.androidx.compose.ui.text.google.fonts)
+    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material3.adaptive.navigation3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.compose.ui.text.google.fonts)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material3.adaptive.navigation3)
-    implementation(libs.androidx.compose.material.icons.extended)
-    implementation(libs.androidx.compose.constraintslayout)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
-    implementation(libs.androidx.lifecycle.livedata.ktx)
-    implementation(libs.androidx.datastore.preferences)
-    implementation(libs.androidx.navigation3.runtime)
-    implementation(libs.androidx.navigation3.ui)
-    implementation(libs.androidx.hilt.navigation.compose)
-    implementation(libs.hilt)
-    implementation(libs.okhttp3.okhttp)
-    implementation(libs.okhttp3.loggging.interceptor)
-    implementation(libs.launchdarkly.okhttp.eventsource)
-    implementation(libs.gson)
-    implementation(libs.androidx.lifecycle.viewmodel.savedstate)
-    ksp(libs.hilt.compiler)
-    implementation(libs.kotlinx.serialization.core)
-    implementation(libs.retrofit2.retrofit)
-    implementation(libs.retrofit2.converter.gson)
+    implementation(libs.metrox.android)
+    implementation(libs.metrox.viewmodel.compose)
     implementation(libs.kotlinx.datetime)
-    implementation(libs.microsoft.signalr)
     testImplementation(libs.junit)
-    testImplementation(libs.mokk)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.kotest.runner.junit5)
+    androidTestImplementation(libs.kotest.runner.junit5)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-    debugImplementation(libs.androidx.compose.ui.tooling)
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    debugImplementation(libs.androidx.compose.ui.tooling)
 }

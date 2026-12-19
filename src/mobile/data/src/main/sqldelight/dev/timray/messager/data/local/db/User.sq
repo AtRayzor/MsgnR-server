@@ -1,0 +1,77 @@
+import dev.timray.messager.core.accounts.AccountStatus;
+import dev.timray.messager.core.accounts.EmailStatus;
+
+CREATE TABLE IF NOT EXISTS User (
+    id TEXT PRIMARY KEY,
+    remoteId TEXT NOT NULL,
+    resourceId TEXT NOT NULL,
+    addressBookId TEXT NOT NULL,
+    profileId TEXT NOT NULL,
+    email TEXT NOT NULL,
+    fallbackColor TEXT NOT NULL,
+    accountStatus TEXT AS AccountStatus NOT NULL,
+    emailStatus TEXT AS EmailStatus NOT NULL,
+    createdAt INTEGER NOT NULL,
+    updatedAt INTEGER,
+    deletedAt INTEGER,
+    userCreatedAt INTEGER NOT NULL,
+    userUpdatedAt INTEGER,
+   UNIQUE (remoteId),
+    UNIQUE (profileId),
+    UNIQUE (addressBookId),
+    UNIQUE (resourceId)
+);
+
+insert:
+    INSERT OR IGNORE INTO User (
+        id,
+        remoteId,
+        resourceId,
+        addressBookId,
+        profileId,
+        email,
+        fallbackColor,
+        accountStatus,
+        emailStatus,
+        createdAt,
+        userCreatedAt
+   )
+        VALUES ?;
+
+update:
+    UPDATE User SET
+        accountStatus = :accountStatus,
+        emailStatus = :emailStatus,
+        email = :email,
+        updatedAt = :updatedAt,
+        userUpdatedAt = :updatedAt
+        WHERE remoteId = :resourceId;
+
+
+updateProfileId:
+UPDATE User SET profileId = :profileId
+    WHERE resourceId = :resourceId;
+
+updateAccountStatus:
+UPDATE User SET accountStatus = :status
+    WHERE  resourceId = :resourceId;
+
+query:
+    SELECT * FROM User u
+        LEFT JOIN Image i ON i.userResourceId = u.resourceId
+        WHERE u.id = :id;
+
+
+queryLocalId:
+ SELECT id FROM User
+    WHERE resourceId = :resourceId;
+
+queryUserExists:
+    SELECT 1 FROM User
+        WHERE id = :id;
+
+
+queryUserExistsByResourceId:
+    SELECT 1 FROM User
+        WHERE resourceId = :resourceId;
+
