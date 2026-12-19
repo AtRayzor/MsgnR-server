@@ -1,12 +1,13 @@
 using Bogus;
 using MessageR.Server.Core.PersistenceModels;
+using MessageR.Server.Core.Utils;
 using MessageR.Server.Infrastructure.Db;
 using MessageR.Tools.TestUtils;
 using Microsoft.EntityFrameworkCore;
 
 namespace MessageR.Server.IntegrationTests.Utils;
 
-[DataContext]
+/*[DataContext]
 public sealed class ConversationDataContext
 {
     public List<Conversation> Conversations
@@ -72,6 +73,7 @@ public class ConversationSeeder(
             return new Message
             {
                 Id = faker.Random.Guid(),
+                IdempotencyId = faker.Random.Guid().ToBase64(),
                 ConversationId = relatedConversation.Id,
                 SenderAccountId = senderAccount.Id,
                 Text = faker.Lorem.Sentences(faker.Random.Int(1, 8)),
@@ -104,4 +106,4 @@ public class ConversationSeeder(
 
         DataContext.Conversations = conversations;
     }
-}
+}*/

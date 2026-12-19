@@ -1,7 +1,6 @@
 using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.IntegrationTests.Utils;
 
-namespace MessageR.Server.IntegrationTests.Conversations;
+namespace MessageR.Server.IntegrationTests.Utils;
 
 public sealed record AuthenticatedAccount(
     string Base64AccountId,
