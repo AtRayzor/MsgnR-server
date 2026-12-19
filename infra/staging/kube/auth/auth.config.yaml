@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: auth-config
+  namespace: msgnr-stg
+data:
+  ApiBaseUrl: "https://msgnr-api.timray.cloud"
+  ApiVersion: "v1"

@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: msgnr-stg
+  labels:
+    dep: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      dep: postgres
+  template:
+    metadata:
+      name: postgres
+      namespace: msgnr-stg
+      labels:
+        dep: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:19-alpine3.25
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              protocol: TCP
+          envFrom:
+            - secretRef:
+                name: postgres-secret
+            - configMapRef:
+                name: postgres-config
+          volumeMounts:
+            - mountPath: /var/lib/postgresql
+              name: postgres-pv
+      volumes:
+        - name: postgres-pv
+          persistentVolumeClaim:
+            claimName: postgres-pvc
+      restartPolicy: Always
+      
+   
