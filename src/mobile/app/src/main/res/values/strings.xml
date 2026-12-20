@@ -1,4 +1,0 @@
-<resources>
-    <string name="app_name">MessageR</string>
-    <string name="notification_channel_id">NOTIFICATION_CHANNEL</string>
-</resources>
