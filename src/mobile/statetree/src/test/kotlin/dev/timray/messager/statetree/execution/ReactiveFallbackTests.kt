@@ -1,7 +1,0 @@
-package dev.timray.messager.statetree.execution
-
-import io.kotest.core.spec.style.ShouldSpec
-
-class ReactiveFallbackTests :
-    ShouldSpec({
-    })
