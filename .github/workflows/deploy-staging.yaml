@@ -29,7 +29,13 @@ jobs:
           config-file: release-please-config.staging.json 
           manifest-file: .release-please-manifest.staging.json
           target-branch: staging
-          token: '${{ secrets.RELEASE_PLEASE_PAT }}'
+      - name: Auto-merge Release PR
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_PAT }}
+          PR_NUMBER: ${{ fromJSON(steps.release.outputs.pr).number }}
+        run: |
+              gh pr merge "$PR_NUMBER" --squash --autotoken: '${{ secrets.RELEASE_PLEASE_PAT }}'
       - name: debug release-please
         run: echo '${{ toJSON(steps.release.outputs) }}'
  
