@@ -22,6 +22,7 @@ jobs:
       version: ${{ steps.release.outputs.version }}
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
+      pr_number: ${{ fromJSON(steps.release.outputs.pr || '{ }').number }}
     steps:
       - uses: googleapis/release-please-action@v4
         id: release
@@ -29,17 +30,13 @@ jobs:
           config-file: release-please-config.staging.json 
           manifest-file: .release-please-manifest.staging.json
           target-branch: staging
-      - name: Auto-merge Release PR
-        if: ${{ steps.release.outputs.prs_created == 'true' }}
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_PAT }}
-          PR_NUMBER: ${{ fromJSON(steps.release.outputs.pr).number }}
-        run: |
-              gh pr merge "$PR_NUMBER" --squash --autotoken: '${{ secrets.RELEASE_PLEASE_PAT }}'
       - name: debug release-please
         run: echo '${{ toJSON(steps.release.outputs) }}'
- 
-
+      - name: Parse PR
+        id: parse
+        if: ${{ steps.release.outputs.prs_created == 'true' && needs.pleas-release.outputs.pr_number }}
+        run: |
+              gh pr merge "$PR_NUMBER" --squash --autotoken: '${{ secrets.RELEASE_PLEASE_PAT }}'
   build-and-push:
     if: ${{ needs.release-please.outputs.release_created }}
     runs-on: ubuntu-latest
