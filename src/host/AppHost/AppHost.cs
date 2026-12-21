@@ -74,14 +74,4 @@ builder
     })
     .WaitFor(api);
 
-builder
-    .AddViteApp(IntegrationNames.Client, "../../client")
-    .WithExternalHttpEndpoints()
-    .WithHttpEndpointPort(HostConfigurations.ClientPort)
-    .WithEnvironment("PORT", HostConfigurations.ClientPort.ToString())
-    .WithPnpm()
-    .WithHttpHealthCheck("ClientHealthCheck")
-    .WithReference(api)
-    .WaitFor(api);
-
 builder.Build().Run();
