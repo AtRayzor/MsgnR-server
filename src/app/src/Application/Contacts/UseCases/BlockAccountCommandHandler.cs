@@ -1,9 +1,9 @@
 using Mediator;
-using MessageR.Server.Domain.AddressBook;
-using MessengeR.Server.Services.Contacts.DTOs;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Domain.AddressBook;
+using MsgnR.Server.Services.Contacts.DTOs;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Contacts.UseCases;
+namespace MsgnR.Server.Services.Contacts.UseCases;
 
 internal class BlockAccountCommandHandler(IAddressBookRepository repository)
     : ICommandHandler<BlockAccountCommandDto, UseCaseResult<Unit>>

@@ -1,4 +1,4 @@
-namespace MessageR.Server.Domain;
+namespace MsgnR.Server.Domain.Abstractions;
 
 public interface ISyncReadModel : IReadModel
 {
@@ -7,5 +7,5 @@ public interface ISyncReadModel : IReadModel
     public DateTimeOffset? ResourceDeletedAt { get; }
 }
 
-
-public interface ISyncReadModel<out TId>: IReadModel<TId>, ISyncReadModel where TId : notnull;
+public interface ISyncReadModel<out TId> : IReadModel<TId>, ISyncReadModel
+    where TId : notnull;

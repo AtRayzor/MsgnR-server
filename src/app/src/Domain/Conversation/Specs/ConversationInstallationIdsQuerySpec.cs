@@ -1,33 +1,34 @@
 using System.Linq.Expressions;
-using MessageR.Server.Core;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Abstractions.Specs;
+using MsgnR.Server.Domain.Installation;
 
-namespace MessageR.Server.Domain.Conversation.Specs;
+namespace MsgnR.Server.Domain.Conversation.Specs;
 
-public class ConversationInstallationIdsQuerySpec : IQuerySpecification<
-    Core.PersistenceModels.Conversation,
-    ConversationInstallationIdsReadModel>
+public class ConversationInstallationIdsQuerySpec
+    : IQuerySpecification<
+        MsgnR.Server.Core.PersistenceModels.Conversation,
+        ConversationInstallationIdsReadModel
+    >
 {
     private ConversationInstallationIdsQuerySpec(
-        Expression<Func<Core.PersistenceModels.Conversation, bool>> predicate
+        Expression<Func<MsgnR.Server.Core.PersistenceModels.Conversation, bool>> predicate
     )
     {
         Predicate = predicate;
     }
 
-    public Expression<Func<Core.PersistenceModels.Conversation, bool>> Predicate
-    {
-        get;
-    }
+    public Expression<
+        Func<MsgnR.Server.Core.PersistenceModels.Conversation, bool>
+    > Predicate { get; }
 
-    public Expression<Func<Core.PersistenceModels.Conversation,
-        ConversationInstallationIdsReadModel>> Projection =>
+    public Expression<
+        Func<MsgnR.Server.Core.PersistenceModels.Conversation, ConversationInstallationIdsReadModel>
+    > Projection =>
         field ??= e => new ConversationInstallationIdsReadModel(
             ConversationId.Create(e.Id),
-            e
-                .MemberAccounts
-                .AsQueryable()
+            e.MemberAccounts.AsQueryable()
                 .SelectMany(ma =>
                     ma.RegisteredInstallations.Select(ri =>
                         AppInstallationClientId.CreateValue(ri.InstallationId)
@@ -36,7 +37,6 @@ public class ConversationInstallationIdsQuerySpec : IQuerySpecification<
                 .ToArray()
         );
 
-    public static ConversationInstallationIdsQuerySpec Create(
-        ConversationId conversationId
-    ) => new(e => e.Id == conversationId.Value);
+    public static ConversationInstallationIdsQuerySpec Create(ConversationId conversationId) =>
+        new(e => e.Id == conversationId.Value);
 }

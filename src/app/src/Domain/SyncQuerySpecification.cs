@@ -1,26 +1,19 @@
 using System.Linq.Expressions;
-using MessageR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Abstractions.Specs;
 
-namespace MessageR.Server.Domain;
+namespace MsgnR.Server.Domain;
 
-public abstract class SyncQuerySpecification<TPersistenceModel, TProjection,
-    TThis>
+public abstract class SyncQuerySpecification<TPersistenceModel, TProjection, TThis>
     : ISyncQuerySpecification<TPersistenceModel, TProjection>
     where TPersistenceModel : class, ISyncablePersistenceModel<Guid>
     where TProjection : ISyncReadModel
-    where TThis : SyncQuerySpecification<TPersistenceModel, TProjection, TThis>,
-    new()
+    where TThis : SyncQuerySpecification<TPersistenceModel, TProjection, TThis>, new()
 {
-    public Expression<Func<TPersistenceModel, bool>> Predicate
-    { 
-        get;
-        protected set;
-    } = null!;
+    public Expression<Func<TPersistenceModel, bool>> Predicate { get; protected set; } = null!;
 
-    public abstract Expression<Func<TPersistenceModel, TProjection>> Projection
-    {
-        get;
-    }
+    public abstract Expression<Func<TPersistenceModel, TProjection>> Projection { get; }
 
     public static TThis Create(DateTimeOffset afterTime) =>
         new()

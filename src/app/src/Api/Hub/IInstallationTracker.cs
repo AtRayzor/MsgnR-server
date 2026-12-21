@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace MessageR.Server.Api.Hub;
+namespace MsgnR.Server.Api.Hub;
 
 public interface IInstallationTracker
 {
@@ -8,7 +8,7 @@ public interface IInstallationTracker
     bool Remove(string connectionId);
 
     bool TryRemoveByInstallationId(string installationId);
-    
+
     string? GetInstallationIdOrNull(string connectionId);
     string? GetConnectionIdOrNull(string installationId);
 

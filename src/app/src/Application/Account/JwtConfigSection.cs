@@ -1,4 +1,4 @@
-namespace MessengeR.Server.Services.Account;
+namespace MsgnR.Server.Services.Account;
 
 public sealed record JwtConfigSection(
     string? Issuer,

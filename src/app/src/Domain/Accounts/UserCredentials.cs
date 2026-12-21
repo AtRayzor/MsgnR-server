@@ -1,8 +1,9 @@
-using MessageR.Server.Core;
-using MessageR.Server.Core.Accounts;
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Accounts;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Abstractions;
 
-namespace MessageR.Server.Domain.Accounts;
+namespace MsgnR.Server.Domain.Accounts;
 
 public readonly record struct UserCredentialsId(Guid Value) : ITypeSafeId<Guid>;
 

@@ -1,4 +1,4 @@
-namespace MessageR.Server.Api.Middleware;
+namespace MsgnR.Server.Api.Middleware;
 
 public static class MiddlewareExtensions
 {

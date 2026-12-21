@@ -1,5 +1,5 @@
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Values;
 
-namespace MessageR.Server.Domain.Conversation;
+namespace MsgnR.Server.Domain.Conversation;
 
 public readonly record struct GroupName(string Value) : ISimpleValue<string>;

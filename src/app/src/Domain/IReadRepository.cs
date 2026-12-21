@@ -1,7 +1,9 @@
 using System.Runtime.CompilerServices;
-using MessageR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Abstractions.Specs;
 
-namespace MessageR.Server.Domain;
+namespace MsgnR.Server.Domain;
 
 public interface IReadRepository<TPersistenceModel>
     where TPersistenceModel : IDataPersistenceModel<Guid>

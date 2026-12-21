@@ -1,7 +1,6 @@
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Values.Media;
 
-namespace MessageR.Server.Domain.Image;
-
+namespace MsgnR.Server.Domain.Image;
 
 public interface IImageReadModel
 {
@@ -12,7 +11,8 @@ public interface IImageReadModel
     DescriptionText Description { get; }
 }
 
-public interface IImageReadModel<out TId> : IImageReadModel where TId : IImageId
+public interface IImageReadModel<out TId> : IImageReadModel
+    where TId : IImageId
 {
     new TId Id { get; }
 

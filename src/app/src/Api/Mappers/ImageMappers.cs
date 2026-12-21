@@ -1,11 +1,12 @@
-using MessageR.Server.Api.Models;
-using MessageR.Server.Core;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Image;
-using MessengeR.Server.Services.Media.DTOs;
+using MsgnR.Server.Api.Models.Media;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Core.Values.Media;
+using MsgnR.Server.Domain.Image;
+using MsgnR.Server.Services.Media.DTOs;
 
-namespace MessageR.Server.Api.Mappers;
+namespace MsgnR.Server.Api.Mappers;
 
 public static class ImageMappers
 {

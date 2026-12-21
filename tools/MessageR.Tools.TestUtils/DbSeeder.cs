@@ -1,4 +1,4 @@
-using MessageR.Server.Infrastructure.Db;
+using MsgnR.Server.Infrastructure.Db;
 
 namespace MessageR.Tools.TestUtils;
 

@@ -1,1 +1,1 @@
-namespace MessengeR.Server.Services.Conversations.Messages;
+namespace MsgnR.Server.Services.Conversations.Messages;

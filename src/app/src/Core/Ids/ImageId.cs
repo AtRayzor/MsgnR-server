@@ -1,2 +1,1 @@
-namespace MessageR.Server.Core;
-
+namespace MsgnR.Server.Core.Ids;

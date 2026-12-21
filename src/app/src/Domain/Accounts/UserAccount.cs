@@ -1,12 +1,15 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
-using MessageR.Server.Core;
-using MessageR.Server.Core.Accounts;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.AddressBook;
+using MsgnR.Server.Core.Accounts;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Core.Values.Media;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.AddressBook;
+using MsgnR.Server.Domain.Installation;
 
-namespace MessageR.Server.Domain.Accounts;
+namespace MsgnR.Server.Domain.Accounts;
 
 public sealed record UserAppInstallation(AppInstallationId Id, AppInstallationClientId ClientId)
     : IEntity<AppInstallationId>;

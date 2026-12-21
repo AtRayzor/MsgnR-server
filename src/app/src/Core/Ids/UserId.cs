@@ -1,4 +1,4 @@
-namespace MessageR.Server.Core;
+namespace MsgnR.Server.Core.Ids;
 
 /// <summary>
 /// Strongly-typed identifier for a user entity.

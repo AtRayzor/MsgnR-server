@@ -1,10 +1,10 @@
-using MessageR.Server.Core;
-using MessageR.Server.Domain;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Messages;
-using MessengeR.Server.Services.Conversations.Mappers;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Messages;
+using MsgnR.Server.Services.Conversations.Mappers;
 
-namespace MessengeR.Server.Services.Mappers;
+namespace MsgnR.Server.Services.Mappers;
 
 public static class BulkQueryMappers
 {

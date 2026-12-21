@@ -1,7 +1,4 @@
-using MessageR.Server.Domain.Accounts;
-using MessengeR.Server.Services.Notifications;
-
-namespace MessengeR.Server.Services.Account;
+namespace MsgnR.Server.Services.Account;
 
 public enum AccountVerificationRequiredNotificationReason
 {

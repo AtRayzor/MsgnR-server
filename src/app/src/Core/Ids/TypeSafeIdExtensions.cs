@@ -1,6 +1,6 @@
-using MessageR.Server.Core.Utils;
+using MsgnR.Server.Core.Utils;
 
-namespace MessageR.Server.Core;
+namespace MsgnR.Server.Core.Ids;
 
 /// <summary>
 /// Extension methods for working with type-safe identifiers.

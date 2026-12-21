@@ -1,6 +1,7 @@
-using MessageR.Server.Core;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Domain.Abstractions;
 
-namespace MessageR.Server.Domain;
+namespace MsgnR.Server.Domain;
 
 public interface IRepository<TRoot, in TId>
     where TRoot : AggregateRoot<TId>

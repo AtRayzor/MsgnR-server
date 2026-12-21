@@ -1,6 +1,6 @@
-using Startup;
+using MsgnR.Server.Startup;
 
-namespace MessageR.Server.Api.Startup;
+namespace MsgnR.Server.Api.Startup;
 
 public class PreStartupService(TaskQueue taskQueue, ILogger<PreStartupService> logger)
     : IHostedService,

@@ -1,9 +1,9 @@
-using MessageR.Server.Core;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Conversation.Operations;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Conversation.Operations;
 
-namespace MessengeR.Server.Services.Conversations.Transformers;
+namespace MsgnR.Server.Services.Conversations.Transformers;
 
 [Obsolete("Functionality is handled by the client app.")]
 internal static class ConversationDetailsTransformers

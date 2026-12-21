@@ -1,14 +1,11 @@
-using System.Net.ServerSentEvents;
 using Mediator;
-using MessageR.Server.Api.Mappers;
-using MessageR.Server.Api.Mappers.Accounts;
-using MessageR.Server.Api.Models.Accounts;
-using MessengeR.Server.Services.Account.Messaging;
-using MessengeR.Server.Services.Result;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using MsgnR.Server.Api.Mappers;
+using MsgnR.Server.Api.Mappers.Accounts;
+using MsgnR.Server.Api.Models.Accounts;
+using MsgnR.Server.Services.Result;
 
-namespace MessageR.Server.Api.Endpoints.Account;
+namespace MsgnR.Server.Api.Endpoints.Account;
 
 public static class AccountEndpoints
 {

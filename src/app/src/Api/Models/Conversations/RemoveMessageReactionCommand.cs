@@ -1,7 +1,7 @@
-using MessageR.Server.Api.Bindings;
-using MessageR.Server.Api.Models.Abstract;
+using MsgnR.Server.Api.Bindings;
+using MsgnR.Server.Api.Models.Abstract;
 
-namespace MessageR.Server.Api.Models.Conversations;
+namespace MsgnR.Server.Api.Models.Conversations;
 
 public sealed record RemoveMessageReactionCommandParams(
     string ConversationId,
@@ -9,8 +9,6 @@ public sealed record RemoveMessageReactionCommandParams(
     string ReactorId
 );
 
-public sealed record RemoveMessageReactionCommand(
-    RemoveMessageReactionCommandParams Params
-)
+public sealed record RemoveMessageReactionCommand(RemoveMessageReactionCommandParams Params)
     : BindableContract<RemoveMessageReactionCommand>,
         IContractWithParams<RemoveMessageReactionCommandParams>;

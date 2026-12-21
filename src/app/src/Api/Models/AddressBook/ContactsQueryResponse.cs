@@ -1,4 +1,6 @@
-namespace MessageR.Server.Api.Models.AddressBook;
+using MsgnR.Server.Api.Models.Media;
+
+namespace MsgnR.Server.Api.Models.AddressBook;
 
 public record ContactsQueryResponse(
     string Id,

@@ -1,6 +1,7 @@
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Installation;
 
-namespace MessengeR.Server.Services.Account.DTOs;
+namespace MsgnR.Server.Services.Account.DTOs;
 
 public record RegisterInstallationRequestDto(
     UserAccountId AccountId,

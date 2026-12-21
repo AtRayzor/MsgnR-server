@@ -1,6 +1,6 @@
-using MessageR.Server.Domain.AddressBook;
+using MsgnR.Server.Domain.AddressBook;
 
-namespace MessengeR.Server.Services.Contacts.DTOs;
+namespace MsgnR.Server.Services.Contacts.DTOs;
 
 public sealed record ContactQueryDto(AddressBookId AddressBookId, ContactId ContactId)
     : IUseCaseQuery<ContactQueryResponseDto>;

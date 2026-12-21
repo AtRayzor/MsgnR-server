@@ -1,9 +1,10 @@
-using MessageR.Server.Core.PersistenceModels.Facets;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.AddressBook;
-using MessageR.Server.Domain.Image;
+using MsgnR.Server.Core.PersistenceModels.Facets;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.AddressBook;
+using MsgnR.Server.Domain.Image;
 
-namespace MessageR.Server.Domain.Accounts.Specs;
+namespace MsgnR.Server.Domain.Accounts.Specs;
 
 public sealed record UserInfoReadModel(
     UserAccountId Id,

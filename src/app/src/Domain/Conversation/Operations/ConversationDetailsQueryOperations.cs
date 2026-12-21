@@ -1,7 +1,7 @@
-using MessageR.Server.Core;
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Values;
 
-namespace MessageR.Server.Domain.Conversation.Operations;
+namespace MsgnR.Server.Domain.Conversation.Operations;
 
 [Obsolete("Functionality is handled by the client app.")]
 public static class ConversationDetailsQueryOperations

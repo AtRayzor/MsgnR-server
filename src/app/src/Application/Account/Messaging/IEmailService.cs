@@ -1,6 +1,6 @@
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Values;
 
-namespace MessengeR.Server.Services.Account.Messaging;
+namespace MsgnR.Server.Services.Account.Messaging;
 
 /// <summary>
 /// Sends emails using SMTP. Falls back to logging when SMTP is not configured.

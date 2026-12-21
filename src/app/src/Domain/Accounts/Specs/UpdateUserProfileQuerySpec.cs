@@ -1,10 +1,11 @@
 using System.Linq.Expressions;
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Image;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Core.Values.Media;
+using MsgnR.Server.Domain.Abstractions.Specs;
 
-namespace MessageR.Server.Domain.Accounts.Specs;
+namespace MsgnR.Server.Domain.Accounts.Specs;
 
 public class UpdateUserProfileQuerySpec(UserAccountId accountId)
     : IQuerySpecification<Account, UpdatedUserInfoReadModel>

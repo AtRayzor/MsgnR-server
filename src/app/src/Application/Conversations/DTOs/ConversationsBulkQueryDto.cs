@@ -1,8 +1,8 @@
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.Conversation;
-using MessengeR.Server.Services.Abstractions.Dtos;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Services.Abstractions.Dtos;
 
-namespace MessengeR.Server.Services.Conversations.DTOs;
+namespace MsgnR.Server.Services.Conversations.DTOs;
 
 public sealed record ConversationsBulkQueryDto(
     UserAccountId AccountId,

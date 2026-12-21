@@ -2,7 +2,7 @@ using System.Net;
 using Amazon.S3;
 using Amazon.S3.Model;
 
-namespace MessageR.Server.Infrastructure.Media;
+namespace MsgnR.Server.Infrastructure.Media;
 
 public class BucketClient(string bucketName, AmazonS3Client s3Client)
 {

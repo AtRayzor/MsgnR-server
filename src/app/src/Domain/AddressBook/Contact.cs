@@ -1,1 +1,1 @@
-namespace MessageR.Server.Domain.AddressBook;
+namespace MsgnR.Server.Domain.AddressBook;

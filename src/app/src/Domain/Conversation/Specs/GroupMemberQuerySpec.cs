@@ -1,11 +1,13 @@
 using System.Linq.Expressions;
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.AddressBook;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Core.Values.Media;
+using MsgnR.Server.Domain.Abstractions.Specs;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.AddressBook;
 
-namespace MessageR.Server.Domain.Conversation.Specs;
+namespace MsgnR.Server.Domain.Conversation.Specs;
 
 public class GroupMemberQuerySpec
     : IBulkQuerySpecification<

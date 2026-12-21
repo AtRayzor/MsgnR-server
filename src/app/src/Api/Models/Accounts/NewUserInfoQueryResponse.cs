@@ -1,6 +1,7 @@
-using MessageR.Server.Core.Accounts;
+using MsgnR.Server.Api.Models.Media;
+using MsgnR.Server.Core.Accounts;
 
-namespace MessageR.Server.Api.Models.Accounts;
+namespace MsgnR.Server.Api.Models.Accounts;
 
 public sealed record NewUserInfoQueryResponse(
     string AccountId,

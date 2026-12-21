@@ -1,7 +1,6 @@
-using MessageR.Server.Api.Bindings;
-using MessageR.Server.Api.Models.Abstract;
+using MsgnR.Server.Api.Bindings;
 
-namespace MessageR.Server.Api.Models.Accounts;
+namespace MsgnR.Server.Api.Models.Accounts;
 
 public sealed record ConfirmTokenRequest(
     ConfirmTokenRequestParams Params,

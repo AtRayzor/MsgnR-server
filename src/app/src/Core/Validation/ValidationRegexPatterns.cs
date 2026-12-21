@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace MessageR.Server.Core.Validation;
+namespace MsgnR.Server.Core.Validation;
 
 public static class ValidationRegexPatterns
 {

@@ -1,4 +1,4 @@
-namespace MessageR.Server.Api.Hub;
+namespace MsgnR.Server.Api.Hub;
 
 public class InMemoryGroupTracker(IConnectionTracker connectionTracker) : IGroupTracker
 {

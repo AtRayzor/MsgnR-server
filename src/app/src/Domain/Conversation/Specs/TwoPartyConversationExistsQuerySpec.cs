@@ -1,9 +1,10 @@
 using System.Linq.Expressions;
+using MsgnR.Server.Domain.Abstractions.Specs;
 
-namespace MessageR.Server.Domain.Conversation.Specs;
+namespace MsgnR.Server.Domain.Conversation.Specs;
 
 public class TwoPartyConversationCheckQuerySpec
-    : IQuerySpecification<Core.PersistenceModels.Conversation, bool>
+    : IQuerySpecification<MsgnR.Server.Core.PersistenceModels.Conversation, bool>
 {
     public static TwoPartyConversationCheckQuerySpec Create(
         GroupMemberId member0,
@@ -17,11 +18,12 @@ public class TwoPartyConversationCheckQuerySpec
                 && e.MemberAccounts.AsQueryable().Any(ma => ma.PublicId == member1.Value),
         };
 
-    public Expression<Func<Core.PersistenceModels.Conversation, bool>> Predicate
+    public Expression<Func<MsgnR.Server.Core.PersistenceModels.Conversation, bool>> Predicate
     {
         get;
         private init;
     } = null!;
 
-    public Expression<Func<Core.PersistenceModels.Conversation, bool>> Projection => _ => true;
+    public Expression<Func<MsgnR.Server.Core.PersistenceModels.Conversation, bool>> Projection =>
+        _ => true;
 }

@@ -1,10 +1,10 @@
-using MessageR.Server.Core.Accounts;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.AddressBook;
-using MessengeR.Server.Services.Media.DTOs;
+using MsgnR.Server.Core.Accounts;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.AddressBook;
+using MsgnR.Server.Services.Media.DTOs;
 
-namespace MessengeR.Server.Services.Account.DTOs;
+namespace MsgnR.Server.Services.Account.DTOs;
 
 public sealed record NewUserInfoQueryResponseDto(
     UserAccountId AccountId,

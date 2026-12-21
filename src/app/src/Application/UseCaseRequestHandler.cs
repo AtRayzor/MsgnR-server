@@ -1,7 +1,7 @@
 using Mediator;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services;
+namespace MsgnR.Server.Services;
 
 public interface IUseCaseRequestHandler<in TRequest>
     : IRequestHandler<TRequest, UseCaseResult<Unit>>

@@ -1,8 +1,8 @@
-using MessageR.Server.Api.Bindings;
-using MessageR.Server.Api.Models.Abstract;
-using MessengeR.Server.Services.Account.DTOs;
+using MsgnR.Server.Api.Bindings;
+using MsgnR.Server.Api.Models.Abstract;
+using MsgnR.Server.Services.Account.DTOs;
 
-namespace MessageR.Server.Api.Models.Accounts;
+namespace MsgnR.Server.Api.Models.Accounts;
 
 public sealed record UpdateEmailVerificationStatusPayload(string Email, UpdatedEmailStatus Status);
 

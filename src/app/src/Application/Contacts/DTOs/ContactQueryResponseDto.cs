@@ -1,9 +1,9 @@
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.AddressBook;
-using MessengeR.Server.Services.Media.DTOs;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.AddressBook;
+using MsgnR.Server.Services.Media.DTOs;
 
-namespace MessengeR.Server.Services.Contacts.DTOs;
+namespace MsgnR.Server.Services.Contacts.DTOs;
 
 public record ContactQueryResponseDto(
     UserContactId Id,

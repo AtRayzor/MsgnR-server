@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace MessengeR.Server.Services.Account.Messaging;
+namespace MsgnR.Server.Services.Account.Messaging;
 
 [Union]
 public readonly struct SendEmailResult : IUnion

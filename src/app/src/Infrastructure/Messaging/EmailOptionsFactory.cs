@@ -1,7 +1,7 @@
-using MessengeR.Server.Services.Account.Messaging;
 using Microsoft.Extensions.Configuration;
+using MsgnR.Server.Services.Account.Messaging;
 
-namespace MessageR.Server.Infrastructure.Messaging;
+namespace MsgnR.Server.Infrastructure.Messaging;
 
 internal class EmailOptionsFactory(IConfiguration config)
 {

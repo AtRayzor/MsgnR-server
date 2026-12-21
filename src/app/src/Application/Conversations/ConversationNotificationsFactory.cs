@@ -1,15 +1,12 @@
-using MessageR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Conversation;
 
-namespace MessengeR.Server.Services.Conversations;
+namespace MsgnR.Server.Services.Conversations;
 
 internal static class ConversationNotificationsFactory
 {
     extension(ConversationRoot root)
     {
-
-        public DispatchedConversationNotificationRequest
-            CreateNotificationRequest() =>
+        public DispatchedConversationNotificationRequest CreateNotificationRequest() =>
             new(root.Id);
     }
-    
 }

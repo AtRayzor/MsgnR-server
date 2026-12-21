@@ -14,12 +14,12 @@
     <PackageReference Include="ZLinq" Version="1.5.4" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Application\MessageR.Server.Application.csproj" />
-  </ItemGroup>
-  <ItemGroup>
     <Folder Include="Extensions\Identity\" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="MessageR.Server.Infrastructure.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Application\MessageR.Server.Application.csproj" />
   </ItemGroup>
 </Project>

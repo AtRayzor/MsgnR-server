@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace MessageR.Server.Api.Hub;
+namespace MsgnR.Server.Api.Hub;
 
 public interface IConnectionTracker
 {

@@ -1,11 +1,10 @@
-using MessageR.Server.Domain.Image;
-using MessengeR.Server.Services.Media.DTOs;
+using MsgnR.Server.Domain.Image;
+using MsgnR.Server.Services.Media.DTOs;
 
-namespace MessengeR.Server.Services.Media.Mappers;
+namespace MsgnR.Server.Services.Media.Mappers;
 
 public static class ImageMappers
 {
-    
     extension<TId>(IImageReadModel<TId> readModelBase)
         where TId : IImageId
     {

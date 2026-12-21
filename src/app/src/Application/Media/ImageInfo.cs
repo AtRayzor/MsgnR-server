@@ -1,8 +1,4 @@
-using MessageR.Server.Core;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Image;
-
-namespace MessengeR.Server.Services.Media;
+namespace MsgnR.Server.Services.Media;
 
 /*public sealed record ImageInfo(
     ImageId Id,

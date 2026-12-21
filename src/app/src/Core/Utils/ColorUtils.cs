@@ -1,8 +1,9 @@
 using System.IO.Hashing;
 using System.Text;
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Values;
 
-namespace MessageR.Server.Core.Utils;
+namespace MsgnR.Server.Core.Utils;
 
 public static class ColorUtils
 {

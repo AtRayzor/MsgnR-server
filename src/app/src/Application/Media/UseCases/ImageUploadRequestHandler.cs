@@ -1,13 +1,4 @@
-using Mediator;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Messages;
-using MessengeR.Server.Services.Media.DTOs;
-using MessengeR.Server.Services.Result;
-
-namespace MessengeR.Server.Services.Media.UseCases;
+namespace MsgnR.Server.Services.Media.UseCases;
 
 /*internal sealed class ImageUploadRequestHandler(
     IImageService service,

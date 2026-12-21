@@ -1,6 +1,7 @@
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Values.Media;
+using MsgnR.Server.Domain.Abstractions;
 
-namespace MessageR.Server.Domain.Image;
+namespace MsgnR.Server.Domain.Image;
 
 public closed record ImageEntityBase<TId>(
     TId Id,

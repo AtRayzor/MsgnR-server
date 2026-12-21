@@ -1,7 +1,8 @@
 using System.Collections.Immutable;
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Accounts;
 
-namespace MessageR.Server.Domain.Conversation;
+namespace MsgnR.Server.Domain.Conversation;
 
 public record Group(
     GroupId Id,

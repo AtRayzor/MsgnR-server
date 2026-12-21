@@ -1,7 +1,9 @@
-using MessageR.Server.Core;
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Accounts;
 
-namespace MessageR.Server.Domain.Accounts;
+namespace MsgnR.Server.Domain.Installation;
 
 public readonly record struct AppInstallationId(Guid Value) : ITypeSafeId<Guid>;
 

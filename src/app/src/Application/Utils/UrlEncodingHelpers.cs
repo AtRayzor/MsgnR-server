@@ -1,7 +1,7 @@
 using System.Net;
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Values;
 
-namespace MessengeR.Server.Services.Utils;
+namespace MsgnR.Server.Services.Utils;
 
 public static class UrlEncodingHelpers
 {

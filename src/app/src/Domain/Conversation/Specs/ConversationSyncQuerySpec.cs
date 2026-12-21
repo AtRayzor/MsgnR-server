@@ -1,1 +1,1 @@
-namespace MessageR.Server.Domain.Conversation.Specs;
+namespace MsgnR.Server.Domain.Conversation.Specs;

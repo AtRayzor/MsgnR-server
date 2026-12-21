@@ -1,10 +1,9 @@
 using System.Collections.Immutable;
-using MessageR.Server.Core;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Messages;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Messages;
 
-namespace MessageR.Server.Domain.Conversation;
-
+namespace MsgnR.Server.Domain.Conversation;
 
 public abstract record ConversationMessageBase(
     ConversationMessageId Id,

@@ -1,8 +1,7 @@
-using MessageR.Server.Domain.Conversation;
-using MessengeR.Server.Services.Notifications;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Services.Notifications;
 
-namespace MessengeR.Server.Services.Conversations;
+namespace MsgnR.Server.Services.Conversations;
 
-public sealed record
-    DispatchedConversationNotificationRequest(ConversationId ConversationId)
+public sealed record DispatchedConversationNotificationRequest(ConversationId ConversationId)
     : DispatchedNotificationRequest;

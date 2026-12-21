@@ -2,7 +2,6 @@ using AwesomeAssertions;
 using MessageR.Server.Core;
 using MessageR.Server.Core.Accounts;
 using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
 
 namespace MessageR.Server.Domain.Tests.accounts;
 

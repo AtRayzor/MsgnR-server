@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
-namespace MessageR.Server.Api.Providers;
+namespace MsgnR.Server.Api.Providers;
 
 public class ClaimValueProvider(BindingSource bindingSource, ClaimsPrincipal claimsPrincipal)
     : BindingSourceValueProvider(bindingSource)

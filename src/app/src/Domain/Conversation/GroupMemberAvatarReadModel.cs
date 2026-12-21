@@ -1,7 +1,7 @@
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Image;
+using MsgnR.Server.Core.Values.Media;
+using MsgnR.Server.Domain.Image;
 
-namespace MessageR.Server.Domain.Conversation;
+namespace MsgnR.Server.Domain.Conversation;
 
 public record GroupMemberAvatarReadModel(
     GroupMemberAvatarId Id,
@@ -9,10 +9,4 @@ public record GroupMemberAvatarReadModel(
     MediaUrl Url,
     AltText AltText,
     DescriptionText Description
-) : ImageReadModelBase<GroupMemberAvatarId>(
-    Id,
-    FileHandle,
-    Url,
-    AltText,
-    Description
-);
+) : ImageReadModelBase<GroupMemberAvatarId>(Id, FileHandle, Url, AltText, Description);

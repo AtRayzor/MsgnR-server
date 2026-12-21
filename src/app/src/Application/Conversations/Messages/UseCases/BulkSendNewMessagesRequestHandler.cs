@@ -1,11 +1,10 @@
 using Mediator;
-using MessageR.Server.Core;
-using MessageR.Server.Domain.Messages;
-using MessengeR.Server.Services.Conversations.Messages.DTOs;
-using MessengeR.Server.Services.Notifications;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Domain.Messages;
+using MsgnR.Server.Services.Conversations.Messages.DTOs;
+using MsgnR.Server.Services.Notifications;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Conversations.Messages.UseCases;
+namespace MsgnR.Server.Services.Conversations.Messages.UseCases;
 
 internal sealed class BulkSendNewMessagesRequestHandler(
     IMessageRepository repository,

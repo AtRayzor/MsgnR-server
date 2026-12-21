@@ -1,4 +1,4 @@
-namespace MessageR.Server.Core.PersistenceModels;
+namespace MsgnR.Server.Core.PersistenceModels;
 
 public class RefreshToken
 {

@@ -1,6 +1,6 @@
-using MessageR.Server.Api.Models.Abstract;
+using MsgnR.Server.Api.Models.Abstract;
 
-namespace MessageR.Server.Api.Models.BulkQueries;
+namespace MsgnR.Server.Api.Models.BulkQueries;
 
 public interface IBulkQueryParams;
 

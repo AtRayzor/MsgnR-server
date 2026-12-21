@@ -1,15 +1,16 @@
 using PhoneNumbers;
-using AppPhoneNumber = MessageR.Server.Core.Values.PhoneNumber;
+using AppPhoneNumber = MsgnR.Server.Core.Values.PhoneNumber;
+using PhoneNumber = MsgnR.Server.Core.Values.PhoneNumber;
 
-namespace MessageR.Server.Core.Utils;
+namespace MsgnR.Server.Core.Utils;
 
 public static class PhoneNumberUtils
 {
-    extension(AppPhoneNumber phoneNumber)
+    extension(PhoneNumber phoneNumber)
     {
-        public static AppPhoneNumber Parse(string input) => ParsePhoneNumber(input);
+        public static PhoneNumber Parse(string input) => ParsePhoneNumber(input);
 
-        public static AppPhoneNumber? ParseOrNull(string? input) =>
+        public static PhoneNumber? ParseOrNull(string? input) =>
             input is { IsEmptyOrWhiteSpace: false } ? ParsePhoneNumber(input) : null;
     }
 
@@ -31,11 +32,11 @@ public static class PhoneNumberUtils
         return util.Format(parsedNumber, PhoneNumberFormat.E164);
     }
 
-    private static AppPhoneNumber ParsePhoneNumber(string input, string defaultRegion = "US")
+    private static PhoneNumber ParsePhoneNumber(string input, string defaultRegion = "US")
     {
         try
         {
-            return new AppPhoneNumber(Normalize(input, defaultRegion));
+            return new PhoneNumber(Normalize(input, defaultRegion));
         }
         catch (NumberParseException ex)
         {

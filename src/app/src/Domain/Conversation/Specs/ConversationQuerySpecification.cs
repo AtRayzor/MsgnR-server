@@ -1,19 +1,19 @@
 using System.Linq.Expressions;
-using MessageR.Server.Core;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Accounts;
 
-namespace MessageR.Server.Domain.Conversation.Specs;
+namespace MsgnR.Server.Domain.Conversation.Specs;
 
 public sealed class ConversationQuerySpecification
     : SyncQuerySpecification<
-        Core.PersistenceModels.Conversation,
+        MsgnR.Server.Core.PersistenceModels.Conversation,
         ConversationReadModel,
         ConversationQuerySpecification
     >
 {
     public override Expression<
-        Func<Core.PersistenceModels.Conversation, ConversationReadModel>
+        Func<MsgnR.Server.Core.PersistenceModels.Conversation, ConversationReadModel>
     > Projection =>
         field ??= e => new ConversationReadModel(
             ConversationId.Create(e.Id),

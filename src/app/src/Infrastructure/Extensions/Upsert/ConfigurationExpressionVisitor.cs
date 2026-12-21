@@ -1,9 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;
 using System.Reflection;
-using MessageR.Server.Infrastructure.Extensions.Upsert;
 
-namespace Fyxr.Server.Infrastructure.Extensions.Upsert;
+namespace MsgnR.Server.Infrastructure.Extensions.Upsert;
 
 internal class ConfigurationExpressionVisitor<TEntity> : ExpressionVisitor
     where TEntity : class

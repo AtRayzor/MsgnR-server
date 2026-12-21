@@ -1,11 +1,13 @@
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Domain;
-using MessengeR.Server.Services.Abstractions.Dtos;
-using MessengeR.Server.Services.Mappers;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Domain;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Abstractions.Specs;
+using MsgnR.Server.Services.Abstractions.Dtos;
+using MsgnR.Server.Services.Mappers;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Abstractions.Handlers;
+namespace MsgnR.Server.Services.Abstractions.Handlers;
 
 public abstract class BulkQueryHandlerBase<TPersistenceModel, TSpec, TId, TRead, TDto, TResponse>(
     IReadRepository<TPersistenceModel> readRepository
@@ -35,9 +37,13 @@ public abstract class BulkQueryHandlerBase<TPersistenceModel, TSpec, TId, TRead,
                 ),
             };
 
-            return (await readRepository.ReadManyAsync(spec, cancellationToken))
-                .ToDtos<TId, TRead, TResponse>()
-                .ToList();
+            return Enumerable.ToList<TResponse>(
+                (await readRepository.ReadManyAsync(spec, cancellationToken)).ToDtos<
+                    TId,
+                    TRead,
+                    TResponse
+                >()
+            );
         }
         catch (Exception exc)
         {

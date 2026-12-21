@@ -1,16 +1,4 @@
-using MessageR.Server.Core;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Image;
-using MessageR.Server.Domain.Messages;
-using MessengeR.Server.Services.Account.Services;
-using MessengeR.Server.Services.Media.DTOs;
-using Microsoft.Extensions.DependencyInjection;
-
-namespace MessengeR.Server.Services.Media;
+namespace MsgnR.Server.Services.Media;
 
 /*internal sealed class ImageInfoFactory(IServiceProvider serviceProvider)
 {
@@ -48,7 +36,7 @@ namespace MessengeR.Server.Services.Media;
     private string GenerateDefaultAltText(UploadImageRequestDtoBase dto)
     {
         
-    } 
+    }
 
 }
 

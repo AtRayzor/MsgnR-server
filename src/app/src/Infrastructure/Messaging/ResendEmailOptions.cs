@@ -1,6 +1,6 @@
-using MessengeR.Server.Services.Account.Messaging;
+using MsgnR.Server.Services.Account.Messaging;
 
-namespace MessageR.Server.Infrastructure.Messaging;
+namespace MsgnR.Server.Infrastructure.Messaging;
 
 public record ResendEmailOptions(string FromAddress, string FromName, string ApiKey) : IEmailOptions
 {

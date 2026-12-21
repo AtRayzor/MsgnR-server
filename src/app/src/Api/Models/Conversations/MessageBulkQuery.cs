@@ -1,8 +1,7 @@
-using MessageR.Server.Api.Bindings;
-using MessageR.Server.Api.Models.Abstract;
+using MsgnR.Server.Api.Bindings;
+using MsgnR.Server.Api.Models.Abstract;
 
-namespace MessageR.Server.Api.Models.Conversations;
-
+namespace MsgnR.Server.Api.Models.Conversations;
 
 public sealed record MessageBulkQueryParams(
     string ConversationId,
@@ -11,10 +10,7 @@ public sealed record MessageBulkQueryParams(
     int? Take
 );
 
-public sealed record MessageBulkQuery(
-    string AccountId,
-    MessageBulkQueryParams Params
-) : 
-    BindableContract<MessageBulkQuery>,
-    IContractWithAccountId,
-    IQueryContract<MessageBulkQueryParams>;
+public sealed record MessageBulkQuery(string AccountId, MessageBulkQueryParams Params)
+    : BindableContract<MessageBulkQuery>,
+        IContractWithAccountId,
+        IQueryContract<MessageBulkQueryParams>;

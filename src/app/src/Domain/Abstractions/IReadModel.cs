@@ -1,4 +1,4 @@
-namespace MessageR.Server.Domain;
+namespace MsgnR.Server.Domain.Abstractions;
 
 public interface IReadModel;
 

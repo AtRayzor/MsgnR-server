@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace MessageR.Server.Domain.AddressBook;
+namespace MsgnR.Server.Domain.AddressBook;
 
 [JsonConverter(typeof(JsonStringEnumConverter<SearchType>))]
 public enum SearchType

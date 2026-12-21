@@ -1,6 +1,6 @@
-using MessageR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Conversation;
 
-namespace MessengeR.Server.Services.Conversations.DTOs;
+namespace MsgnR.Server.Services.Conversations.DTOs;
 
 public record ConversationQueryDto(ConversationId ConversationId)
     : IUseCaseQuery<ConversationQueryResponseDto>;

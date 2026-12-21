@@ -1,6 +1,6 @@
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Values.Media;
 
-namespace MessageR.Server.Infrastructure.Media;
+namespace MsgnR.Server.Infrastructure.Media;
 
 public interface IMediaFileStorage
 {

@@ -1,5 +1,3 @@
-using MessageR.Server.Domain.Messages;
-
-namespace MessengeR.Server.Services.Notifications;
+namespace MsgnR.Server.Services.Notifications;
 
 public closed record DispatchedNotificationRequest;

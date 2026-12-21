@@ -1,9 +1,8 @@
-using MessageR.Server.Core.PersistenceModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Npgsql.Schema;
+using MsgnR.Server.Core.PersistenceModels;
 
-namespace MessageR.Server.Infrastructure.Db.TableConfiguration;
+namespace MsgnR.Server.Infrastructure.Db.TableConfiguration;
 
 public abstract class TableConfigBase<TEntity, TId> : IEntityTypeConfiguration<TEntity>
     where TEntity : class, IDataPersistenceModel<TId>

@@ -1,7 +1,7 @@
-using MessageR.Server.Api.Bindings;
-using MessageR.Server.Api.Models.Abstract;
+using MsgnR.Server.Api.Bindings;
+using MsgnR.Server.Api.Models.Abstract;
 
-namespace MessageR.Server.Api.Models.AddressBook;
+namespace MsgnR.Server.Api.Models.AddressBook;
 
 public sealed record ContactsBulkQueryParams(long AfterTime);
 

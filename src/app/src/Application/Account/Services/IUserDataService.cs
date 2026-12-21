@@ -1,8 +1,8 @@
-using MessageR.Server.Domain.Accounts;
-using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Services.Account.DTOs;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.Services;
+namespace MsgnR.Server.Services.Account.Services;
 
 public interface IUserDataService
 {

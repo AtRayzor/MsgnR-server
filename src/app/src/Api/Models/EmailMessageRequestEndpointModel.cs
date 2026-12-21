@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace MessageR.Server.Api.Models;
+namespace MsgnR.Server.Api.Models;
 
 public class EmailMessageRequestEndpointModel
 {

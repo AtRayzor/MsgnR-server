@@ -5,15 +5,15 @@
     <RootNamespace>AppHost</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\server\src\Api\MessageR.Server.Api.csproj" />
-    <ProjectReference Include="..\..\server\src\MessageR.Server.Auth\MessageR.Server.Auth.csproj" />
-    <ProjectReference Include="..\ServiceDefaults\ServiceDefaults.csproj" />
-  </ItemGroup>
-  <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" Version="13.6.4" />
     <PackageReference Include="Aspire.Hosting.JavaScript" Version="13.6.4" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.6.4" />
     <PackageReference Include="AWSSDK.S3" Version="4.0.104.7" />
     <PackageReference Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="13.6.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\app\src\Api\MsgnR.Server.Api.csproj" />
+    <ProjectReference Include="..\..\app\src\MsgnR.Server.Auth\MsgnR.Server.Auth.csproj" />
+    <ProjectReference Include="..\ServiceDefaults\ServiceDefaults.csproj" />
   </ItemGroup>
 </Project>

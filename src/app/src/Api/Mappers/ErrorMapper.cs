@@ -1,7 +1,7 @@
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Services.Result;
 using AspNetCoreProblemDetails = Microsoft.AspNetCore.Mvc.ProblemDetails;
 
-namespace MessageR.Server.Api.Mappers;
+namespace MsgnR.Server.Api.Mappers;
 
 public sealed class ExtendedProblemDetails : AspNetCoreProblemDetails
 {

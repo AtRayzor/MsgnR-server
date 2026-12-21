@@ -4,6 +4,50 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Folder Name="/src/" />
+  <Folder Name="/src/app/" />
+  <Folder Name="/src/app/src/">
+    <Project Path="src\app\src\MsgnR.Server.Auth\MsgnR.Server.Auth.csproj" />
+    <Project Path="src\app\src\MsgnR.Server.Startup\MsgnR.Server.Startup.csproj" />
+  </Folder>
+  <Folder Name="/src/app/src/Api/">
+    <Project Path="src\app\src\Api\MsgnR.Server.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/app/src/Application/">
+    <Project Path="src/app/src/Application/MessageR.Server.Application.csproj" />
+  </Folder>
+  <Folder Name="/src/app/src/Core/">
+    <Project Path="src\app\src\Core\MsgnR.Server.Core.csproj" />
+  </Folder>
+  <Folder Name="/src/app/src/Domain/">
+    <Project Path="src\app\src\Domain\MsgnR.Server.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/app/src/Infrastructure/">
+    <Project Path="src\app\src\Infrastructure\MsgnR.Server.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/app/tests/">
+    <Project Path="src/app/tests/Domain.Tests/Domain.Tests.csproj" />
+    <Project Path="src/app/tests/MessageR.Server.Api.Tests/MessageR.Server.Api.Tests.csproj" />
+    <Project Path="src/app/tests/MessageR.Server.Infrastructure.Tests/MessageR.Server.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/app/tests/Services.Tests/">
+    <Project Path="src/app/tests/Services.Tests/MessageR.Server.Services.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/app/tools/">
+    <Project Path="src/app/tools/MessageR.Server.Tools.EmailUtils/MessageR.Server.Tools.EmailUtils.csproj" />
+  </Folder>
+  <Folder Name="/src/host/">
+    <Project Path="src/host/ServiceDefaults/ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/src/host/AppHost/">
+    <Project Path="src\host\AppHost\MsgnR.Orchestration.AppHost.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MessageR.Server.IntegrationTests/MessageR.Server.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/MessageR.Tools.TestUtils/MessageR.Tools.TestUtils.csproj" />
+  </Folder>
   <Properties Name="RiderSharedRunConfigurations" Scope="PostLoad">
     <Property Name="File" Value="..\IssueTracker\src\orchestration\.run\Chrome.run.xml" />
   </Properties>

@@ -1,10 +1,11 @@
 using System.Linq.Expressions;
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Values;
-using JsonContent = MessageR.Server.Core.Values.JsonContent;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Abstractions.Specs;
+using JsonContent = MsgnR.Server.Core.Values.JsonContent;
 
-namespace MessageR.Server.Domain.Accounts.Specs;
+namespace MsgnR.Server.Domain.Accounts.Specs;
 
 public class AccountPreferencesQuerySpec(UserAccountId accountId)
     : IQuerySpecification<Account, AccountPreferencesReadModel>

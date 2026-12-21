@@ -1,6 +1,7 @@
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Installation;
 
-namespace MessageR.Server.Domain.Conversation;
+namespace MsgnR.Server.Domain.Conversation;
 
 public sealed record ConversationInstallationIdsReadModel(
     ConversationId Id,

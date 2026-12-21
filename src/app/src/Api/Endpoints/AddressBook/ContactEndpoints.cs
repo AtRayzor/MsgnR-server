@@ -1,11 +1,11 @@
 using Mediator;
-using MessageR.Server.Api.Mappers;
-using MessageR.Server.Api.Mappers.AddressBook;
-using MessageR.Server.Api.Models.AddressBook;
-using MessengeR.Server.Services.Result;
 using Microsoft.AspNetCore.Mvc;
+using MsgnR.Server.Api.Mappers;
+using MsgnR.Server.Api.Mappers.AddressBook;
+using MsgnR.Server.Api.Models.AddressBook;
+using MsgnR.Server.Services.Result;
 
-namespace MessageR.Server.Api.Endpoints.AddressBook;
+namespace MsgnR.Server.Api.Endpoints.AddressBook;
 
 public static class ContactEndpoints
 {

@@ -2,10 +2,10 @@ using System.Text.Json.Nodes;
 using FirebaseAdmin;
 using FirebaseAdmin.Messaging;
 using Google.Apis.Auth.OAuth2;
-using MessengeR.Server.Services.Notifications;
+using MsgnR.Server.Services.Notifications;
 using JsonSerializer = System.Text.Json.JsonSerializer;
 
-namespace MessageR.Server.Infrastructure.Notifications;
+namespace MsgnR.Server.Infrastructure.Notifications;
 
 internal sealed class NotificationService : INotificationService
 {
@@ -28,11 +28,10 @@ internal sealed class NotificationService : INotificationService
     )
     {
         var messaging = FirebaseMessaging.GetMessaging(App);
-        var data =
-            (JsonSerializer.SerializeToNode(request.Body) as JsonObject)?.ToDictionary(
-                pair => pair.Key,
-                pair => pair.Value?.ToJsonString()
-            )
+        var data = (JsonSerializer.SerializeToNode(request.Body) as JsonObject)?.ToDictionary(
+            pair => pair.Key,
+            pair => pair.Value?.ToJsonString()
+        )
             ?? throw new InvalidOperationException(
                 $"The notification request of type '{request.Body.GetType().Name}' could not be serialized."
             );

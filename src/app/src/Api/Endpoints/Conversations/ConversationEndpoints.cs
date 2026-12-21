@@ -1,18 +1,14 @@
 using Mediator;
-using MessageR.Server.Api.Mappers;
-using MessageR.Server.Api.Mappers.BulkQueries;
-using MessageR.Server.Api.Models.BulkQueries;
-using MessageR.Server.Api.Models.Conversations;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Domain;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Conversation.Specs;
-using MessengeR.Server.Services.Conversations.DTOs;
-using MessengeR.Server.Services.Result;
 using Microsoft.AspNetCore.Mvc;
+using MsgnR.Server.Api.Mappers;
+using MsgnR.Server.Api.Mappers.BulkQueries;
+using MsgnR.Server.Api.Models.BulkQueries;
+using MsgnR.Server.Api.Models.Conversations;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Services.Conversations.DTOs;
+using MsgnR.Server.Services.Result;
 
-namespace MessageR.Server.Api.Endpoints.Conversations;
+namespace MsgnR.Server.Api.Endpoints.Conversations;
 
 public static class ConversationEndpoints
 {

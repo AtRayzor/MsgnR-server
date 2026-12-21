@@ -1,10 +1,10 @@
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.AddressBook;
-using MessageR.Server.Domain.Conversation;
-using MessengeR.Server.Services.Media.DTOs;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.AddressBook;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Services.Media.DTOs;
 
-namespace MessengeR.Server.Services.Conversations.DTOs;
+namespace MsgnR.Server.Services.Conversations.DTOs;
 
 public sealed record GroupMemberQueryResponseDto(
     GroupMemberId Id,

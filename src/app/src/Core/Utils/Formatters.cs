@@ -1,11 +1,12 @@
 using PhoneNumbers;
-using PhoneNumber = MessageR.Server.Core.Values.PhoneNumber;
+using PhoneNumber = MsgnR.Server.Core.Values.PhoneNumber;
+using Values_PhoneNumber = MsgnR.Server.Core.Values.PhoneNumber;
 
-namespace MessageR.Server.Core.Utils;
+namespace MsgnR.Server.Core.Utils;
 
 public static class Formatters
 {
-    extension(PhoneNumber phoneNumber)
+    extension(Values_PhoneNumber phoneNumber)
     {
         public string Format() => FormatPhoneNumber(phoneNumber);
 
@@ -13,7 +14,10 @@ public static class Formatters
             phoneNumber is { Normalized: not null } ? FormatPhoneNumber(phoneNumber) : null;
     }
 
-    private static string FormatPhoneNumber(PhoneNumber phoneNumber, string defaultRegion = "US")
+    private static string FormatPhoneNumber(
+        Values_PhoneNumber phoneNumber,
+        string defaultRegion = "US"
+    )
     {
         var util = PhoneNumberUtil.GetInstance();
         var parsedNumber = util.Parse(phoneNumber.Normalized, defaultRegion);

@@ -1,4 +1,4 @@
-namespace Startup;
+namespace MsgnR.Server.Startup;
 
 /// <summary>
 /// Represents a unit of background work that can be executed by the startup task queue.

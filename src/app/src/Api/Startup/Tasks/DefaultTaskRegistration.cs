@@ -1,7 +1,7 @@
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Startup;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Startup;
 
-namespace MessageR.Server.Api.Startup.Tasks;
+namespace MsgnR.Server.Api.Startup.Tasks;
 
 public static class DefaultTaskRegistration
 {

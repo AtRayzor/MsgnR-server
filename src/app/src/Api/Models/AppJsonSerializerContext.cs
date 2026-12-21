@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using MessageR.Server.Api.Models.Accounts;
-using MessengeR.Server.Services.Notifications;
+using MsgnR.Server.Api.Models.Accounts;
+using MsgnR.Server.Services.Notifications;
 
-namespace MessageR.Server.Api.Models;
+namespace MsgnR.Server.Api.Models;
 
 [JsonSourceGenerationOptions(
     JsonSerializerDefaults.Web,

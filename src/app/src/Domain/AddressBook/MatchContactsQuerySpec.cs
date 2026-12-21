@@ -1,11 +1,12 @@
 using System.Linq.Expressions;
-using LinqKit;
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Core.Values.Media;
+using MsgnR.Server.Domain.Abstractions.Specs;
+using MsgnR.Server.Domain.Accounts;
 
-namespace MessageR.Server.Domain.AddressBook;
+namespace MsgnR.Server.Domain.AddressBook;
 
 public class MatchContactsQuerySpec : IQuerySpecification<Account, UserContactReadModel>
 {

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 
-namespace MessageR.Server.Api.Hub;
+namespace MsgnR.Server.Api.Hub;
 
 public partial class MessageRHub(IInstallationTracker tracker, ILogger<MessageRHub> logger)
     : Hub<IMessageRClient>

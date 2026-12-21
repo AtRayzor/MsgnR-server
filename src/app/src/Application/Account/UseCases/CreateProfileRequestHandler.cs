@@ -1,10 +1,10 @@
 using Mediator;
-using MessageR.Server.Core;
-using MessageR.Server.Domain.Accounts;
-using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Services.Account.DTOs;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.UseCases;
+namespace MsgnR.Server.Services.Account.UseCases;
 
 public class CreateProfileRequestHandler(IUserAccountRepository repository)
     : IRequestHandler<CreateProfileCommandDto, UseCaseResult<CreateProfileResponseDto>>

@@ -1,20 +1,21 @@
 using System.Linq.Expressions;
-using MessageR.Server.Core;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Abstractions.Specs;
+using MsgnR.Server.Domain.Accounts;
 
-namespace MessageR.Server.Domain.Conversation.Specs;
+namespace MsgnR.Server.Domain.Conversation.Specs;
 
 public class ConversationDetailsQuerySpec
     : IBulkQuerySpecification<
         ConversationId,
-        Core.PersistenceModels.Conversation,
+        MsgnR.Server.Core.PersistenceModels.Conversation,
         ConversationDetailReadModel,
         ConversationDetailsQuerySpec
     >
 {
     private ConversationDetailsQuerySpec(
-        Expression<Func<Core.PersistenceModels.Conversation, bool>> predicate
+        Expression<Func<MsgnR.Server.Core.PersistenceModels.Conversation, bool>> predicate
     )
     {
         Predicate = predicate;
@@ -38,10 +39,12 @@ public class ConversationDetailsQuerySpec
     public static ConversationDetailsQuerySpec Create(ConversationId conversationId) =>
         new(e => e.Id == conversationId.Value);
 
-    public Expression<Func<Core.PersistenceModels.Conversation, bool>> Predicate { get; }
+    public Expression<
+        Func<MsgnR.Server.Core.PersistenceModels.Conversation, bool>
+    > Predicate { get; }
 
     public Expression<
-        Func<Core.PersistenceModels.Conversation, ConversationDetailReadModel>
+        Func<MsgnR.Server.Core.PersistenceModels.Conversation, ConversationDetailReadModel>
     > Projection =>
         field ??= e => new ConversationDetailReadModel(
             Id: ConversationId.Create(e.Id),

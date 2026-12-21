@@ -1,8 +1,8 @@
-using MessageR.Server.Core.Accounts;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Core.Accounts;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Accounts;
 
-namespace MessengeR.Server.Services.Account.DTOs;
+namespace MsgnR.Server.Services.Account.DTOs;
 
 public sealed record UpdatedUserInfoQueryResponseDto(
     AccountResourceId ResourceId,

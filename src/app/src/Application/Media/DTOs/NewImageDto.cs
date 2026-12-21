@@ -1,6 +1,6 @@
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Values.Media;
 
-namespace MessengeR.Server.Services.Media.DTOs;
+namespace MsgnR.Server.Services.Media.DTOs;
 
 public record NewImageDto(
     FileHandle FileHandle,

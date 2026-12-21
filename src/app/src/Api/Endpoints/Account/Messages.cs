@@ -1,4 +1,4 @@
-namespace MessageR.Server.Api.Endpoints.Account;
+namespace MsgnR.Server.Api.Endpoints.Account;
 
 public static class Messages
 {
@@ -8,13 +8,10 @@ public static class Messages
         {
             var messages = endpoints.MapGroup("/accounts/messages");
 
-            messages.MapPost(
-                "/email-verification",
-                () =>
-                {
-                    return Results.Ok();
-                }
-            );
+            messages.MapPost("/email-verification", () =>
+            {
+                return Results.Ok();
+            });
 
             return endpoints;
         }

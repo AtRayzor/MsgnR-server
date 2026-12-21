@@ -1,7 +1,7 @@
-using MessageR.Server.Core.PersistenceModels.Facets;
 using Microsoft.AspNetCore.Identity;
+using MsgnR.Server.Core.PersistenceModels.Facets;
 
-namespace MessageR.Server.Core.PersistenceModels;
+namespace MsgnR.Server.Core.PersistenceModels;
 
 public class User : IdentityUser<Guid>, IEmailStatusFacet
 {

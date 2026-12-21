@@ -1,3 +1,3 @@
-namespace MessageR.Server.Api.Models.Abstract;
+namespace MsgnR.Server.Api.Models.Abstract;
 
 public interface IContractWithClaim;

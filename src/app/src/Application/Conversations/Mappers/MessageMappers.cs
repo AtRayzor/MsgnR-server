@@ -1,8 +1,8 @@
-using MessageR.Server.Domain.Messages;
-using MessengeR.Server.Services.Conversations.Messages.DTOs;
-using MessengeR.Server.Services.Media.Mappers;
+using MsgnR.Server.Domain.Messages;
+using MsgnR.Server.Services.Conversations.Messages.DTOs;
+using MsgnR.Server.Services.Media.Mappers;
 
-namespace MessengeR.Server.Services.Conversations.Mappers;
+namespace MsgnR.Server.Services.Conversations.Mappers;
 
 internal static class MessageMappers
 {

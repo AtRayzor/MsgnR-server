@@ -1,6 +1,6 @@
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Values;
 
-namespace MessengeR.Server.Services.Account.Messaging;
+namespace MsgnR.Server.Services.Account.Messaging;
 
 /// <summary>
 /// Represents an email message with recipients, subject, body, and formatting options.

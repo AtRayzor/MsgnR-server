@@ -1,6 +1,6 @@
-using MessageR.Server.Core;
+using MsgnR.Server.Core.Ids;
 
-namespace MessageR.Server.Domain;
+namespace MsgnR.Server.Domain.Abstractions;
 
 /// <summary>
 /// Defines a base domain entity with a strongly-typed GUID identifier.
@@ -25,7 +25,6 @@ public interface IEntity<out TId> : IEntity
     new TId Id { get; }
 
     ITypeSafeId<Guid> IEntity.Id => Id;
-    
 }
 
 /// <summary>

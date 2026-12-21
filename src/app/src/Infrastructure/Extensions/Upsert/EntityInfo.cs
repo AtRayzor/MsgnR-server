@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore.Metadata;
 
-namespace MessageR.Server.Infrastructure.Extensions.Upsert;
+namespace MsgnR.Server.Infrastructure.Extensions.Upsert;
 
 internal readonly ref struct EntityInfo
 {

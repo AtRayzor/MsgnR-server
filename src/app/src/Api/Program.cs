@@ -1,21 +1,21 @@
 using System.Text.Json;
-using MessageR.Server.Api.EmailMessages;
-using MessageR.Server.Api.Endpoints;
-using MessageR.Server.Api.Endpoints.Account;
-using MessageR.Server.Api.Endpoints.AddressBook;
-using MessageR.Server.Api.Endpoints.Conversations;
-using MessageR.Server.Api.ExceptionHandlers;
-using MessageR.Server.Api.Hub;
-using MessageR.Server.Api.Middleware;
-using MessageR.Server.Api.Models;
-using MessageR.Server.Api.Services;
-using MessageR.Server.Api.Startup;
-using MessageR.Server.Api.Startup.Tasks;
-using MessageR.Server.Infrastructure;
 using MessageR.Server.Tools.EmailUtils;
-using MessengeR.Server.Services;
-using MessengeR.Server.Services.Account;
-using Scalar.AspNetCore;
+using MsgnR.Server.Api.EmailMessages;
+using MsgnR.Server.Api.Endpoints;
+using MsgnR.Server.Api.Endpoints.Account;
+using MsgnR.Server.Api.Endpoints.AddressBook;
+using MsgnR.Server.Api.Endpoints.Conversations;
+using MsgnR.Server.Api.ExceptionHandlers;
+using MsgnR.Server.Api.Hub;
+using MsgnR.Server.Api.Middleware;
+using MsgnR.Server.Api.Services;
+using MsgnR.Server.Api.Startup;
+using MsgnR.Server.Api.Startup.Tasks;
+using MsgnR.Server.Infrastructure;
+using MsgnR.Server.Services;
+using MsgnR.Server.Services.Account;
+using AppJsonSerializerContext = MsgnR.Server.Api.Models.AppJsonSerializerContext;
+using ServerErrorExceptionHandler = MsgnR.Server.Api.ExceptionHandlers.ServerErrorExceptionHandler;
 
 const string corsPolicyName = "MessageRCorsPolicy";
 

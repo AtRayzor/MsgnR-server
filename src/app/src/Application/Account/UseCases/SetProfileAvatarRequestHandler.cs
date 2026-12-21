@@ -1,12 +1,13 @@
 using Mediator;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Media;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Core.Values.Media;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Services.Account.DTOs;
+using MsgnR.Server.Services.Media;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.UseCases;
+namespace MsgnR.Server.Services.Account.UseCases;
 
 public class SetProfileAvatarRequestHandler(
     IUserAccountRepository accountRepository,

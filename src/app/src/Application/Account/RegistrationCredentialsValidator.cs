@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
-using MessageR.Server.Core;
-using MessageR.Server.Core.Validation;
+using MsgnR.Server.Core;
+using MsgnR.Server.Core.Validation;
 
-namespace MessengeR.Server.Services.Account;
+namespace MsgnR.Server.Services.Account;
 
 internal static partial class RegistrationCredentialsValidator
 {
@@ -11,14 +11,13 @@ internal static partial class RegistrationCredentialsValidator
         public ValidationResponse Validate() =>
             credentials switch
             {
-                PasswordCredentials passwordCredentials =>
-                    ValidatePasswordCredentials(passwordCredentials)
+                PasswordCredentials passwordCredentials => ValidatePasswordCredentials(
+                    passwordCredentials
+                ),
             };
     }
 
-    private static ValidationResponse ValidatePasswordCredentials(
-        PasswordCredentials credentials
-    )
+    private static ValidationResponse ValidatePasswordCredentials(PasswordCredentials credentials)
     {
         if (credentials.Password != credentials.RepeatedPassword)
         {

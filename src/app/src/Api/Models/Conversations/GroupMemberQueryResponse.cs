@@ -1,4 +1,6 @@
-namespace MessageR.Server.Api.Models.Conversations;
+using MsgnR.Server.Api.Models.Media;
+
+namespace MsgnR.Server.Api.Models.Conversations;
 
 public record GroupMemberQueryResponse(
     string Id,

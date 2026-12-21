@@ -1,6 +1,6 @@
-using MessageR.Server.Api.Bindings;
+using MsgnR.Server.Api.Bindings;
 
-namespace MessageR.Server.Api.Models.BulkQueries;
+namespace MsgnR.Server.Api.Models.BulkQueries;
 
 public closed record BulkQueryParams : IBulkQueryParams
 {

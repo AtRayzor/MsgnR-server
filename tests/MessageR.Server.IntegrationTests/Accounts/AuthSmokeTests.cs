@@ -5,11 +5,11 @@ using Aspire.Hosting;
 using Aspire.Hosting.Testing;
 using AwesomeAssertions;
 using Bogus;
-using MessageR.Server.Api.Models.Accounts;
 using MessageR.Server.Core.PersistenceModels;
 using MessageR.Server.Core.Utils;
 using MessageR.Server.IntegrationTests.Utils;
 using MessageR.Tools.TestUtils;
+using MsgnR.Server.Api.Models.Accounts;
 
 namespace MessageR.Server.IntegrationTests.Accounts;
 

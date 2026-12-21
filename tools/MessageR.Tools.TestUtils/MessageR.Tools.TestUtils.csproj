@@ -9,7 +9,7 @@
     <PackageReference Include="xunit.v3.extensibility.core" Version="3.2.2" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\host\AppHost\MessageR.Orchestration.AppHost.csproj" />
-    <ProjectReference Include="..\..\src\server\src\Infrastructure\MessageR.Server.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\app\src\Infrastructure\MsgnR.Server.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\host\AppHost\MsgnR.Orchestration.AppHost.csproj" />
   </ItemGroup>
 </Project>

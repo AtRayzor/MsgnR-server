@@ -1,6 +1,3 @@
-namespace MessageR.Server.Domain;
+namespace MsgnR.Server.Domain;
 
-public class IQueryService
-{
-    
-}
+public class IQueryService { }

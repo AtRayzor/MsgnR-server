@@ -1,6 +1,6 @@
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Values;
 
-namespace MessageR.Server.Domain.Accounts;
+namespace MsgnR.Server.Domain.Accounts;
 
 public sealed record UserSecurityToken(
     UserSecurityTokenId Id,

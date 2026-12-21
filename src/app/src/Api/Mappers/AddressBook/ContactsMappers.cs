@@ -1,12 +1,11 @@
-using MessageR.Server.Api.Models;
-using MessageR.Server.Api.Models.AddressBook;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.AddressBook;
-using MessengeR.Server.Services.Contacts.DTOs;
+using MsgnR.Server.Api.Models.AddressBook;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.AddressBook;
+using MsgnR.Server.Services.Contacts.DTOs;
 
-namespace MessageR.Server.Api.Mappers.AddressBook;
+namespace MsgnR.Server.Api.Mappers.AddressBook;
 
 public static class ContactsMappers
 {

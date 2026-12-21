@@ -1,12 +1,12 @@
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessengeR.Server.Services.Account.Messaging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Services.Account.Messaging;
 using RestSharp;
 using RestSharp.Authenticators;
 
-namespace MessageR.Server.Infrastructure.Messaging;
+namespace MsgnR.Server.Infrastructure.Messaging;
 
 internal sealed partial class RestApiEmailService(
     RestApiEmailOptions options,

@@ -1,10 +1,9 @@
-using MessageR.Server.Api.Auth;
 using Microsoft.AspNetCore.SignalR;
+using MsgnR.Server.Api.Auth;
 
-namespace MessageR.Server.Api.Hub;
+namespace MsgnR.Server.Api.Hub;
 
 public class AppInstallationUserIdProvider : IUserIdProvider
 {
-    public string? GetUserId(HubConnectionContext connection) =>
-        connection.User.ClientId;
+    public string? GetUserId(HubConnectionContext connection) => connection.User.ClientId;
 }

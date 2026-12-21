@@ -1,6 +1,6 @@
-using MessageR.Server.Core;
+using MsgnR.Server.Core;
 
-namespace MessengeR.Server.Services.Result;
+namespace MsgnR.Server.Services.Result;
 
 /// <summary>
 /// Represents an error response returned from a use case operation.

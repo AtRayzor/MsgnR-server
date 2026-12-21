@@ -1,17 +1,18 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Security.Claims;
 using System.Text;
-using MessageR.Server.Core;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Installation;
 using JwtRegisteredClaimNames = System.IdentityModel.Tokens.Jwt.JwtRegisteredClaimNames;
-using SecurityToken = MessageR.Server.Core.Values.SecurityToken;
+using SecurityToken = MsgnR.Server.Core.Values.SecurityToken;
 
-namespace MessengeR.Server.Services.Account;
+namespace MsgnR.Server.Services.Account;
 
 /// <summary>
 /// Generates JSON Web Tokens (JWTs) for authenticated organization and employee accounts.

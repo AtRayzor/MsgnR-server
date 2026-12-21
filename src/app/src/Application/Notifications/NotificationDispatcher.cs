@@ -1,6 +1,6 @@
 using System.Threading.Channels;
 
-namespace MessengeR.Server.Services.Notifications;
+namespace MsgnR.Server.Services.Notifications;
 
 public interface INotificationSource
 {

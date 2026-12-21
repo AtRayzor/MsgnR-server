@@ -1,7 +1,7 @@
-using MessageR.Server.Api.Auth;
-using MessageR.Server.Api.Models.Abstract;
+using MsgnR.Server.Api.Auth;
+using MsgnR.Server.Api.Models.Abstract;
 
-namespace MessageR.Server.Api.Endpoints;
+namespace MsgnR.Server.Api.Endpoints;
 
 internal static class BaseApiFilters
 {
@@ -20,12 +20,7 @@ internal static class BaseApiFilters
         EndpointFilterDelegate next
     )
     {
-        var contract =
-            invocationContext
-                .Arguments
-                .OfType<IContractWithClaim>()
-                .SingleOrDefault();
-        
+        var contract = invocationContext.Arguments.OfType<IContractWithClaim>().SingleOrDefault();
 
         var user = invocationContext.HttpContext.User;
 
@@ -34,37 +29,23 @@ internal static class BaseApiFilters
             if (user.AccountId is not { } accountId)
             {
                 return ValueTask.FromException<object?>(
-                    new BadHttpRequestException(
-                        "Unauthorized",
-                        statusCode: 401
-                    )
+                    new BadHttpRequestException("Unauthorized", statusCode: 401)
                 );
             }
 
-            BindClaimToContractModel(
-                contract,
-                nameof(IContractWithAccountId.AccountId),
-                accountId
-            );
+            BindClaimToContractModel(contract, nameof(IContractWithAccountId.AccountId), accountId);
         }
-        
+
         if (contract is IContractWithUserId)
         {
             if (user.UserId is not { } userId)
             {
                 return ValueTask.FromException<object?>(
-                    new BadHttpRequestException(
-                        "Unauthorized",
-                        statusCode: 401
-                    )
+                    new BadHttpRequestException("Unauthorized", statusCode: 401)
                 );
             }
 
-            BindClaimToContractModel(
-                contract,
-                nameof(IContractWithAccountId.AccountId),
-                userId
-            );
+            BindClaimToContractModel(contract, nameof(IContractWithAccountId.AccountId), userId);
         }
 
         return next(invocationContext);

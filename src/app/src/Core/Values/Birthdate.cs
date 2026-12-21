@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace MessageR.Server.Core.Values;
+namespace MsgnR.Server.Core.Values;
 
 public sealed record Birthdate(DateOnly Value) : ISimpleValue<DateOnly>
 {

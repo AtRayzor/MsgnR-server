@@ -1,6 +1,6 @@
-using MessageR.Server.Core;
+using MsgnR.Server.Core.Ids;
 
-namespace MessageR.Server.Domain;
+namespace MsgnR.Server.Domain.Abstractions;
 
 /// <summary>
 /// Base class for aggregate roots with a strongly-typed identifier.

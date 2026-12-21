@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace MessengeR.Server.Services.Notifications;
+namespace MsgnR.Server.Services.Notifications;
 
 public sealed record NotificationRequest(string[] Fids, NotificationBody Body);
 

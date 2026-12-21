@@ -1,12 +1,12 @@
 using MailKit.Net.Smtp;
 using MailKit.Security;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessengeR.Server.Services.Account.Messaging;
 using Microsoft.Extensions.Logging;
 using MimeKit;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Services.Account.Messaging;
 
-namespace MessageR.Server.Infrastructure.Messaging;
+namespace MsgnR.Server.Infrastructure.Messaging;
 
 internal sealed class SmtpEmailService(SmtpEmailOptions options, ILogger<SmtpEmailService> logger)
     : IEmailService<SmtpEmailOptions>

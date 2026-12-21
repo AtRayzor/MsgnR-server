@@ -1,14 +1,11 @@
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Messages;
-using MessengeR.Server.Services.Conversations.DTOs;
-using MessengeR.Server.Services.Conversations.Messages.DTOs;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Domain.Messages;
+using MsgnR.Server.Services.Conversations.Messages.DTOs;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Conversations.Messages.UseCases;
+namespace MsgnR.Server.Services.Conversations.Messages.UseCases;
 
 public class AddOrUpdateReactionHandler(IMessageRepository repository)
-    : IUseCaseCommandHandler<AddOrUpdateReactionDto,
-        ReactionsCommandResponseDto>
+    : IUseCaseCommandHandler<AddOrUpdateReactionDto, ReactionsCommandResponseDto>
 {
     public async ValueTask<UseCaseResult<ReactionsCommandResponseDto>> Handle(
         AddOrUpdateReactionDto command,

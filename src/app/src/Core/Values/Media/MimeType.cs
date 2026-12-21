@@ -1,4 +1,4 @@
-namespace MessageR.Server.Core.Values;
+namespace MsgnR.Server.Core.Values.Media;
 
 /// <summary>
 /// Represents a MIME type value (e.g., "image/png").

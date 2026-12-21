@@ -1,3 +1,3 @@
-namespace MessageR.Server.Api.Models;
+namespace MsgnR.Server.Api.Models;
 
 public record ConnectionCheckResponse(string Message);

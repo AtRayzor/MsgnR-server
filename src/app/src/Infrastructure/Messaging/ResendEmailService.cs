@@ -1,14 +1,13 @@
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessengeR.Server.Services.Account.Messaging;
-using MessengeR.Server.Services.Result;
 using Microsoft.Extensions.Logging;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Services.Account.Messaging;
 using Resend;
-using EmailMessage = MessengeR.Server.Services.Account.Messaging.EmailMessage;
+using EmailMessage = MsgnR.Server.Services.Account.Messaging.EmailMessage;
 using ResendEmailAddress = Resend.EmailAddress;
 using ResendEmailMessage = Resend.EmailMessage;
 
-namespace MessageR.Server.Infrastructure.Messaging;
+namespace MsgnR.Server.Infrastructure.Messaging;
 
 public class ResendEmailService(ResendEmailOptions options, ILogger<ResendEmailService> logger)
     : IEmailService<ResendEmailOptions>

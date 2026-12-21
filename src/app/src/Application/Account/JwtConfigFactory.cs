@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Configuration;
 
-namespace MessengeR.Server.Services.Account;
+namespace MsgnR.Server.Services.Account;
 
 public class JwtConfigFactory(IConfiguration config)
 {

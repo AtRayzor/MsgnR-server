@@ -1,7 +1,8 @@
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Domain;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Abstractions.Specs;
 
-namespace MessageR.Server.Infrastructure.Repositories;
+namespace MsgnR.Server.Infrastructure.Repositories;
 
 public static class SyncQueryReadModelExtensions
 {

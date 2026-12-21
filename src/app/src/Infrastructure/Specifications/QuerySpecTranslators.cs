@@ -1,7 +1,7 @@
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Domain;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Domain.Abstractions.Specs;
 
-namespace MessageR.Server.Infrastructure.Specifications;
+namespace MsgnR.Server.Infrastructure.Specifications;
 
 internal static class QuerySpecTranslators
 {

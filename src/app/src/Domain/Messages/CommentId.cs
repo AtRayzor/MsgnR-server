@@ -1,5 +1,5 @@
-using MessageR.Server.Core;
+using MsgnR.Server.Core.Ids;
 
-namespace MessageR.Server.Domain.Messages;
+namespace MsgnR.Server.Domain.Messages;
 
 public readonly record struct CommentId(Guid Value) : ITypeSafeId<Guid>;

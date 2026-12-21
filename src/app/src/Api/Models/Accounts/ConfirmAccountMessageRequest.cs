@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace MessageR.Server.Api.Models.Accounts;
+namespace MsgnR.Server.Api.Models.Accounts;
 
 public class ConfirmAccountMessageRequest
 {

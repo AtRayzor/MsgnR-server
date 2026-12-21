@@ -1,12 +1,12 @@
-using MessageR.Server.Core;
-using MessageR.Server.Core.Accounts;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
 using Microsoft.AspNetCore.Identity;
-using Startup;
+using MsgnR.Server.Core.Accounts;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Startup;
 
-namespace MessageR.Server.Api.Startup.Tasks;
+namespace MsgnR.Server.Api.Startup.Tasks;
 
 public class TestUsersSeedingTask(
     IHostEnvironment hostEnvironment,

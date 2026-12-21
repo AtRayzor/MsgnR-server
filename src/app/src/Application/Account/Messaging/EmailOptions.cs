@@ -1,4 +1,4 @@
-namespace MessengeR.Server.Services.Account.Messaging;
+namespace MsgnR.Server.Services.Account.Messaging;
 
 /// <summary>
 ///  The method used to request email an email to be sent.

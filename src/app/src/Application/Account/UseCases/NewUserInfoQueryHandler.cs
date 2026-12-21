@@ -1,16 +1,14 @@
 using Mediator;
-using MessageR.Server.Domain;
-using MessageR.Server.Domain.Accounts.Specs;
-using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Account.Mappers;
-using MessengeR.Server.Services.Notifications;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Domain;
+using MsgnR.Server.Domain.Accounts.Specs;
+using MsgnR.Server.Services.Account.DTOs;
+using MsgnR.Server.Services.Account.Mappers;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.UseCases;
+namespace MsgnR.Server.Services.Account.UseCases;
 
-public class NewUserInfoQueryHandler(
-    IReadRepository<MessageR.Server.Core.PersistenceModels.Account> readRepository
-) : IRequestHandler<NewUserInfoQueryDto, UseCaseResult<NewUserInfoQueryResponseDto>>
+public class NewUserInfoQueryHandler(IReadRepository<Core.PersistenceModels.Account> readRepository)
+    : IRequestHandler<NewUserInfoQueryDto, UseCaseResult<NewUserInfoQueryResponseDto>>
 {
     public async ValueTask<UseCaseResult<NewUserInfoQueryResponseDto>> Handle(
         NewUserInfoQueryDto query,
@@ -29,7 +27,7 @@ public class NewUserInfoQueryHandler(
                 );
             }
 
-            return UseCaseResult.Success(readModel.ToDto());
+            return UseCaseResult.Success<NewUserInfoQueryResponseDto>(readModel.ToDto());
         }
         catch (Exception e)
         {

@@ -1,10 +1,9 @@
-using MessageR.Server.Api.Models.Accounts;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Domain.Accounts;
-using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Media.Mappers;
+using MsgnR.Server.Api.Models.Accounts;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Services.Account.DTOs;
 
-namespace MessageR.Server.Api.Mappers.Accounts;
+namespace MsgnR.Server.Api.Mappers.Accounts;
 
 public static class UpdateUserInfoQueryMappers
 {

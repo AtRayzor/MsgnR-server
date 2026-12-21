@@ -1,11 +1,11 @@
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
 using MessageR.Server.Tools.EmailUtils;
-using MessengeR.Server.Services.Account.Messaging;
-using MessengeR.Server.Services.Utils;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Installation;
+using MsgnR.Server.Services.Account.Messaging;
+using MsgnR.Server.Services.Utils;
 
-namespace MessengeR.Server.Services.Account;
+namespace MsgnR.Server.Services.Account;
 
 public sealed class AccountEmailMessagesFactory(
     IEmailMessageGenerator messageGenerator,

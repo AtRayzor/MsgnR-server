@@ -1,9 +1,10 @@
 using Mediator;
-using MessengeR.Server.Services.Notifications.DTOs;
+using MsgnR.Server.Services.Notifications.DTOs;
 
-namespace MessengeR.Server.Services.Notifications.UseCases;
+namespace MsgnR.Server.Services.Notifications.UseCases;
 
-public class SendNotificationHandler(INotificationDispatcher dispatcher): IRequestHandler<SendNotificationDto>
+public class SendNotificationHandler(INotificationDispatcher dispatcher)
+    : IRequestHandler<SendNotificationDto>
 {
     public async ValueTask<Unit> Handle(
         SendNotificationDto request,

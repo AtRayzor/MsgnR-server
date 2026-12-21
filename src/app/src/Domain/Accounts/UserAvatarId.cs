@@ -1,5 +1,5 @@
-using MessageR.Server.Domain.Image;
+using MsgnR.Server.Domain.Image;
 
-namespace MessageR.Server.Domain.Accounts;
+namespace MsgnR.Server.Domain.Accounts;
 
 public readonly record struct UserAvatarId(Guid Value) : IImageId;

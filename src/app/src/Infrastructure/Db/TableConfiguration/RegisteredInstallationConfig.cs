@@ -1,14 +1,11 @@
-using MessageR.Server.Core.PersistenceModels;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using MsgnR.Server.Core.PersistenceModels;
 
-namespace MessageR.Server.Infrastructure.Db.TableConfiguration;
+namespace MsgnR.Server.Infrastructure.Db.TableConfiguration;
 
-public class
-    RegisteredInstallationConfig : TableConfigBase<RegisteredInstallation, Guid>
+public class RegisteredInstallationConfig : TableConfigBase<RegisteredInstallation, Guid>
 {
-    protected override void ConfigureModel(
-        EntityTypeBuilder<RegisteredInstallation> builder
-    )
+    protected override void ConfigureModel(EntityTypeBuilder<RegisteredInstallation> builder)
     {
         builder
             .HasOne(e => e.Account)

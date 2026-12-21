@@ -1,5 +1,8 @@
+using System.Threading;
 using AppHost;
 using AppHost.Integrations.ObjectStorage;
+using Aspire.Hosting;
+using Aspire.Hosting.ApplicationModel;
 using Microsoft.Extensions.Configuration;
 using Projects;
 
@@ -37,7 +40,7 @@ var mediaBucket = objectStorage.AddBucket(IntegrationNames.MediaBucket);
 
 #pragma warning disable ASPIRECERTIFICATES001
 var api = builder
-    .AddProject<MessageR_Server_Api>(IntegrationNames.Server)
+    .AddProject<MsgnR_Server_Api>(IntegrationNames.Server)
     .WithExternalHttpEndpoints()
     .WithHttpEndpointPort(HostConfigurations.ServerApiPort)
     .WithEnvironment(ServerEnvironmentConfig.ConfigureEnv)
@@ -61,7 +64,7 @@ var api = builder
     .WithBucketReference(mediaBucket);
 
 builder
-    .AddProject<MessageR_Server_Auth>(IntegrationNames.Auth)
+    .AddProject<MsgnR_Server_Auth>(IntegrationNames.Auth)
     .WithExternalHttpEndpoints()
     .WithHttpEndpointPort(3050)
     .WithEnvironment(ctx =>

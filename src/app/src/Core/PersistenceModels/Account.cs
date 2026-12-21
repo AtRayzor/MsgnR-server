@@ -1,6 +1,6 @@
-using MessageR.Server.Core.PersistenceModels.Facets;
+using MsgnR.Server.Core.PersistenceModels.Facets;
 
-namespace MessageR.Server.Core.PersistenceModels;
+namespace MsgnR.Server.Core.PersistenceModels;
 
 public class Account : ISyncablePersistenceModel<Guid>, IMutableAccountStatusFacet
 {

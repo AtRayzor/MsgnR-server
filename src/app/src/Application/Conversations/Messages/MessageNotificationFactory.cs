@@ -1,21 +1,18 @@
-using MessageR.Server.Domain.Messages;
-using MessengeR.Server.Services.Notifications;
+using MsgnR.Server.Domain.Messages;
 
-namespace MessengeR.Server.Services.Conversations.Messages;
+namespace MsgnR.Server.Services.Conversations.Messages;
 
 public static class MessageNotificationFactory
 {
     extension(MessageRoot root)
     {
-        public DispatchedMessageNotificationRequest
-            CreateNotificationMessage() =>
+        public DispatchedMessageNotificationRequest CreateNotificationMessage() =>
             new(root.Id, root.ConversationId);
     }
 
     extension(IEnumerable<MessageRoot> roots)
     {
-        public DispatchedMultipleMessagesNotificationRequest
-            CreateNotificationMessageForAll() =>
+        public DispatchedMultipleMessagesNotificationRequest CreateNotificationMessageForAll() =>
             new(roots.Select(r => r.Id));
     }
 }

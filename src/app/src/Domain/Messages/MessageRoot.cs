@@ -1,10 +1,10 @@
 using System.Collections.Immutable;
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Conversation;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Conversation;
 
-namespace MessageR.Server.Domain.Messages;
+namespace MsgnR.Server.Domain.Messages;
 
 public sealed class MessageRoot(MessageId id) : AggregateRoot<MessageId>(id), ISynchronizable
 {

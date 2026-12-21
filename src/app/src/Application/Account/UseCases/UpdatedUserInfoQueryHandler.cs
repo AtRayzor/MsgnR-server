@@ -1,14 +1,13 @@
-using MessageR.Server.Domain;
-using MessageR.Server.Domain.Accounts.Specs;
-using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Account.Mappers;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Domain;
+using MsgnR.Server.Domain.Accounts.Specs;
+using MsgnR.Server.Services.Account.DTOs;
+using MsgnR.Server.Services.Account.Mappers;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.UseCases;
+namespace MsgnR.Server.Services.Account.UseCases;
 
-public class UpdatedUserInfoQueryHandler(
-    IReadRepository<MessageR.Server.Core.PersistenceModels.Account> repository
-) : IUseCaseQueryHandler<UpdatedUserInfoQueryDto, UpdatedUserInfoQueryResponseDto>
+public class UpdatedUserInfoQueryHandler(IReadRepository<Core.PersistenceModels.Account> repository)
+    : IUseCaseQueryHandler<UpdatedUserInfoQueryDto, UpdatedUserInfoQueryResponseDto>
 {
     public async ValueTask<UseCaseResult<UpdatedUserInfoQueryResponseDto>> Handle(
         UpdatedUserInfoQueryDto query,
@@ -25,6 +24,6 @@ public class UpdatedUserInfoQueryHandler(
             );
         }
 
-        return UseCaseResult.Success(readModel.ToDto());
+        return UseCaseResult.Success<UpdatedUserInfoQueryResponseDto>(readModel.ToDto());
     }
 }

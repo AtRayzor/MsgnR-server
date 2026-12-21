@@ -1,12 +1,11 @@
-using MessageR.Server.Api.Models.Conversations;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Messages;
-using MessengeR.Server.Services.Conversations.DTOs;
-using MessengeR.Server.Services.Conversations.Messages.DTOs;
+using MsgnR.Server.Api.Models.Conversations;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Messages;
+using MsgnR.Server.Services.Conversations.Messages.DTOs;
 
-namespace MessageR.Server.Api.Mappers;
+namespace MsgnR.Server.Api.Mappers;
 
 public static class ReactionMappers
 {

@@ -1,6 +1,6 @@
-using MessageR.Server.Core;
+using MsgnR.Server.Core.Ids;
 
-namespace MessageR.Server.Domain;
+namespace MsgnR.Server.Domain.Abstractions;
 
 public interface IBulkQueryReadModel<TId> : IReadModel<TId>
     where TId : struct, ITypeSafeId<Guid>;

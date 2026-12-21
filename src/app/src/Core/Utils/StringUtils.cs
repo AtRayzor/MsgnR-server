@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace MessageR.Server.Core.Utils;
+namespace MsgnR.Server.Core.Utils;
 
 /// <summary>
 /// Utilities and extension members for working with strings.

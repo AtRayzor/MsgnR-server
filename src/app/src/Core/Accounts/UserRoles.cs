@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace MessageR.Server.Core.Accounts;
+namespace MsgnR.Server.Core.Accounts;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum UserRole

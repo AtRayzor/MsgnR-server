@@ -1,13 +1,13 @@
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Domain;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Conversation.Specs;
-using MessengeR.Server.Services.Contacts.DTOs;
-using MessengeR.Server.Services.Conversations.DTOs;
-using MessengeR.Server.Services.Conversations.Mappers;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Domain;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Conversation.Specs;
+using MsgnR.Server.Services.Contacts.DTOs;
+using MsgnR.Server.Services.Conversations.DTOs;
+using MsgnR.Server.Services.Conversations.Mappers;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Contacts.UseCases;
+namespace MsgnR.Server.Services.Contacts.UseCases;
 
 public class ConversationBulkQueryHandler(IReadRepository<Conversation> readRepository)
     : IUseCaseQueryHandler<ConversationBulkQueryDto, IEnumerable<ConversationQueryResponseDto>>
@@ -22,9 +22,10 @@ public class ConversationBulkQueryHandler(IReadRepository<Conversation> readRepo
             var spec = ConversationDetailsQuerySpec.Create(query.AccountId, query.AfterTime);
 
             return UseCaseResult.Success(
-                (await readRepository.ReadManyAsync(spec, cancellationToken)).Select(model =>
-                    model.ToDto()
-                )
+                (await readRepository.ReadManyAsync(spec, cancellationToken)).Select<
+                    ConversationDetailReadModel,
+                    ConversationQueryResponseDto
+                >(model => model.ToDto())
             );
         }
         catch (Exception e)

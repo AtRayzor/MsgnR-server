@@ -1,4 +1,4 @@
-namespace MessageR.Server.Domain;
+namespace MsgnR.Server.Domain.Abstractions.Specs;
 
 public sealed record SyncQueryReadModel<TReadModel>(
     IEnumerable<TReadModel> Created,

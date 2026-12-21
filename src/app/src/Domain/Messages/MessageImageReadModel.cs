@@ -1,7 +1,7 @@
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Image;
+using MsgnR.Server.Core.Values.Media;
+using MsgnR.Server.Domain.Image;
 
-namespace MessageR.Server.Domain.Messages;
+namespace MsgnR.Server.Domain.Messages;
 
 public sealed record MessageImageReadModel(
     MessageImageId Id,
@@ -9,10 +9,4 @@ public sealed record MessageImageReadModel(
     MediaUrl Url,
     AltText AltText,
     DescriptionText Description
-) : ImageReadModelBase<MessageImageId>(
-    Id,
-    FileHandle,
-    Url,
-    AltText,
-    Description
-);
+) : ImageReadModelBase<MessageImageId>(Id, FileHandle, Url, AltText, Description);

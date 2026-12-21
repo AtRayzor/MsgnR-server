@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace MessageR.Server.Core.Utils;
+namespace MsgnR.Server.Core.Utils;
 
 /// <summary>
 /// Extensions members for built-in HTTP types.

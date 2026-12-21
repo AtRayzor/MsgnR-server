@@ -1,5 +1,5 @@
-using MessageR.Server.Domain.Image;
+using MsgnR.Server.Domain.Image;
 
-namespace MessageR.Server.Domain.Messages;
+namespace MsgnR.Server.Domain.Messages;
 
 public readonly record struct MessageImageId(Guid Value) : IImageId;

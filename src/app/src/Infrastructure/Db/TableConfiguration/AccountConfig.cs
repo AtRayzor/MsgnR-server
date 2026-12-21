@@ -1,9 +1,9 @@
-using MessageR.Server.Core.PersistenceModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Npgsql.EntityFrameworkCore.PostgreSQL.ValueGeneration;
+using Account = MsgnR.Server.Core.PersistenceModels.Account;
 
-namespace MessageR.Server.Infrastructure.Db.TableConfiguration;
+namespace MsgnR.Server.Infrastructure.Db.TableConfiguration;
 
 internal class AccountConfig : TableConfigBase<Account, Guid>
 {

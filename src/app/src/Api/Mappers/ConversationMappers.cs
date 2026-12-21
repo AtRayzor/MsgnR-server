@@ -1,18 +1,16 @@
-using MessageR.Server.Api.Models;
-using MessageR.Server.Api.Models.Conversations;
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.AddressBook;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Messages;
-using MessengeR.Server.Services.Conversations.DTOs;
-using MessengeR.Server.Services.Conversations.Messages.DTOs;
-using CreateConversationCommand = MessageR.Server.Api.Models.Conversations.CreateConversationCommand;
+using MsgnR.Server.Api.Models.Conversations;
+using MsgnR.Server.Api.Models.Media;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Messages;
+using MsgnR.Server.Services.Conversations.DTOs;
+using MsgnR.Server.Services.Conversations.Messages.DTOs;
+using CreateConversationCommand = MsgnR.Server.Api.Models.Conversations.CreateConversationCommand;
 
-namespace MessageR.Server.Api.Mappers;
+namespace MsgnR.Server.Api.Mappers;
 
 public static class ConversationMappers
 {

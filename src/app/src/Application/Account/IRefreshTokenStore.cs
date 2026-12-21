@@ -1,6 +1,6 @@
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Accounts;
 
-namespace MessengeR.Server.Services.Account;
+namespace MsgnR.Server.Services.Account;
 
 public interface IRefreshTokenStore
 {

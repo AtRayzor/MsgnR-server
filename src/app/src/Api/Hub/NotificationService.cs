@@ -1,7 +1,7 @@
-using MessengeR.Server.Services.Notifications;
 using Microsoft.AspNetCore.SignalR;
+using MsgnR.Server.Services.Notifications;
 
-namespace MessageR.Server.Api.Hub;
+namespace MsgnR.Server.Api.Hub;
 
 internal sealed class NotificationService(
     IInstallationTracker installationTracker,

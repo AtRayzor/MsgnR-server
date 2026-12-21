@@ -1,8 +1,7 @@
-using Mediator;
-using MessageR.Server.Core;
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Domain.Accounts;
 
-namespace MessengeR.Server.Services.Abstractions.Dtos;
+namespace MsgnR.Server.Services.Abstractions.Dtos;
 
 public abstract record BulkQueryDtoBase<TId>(
     UserAccountId AccountId,

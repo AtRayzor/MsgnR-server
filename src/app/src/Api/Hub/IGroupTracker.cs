@@ -1,4 +1,4 @@
-namespace MessageR.Server.Api.Hub;
+namespace MsgnR.Server.Api.Hub;
 
 public interface IGroupTracker
 {

@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
-using MessageR.Server.Core.Values;
-using static MessageR.Server.Core.Validation.ValidationRegexPatterns;
+using MsgnR.Server.Core.Values;
+using static MsgnR.Server.Core.Validation.ValidationRegexPatterns;
 
-namespace MessageR.Server.Core.Validation;
+namespace MsgnR.Server.Core.Validation;
 
 public static partial class NameValidator
 {

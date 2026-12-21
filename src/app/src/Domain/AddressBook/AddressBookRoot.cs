@@ -1,7 +1,8 @@
-using MessageR.Server.Core;
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Accounts;
 
-namespace MessageR.Server.Domain.AddressBook;
+namespace MsgnR.Server.Domain.AddressBook;
 
 public class AddressBookRoot : AggregateRoot<AddressBookId>
 {

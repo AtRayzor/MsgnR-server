@@ -1,7 +1,7 @@
-using MessageR.Server.Core.PersistenceModels;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using MsgnR.Server.Core.PersistenceModels;
 
-namespace MessageR.Server.Infrastructure.Db.TableConfiguration;
+namespace MsgnR.Server.Infrastructure.Db.TableConfiguration;
 
 public class ReactionConfig : TableConfigBase<Reaction, Guid>
 {

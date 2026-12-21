@@ -1,4 +1,4 @@
-namespace MessageR.Server.Api.Models.Conversations;
+namespace MsgnR.Server.Api.Models.Conversations;
 
 public abstract record MessageReactionResponse(
     string ReactorId,

@@ -1,8 +1,4 @@
-using System.Text.RegularExpressions;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-
-namespace MessengeR.Server.Services.Account;
+namespace MsgnR.Server.Services.Account;
 
 /// <summary>
 /// Configuration values used for issuing and validating JSON Web Tokens (JWT).

@@ -1,4 +1,4 @@
-namespace MessengeR.Server.Services.Account.Messaging;
+namespace MsgnR.Server.Services.Account.Messaging;
 
 /// <summary>
 /// Represents the body content of an email message.

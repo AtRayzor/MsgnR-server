@@ -1,7 +1,7 @@
 using Mediator;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.Messaging;
+namespace MsgnR.Server.Services.Account.Messaging;
 
 public static class SendEmailResultMappers
 {

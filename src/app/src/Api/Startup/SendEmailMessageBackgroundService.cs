@@ -1,8 +1,8 @@
 using Mediator;
-using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Account.Messaging;
+using MsgnR.Server.Services.Account.DTOs;
+using MsgnR.Server.Services.Account.Messaging;
 
-namespace MessageR.Server.Api.Startup;
+namespace MsgnR.Server.Api.Startup;
 
 public class SendEmailMessageBackgroundService(
     ISendEmailMessageRequestSource requestSource,
@@ -17,11 +17,14 @@ public class SendEmailMessageBackgroundService(
         }
     }
 
-    private void SendMessageWithoutBlocking(SendEmailMessageRequestDto request, CancellationToken ct)
+    private void SendMessageWithoutBlocking(
+        SendEmailMessageRequestDto request,
+        CancellationToken ct
+    )
     {
         _ = Task.Run(() => SendMessage(request), ct);
     }
-    
+
     private async Task SendMessage(SendEmailMessageRequestDto request)
     {
         await using var scope = scopeFactory.CreateAsyncScope();

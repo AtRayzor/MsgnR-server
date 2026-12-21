@@ -1,4 +1,4 @@
-namespace MessageR.Server.Core.Utils;
+namespace MsgnR.Server.Core.Utils;
 
 /// <summary>
 /// A lightweight, stack-friendly string builder that accumulates characters into an internal
@@ -125,9 +125,7 @@ public ref struct StringBuilderLight()
     /// <returns>The character at the specified index.</returns>
     /// <exception cref="IndexOutOfRangeException">Thrown when <paramref name="index"/> is outside the range of written characters.</exception>
     public char this[int index] =>
-        index < _bufferIndex
-            ? _internalBuffer[index]
-            : throw new IndexOutOfRangeException();
+        index < _bufferIndex ? _internalBuffer[index] : throw new IndexOutOfRangeException();
 
     private void Resize(int updatedSize)
     {

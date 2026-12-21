@@ -1,7 +1,8 @@
-using MessageR.Server.Core.PersistenceModels.Facets;
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.PersistenceModels.Facets;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Abstractions;
 
-namespace MessageR.Server.Domain.Accounts;
+namespace MsgnR.Server.Domain.Accounts;
 
 public record UpdatedUserInfoReadModel(
     AccountResourceId Id,

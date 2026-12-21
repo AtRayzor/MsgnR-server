@@ -1,12 +1,11 @@
 using Mediator;
-using MessageR.Server.Domain.Messages;
-using MessengeR.Server.Services.Conversations.Messages.DTOs;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Domain.Messages;
+using MsgnR.Server.Services.Conversations.Messages.DTOs;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Conversations.Messages.UseCases;
+namespace MsgnR.Server.Services.Conversations.Messages.UseCases;
 
-public class
-    SoftDeleteMessagesCommandHandler(IMessageRepository repository)
+public class SoftDeleteMessagesCommandHandler(IMessageRepository repository)
     : IUseCaseCommandHandler<SoftDeleteMessagesCommandDto>
 {
     public async ValueTask<UseCaseResult<Unit>> Handle(
@@ -14,21 +13,12 @@ public class
         CancellationToken cancellationToken
     )
     {
-        List<SoftDeleteMessagesSubCommandDto> subCommands =
-            [.. command.SubCommands];
+        List<SoftDeleteMessagesSubCommandDto> subCommands = [.. command.SubCommands];
 
         try
         {
-            var rootCommandPairs =
-                (await repository.GetAllAsync(
-                    subCommands.Select(sub => sub.Id)
-                ))
-                .Join(
-                    subCommands,
-                    root => root.Id,
-                    sub => sub.Id,
-                    (root, sub) => (root, sub)
-                )
+            var rootCommandPairs = (await repository.GetAllAsync(subCommands.Select(sub => sub.Id)))
+                .Join(subCommands, root => root.Id, sub => sub.Id, (root, sub) => (root, sub))
                 .ToList();
 
             foreach (var (root, (_, softDeletedAt)) in rootCommandPairs)

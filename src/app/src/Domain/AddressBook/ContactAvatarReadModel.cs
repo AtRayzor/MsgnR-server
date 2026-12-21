@@ -1,7 +1,7 @@
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Image;
+using MsgnR.Server.Core.Values.Media;
+using MsgnR.Server.Domain.Image;
 
-namespace MessageR.Server.Domain.AddressBook;
+namespace MsgnR.Server.Domain.AddressBook;
 
 public sealed record ContactAvatarReadModel(
     ContactAvatarId Id,
@@ -9,10 +9,4 @@ public sealed record ContactAvatarReadModel(
     MediaUrl Url,
     AltText AltText,
     DescriptionText Description
-) : ImageReadModelBase<ContactAvatarId>(
-    Id,
-    FileHandle,
-    Url,
-    AltText,
-    Description
-);
+) : ImageReadModelBase<ContactAvatarId>(Id, FileHandle, Url, AltText, Description);

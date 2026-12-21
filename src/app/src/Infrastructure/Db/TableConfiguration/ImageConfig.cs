@@ -1,8 +1,8 @@
-using MessageR.Server.Core.PersistenceModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using MsgnR.Server.Core.PersistenceModels;
 
-namespace MessageR.Server.Infrastructure.Db.TableConfiguration;
+namespace MsgnR.Server.Infrastructure.Db.TableConfiguration;
 
 internal class ImageConfig : TableConfigBase<Image, Guid>
 {

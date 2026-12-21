@@ -1,11 +1,10 @@
-using Google.Apis.Auth;
-using MessageR.Server.Api.Models.BulkQueries;
-using MessageR.Server.Core;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Domain.Accounts;
-using MessengeR.Server.Services.Abstractions.Dtos;
+using MsgnR.Server.Api.Models.BulkQueries;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Services.Abstractions.Dtos;
 
-namespace MessageR.Server.Api.Mappers.BulkQueries;
+namespace MsgnR.Server.Api.Mappers.BulkQueries;
 
 public static class BulkQueryMappers
 {

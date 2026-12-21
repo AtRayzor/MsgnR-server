@@ -1,11 +1,11 @@
 using Mediator;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Validation;
-using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Result;
 using Microsoft.AspNetCore.Identity;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.Validation;
+using MsgnR.Server.Services.Account.DTOs;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.UseCases;
+namespace MsgnR.Server.Services.Account.UseCases;
 
 internal sealed class UpdateCredentialsRequestHandler(UserManager<User> userManager)
     : IRequestHandler<UpdateCredentialsRequestDto, UseCaseResult<Unit>>

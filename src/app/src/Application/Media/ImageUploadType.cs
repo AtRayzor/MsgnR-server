@@ -1,6 +1,4 @@
-using System.Text.Json.Serialization;
-
-namespace MessengeR.Server.Services.Media;
+namespace MsgnR.Server.Services.Media;
 
 public enum ImageUploadType
 {

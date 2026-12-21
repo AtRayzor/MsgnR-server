@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 
-namespace MessageR.Server.Core.Utils;
+namespace MsgnR.Server.Core.Utils;
 
 public static class ExpressionUtils
 {

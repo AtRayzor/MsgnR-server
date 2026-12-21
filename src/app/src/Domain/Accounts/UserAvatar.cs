@@ -1,7 +1,7 @@
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Image;
+using MsgnR.Server.Core.Values.Media;
+using MsgnR.Server.Domain.Image;
 
-namespace MessageR.Server.Domain.Accounts;
+namespace MsgnR.Server.Domain.Accounts;
 
 public sealed record UserAvatar(
     UserAvatarId Id,

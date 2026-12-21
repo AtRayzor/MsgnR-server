@@ -2,15 +2,14 @@ using System.Collections;
 using System.Security.Claims;
 using System.Text;
 using AwesomeAssertions;
-using MessageR.Server.Api.Bindings;
-using MessageR.Server.Api.Models.Abstract;
-using MessageR.Server.Api.Models.Accounts;
-using MessageR.Server.Api.Models.BulkQueries;
 using MessageR.Server.Core.Utils;
 using MessageR.Server.Infrastructure.Migrations;
 using MessengeR.Server.Services.Account;
 using Microsoft.AspNetCore.Http;
 using Microsoft.IdentityModel.JsonWebTokens;
+using MsgnR.Server.Api.Bindings;
+using MsgnR.Server.Api.Models.Abstract;
+using MsgnR.Server.Services.Account;
 
 namespace MessageR.Server.Api.Tests.ModelBinding;
 

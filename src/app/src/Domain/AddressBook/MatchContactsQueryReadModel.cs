@@ -1,5 +1,5 @@
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Values;
 
-namespace MessageR.Server.Domain.AddressBook;
+namespace MsgnR.Server.Domain.AddressBook;
 
 public sealed record MatchContactsQueryReadModel(MatchContactIdentifier Identifier);

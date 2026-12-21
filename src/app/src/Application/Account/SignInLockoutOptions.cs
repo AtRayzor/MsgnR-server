@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Configuration;
 
-namespace MessengeR.Server.Services.Account;
+namespace MsgnR.Server.Services.Account;
 
 internal sealed record SignInLockoutConfigSection(
     int MaxAttempts = 5,
@@ -11,8 +11,7 @@ internal sealed record SignInLockoutOptions(int MaxAttempts, TimeSpan Expiration
 {
     public static SignInLockoutOptions FromConfig(IConfiguration config)
     {
-        var configSection =
-            config.GetSection("SignInLockout").Get<SignInLockoutConfigSection>()
+        var configSection = config.GetSection("SignInLockout").Get<SignInLockoutConfigSection>()
             ?? new SignInLockoutConfigSection();
         var expirationOffset = OffsetParser.Parse(configSection.ExpirationOffset);
 

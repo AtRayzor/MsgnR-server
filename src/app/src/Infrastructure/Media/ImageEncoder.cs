@@ -1,4 +1,4 @@
-namespace MessageR.Server.Infrastructure.Media;
+namespace MsgnR.Server.Infrastructure.Media;
 
 internal static class ImageEncoder
 {

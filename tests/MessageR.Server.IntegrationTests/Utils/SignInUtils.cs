@@ -1,6 +1,5 @@
-using MessageR.Server.Api.Models.Accounts;
 using MessageR.Server.Core.PersistenceModels;
-using MessengeR.Server.Services.Account.DTOs;
+using MsgnR.Server.Api.Models.Accounts;
 
 namespace MessageR.Server.IntegrationTests.Utils;
 

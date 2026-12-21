@@ -1,10 +1,10 @@
 using Mediator;
-using MessengeR.Server.Services.Account.Messaging;
-using MessengeR.Server.Services.Notifications;
-using MessengeR.Server.Services.Pipeline;
 using Microsoft.Extensions.DependencyInjection;
+using MsgnR.Server.Services.Account.Messaging;
+using MsgnR.Server.Services.Notifications;
+using MsgnR.Server.Services.Pipeline;
 
-namespace MessengeR.Server.Services;
+namespace MsgnR.Server.Services;
 
 public static class ServiceRegistration
 {

@@ -1,16 +1,14 @@
 using System.Collections.ObjectModel;
 using System.Data.Common;
-using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
-using Fyxr.Server.Infrastructure.Extensions.Upsert;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using ZLinq;
 using ZLinq.Linq;
 
-namespace MessageR.Server.Infrastructure.Extensions.Upsert;
+namespace MsgnR.Server.Infrastructure.Extensions.Upsert;
 
 internal static class UpsertCommand
 {

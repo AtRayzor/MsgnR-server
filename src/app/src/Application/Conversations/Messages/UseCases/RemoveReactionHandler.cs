@@ -1,10 +1,8 @@
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Messages;
-using MessengeR.Server.Services.Conversations.DTOs;
-using MessengeR.Server.Services.Conversations.Messages.DTOs;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Domain.Messages;
+using MsgnR.Server.Services.Conversations.Messages.DTOs;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Conversations.Messages.UseCases;
+namespace MsgnR.Server.Services.Conversations.Messages.UseCases;
 
 public class DeleteReactionHandler(IMessageRepository repository)
     : IUseCaseCommandHandler<DeleteReactionDto, ReactionsCommandResponseDto>
@@ -20,16 +18,13 @@ public class DeleteReactionHandler(IMessageRepository repository)
                 "The requested conversation was not found."
             );
         }
-        
-        
+
         try
         {
             message.RemoveReaction(command.ReactorId);
             await repository.StoreAsync(message);
 
-            return UseCaseResult.Success(
-                new ReactionsCommandResponseDto()
-            );
+            return UseCaseResult.Success(new ReactionsCommandResponseDto());
         }
         catch (Exception)
         {

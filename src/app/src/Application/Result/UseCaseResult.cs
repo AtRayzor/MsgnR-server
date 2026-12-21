@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using Mediator;
 
-namespace MessengeR.Server.Services.Result;
+namespace MsgnR.Server.Services.Result;
 
 /// <summary>
 /// Factory methods for creating use case results.

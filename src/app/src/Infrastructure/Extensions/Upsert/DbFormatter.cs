@@ -4,7 +4,7 @@ using Npgsql;
 using NpgsqlTypes;
 using ZLinq;
 
-namespace MessageR.Server.Infrastructure.Extensions.Upsert;
+namespace MsgnR.Server.Infrastructure.Extensions.Upsert;
 
 internal static class DbFormatter
 {
@@ -34,8 +34,7 @@ internal static class DbFormatter
             .Select(
                 object (prop, colIndex) =>
                 {
-                    var propertyInfo =
-                        prop.PropertyInfo
+                    var propertyInfo = prop.PropertyInfo
                         ?? entityType.GetProperty(prop.Name)
                         ?? throw new InvalidOperationException(
                             "The property info could not be found."
@@ -51,8 +50,8 @@ internal static class DbFormatter
                     value = isEnum ? Convert.ChangeType(value, valueType) : value;
                     var paramType = npgSqlParamType.MakeGenericType(valueType);
                     var npgsqlType = ToNpgsqlDbType(columnType);
-                    var param =
-                        (NpgsqlParameter?)Activator.CreateInstance(paramType, paramName, npgsqlType)
+                    var param = (NpgsqlParameter?)
+                        Activator.CreateInstance(paramType, paramName, npgsqlType)
                         ?? throw new InvalidOperationException();
 
                     var typedValueProp = paramType.GetProperty(

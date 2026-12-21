@@ -1,6 +1,6 @@
 using System.Reflection;
 using Aspire.Hosting.ApplicationModel;
-using MessageR.Server.Infrastructure.Db;
+using MsgnR.Server.Infrastructure.Db;
 using Xunit;
 
 namespace MessageR.Tools.TestUtils;

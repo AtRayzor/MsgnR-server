@@ -1,8 +1,8 @@
-using MessageR.Server.Domain.AddressBook;
-using MessengeR.Server.Services.Contacts.DTOs;
-using MessengeR.Server.Services.Media.Mappers;
+using MsgnR.Server.Domain.AddressBook;
+using MsgnR.Server.Services.Contacts.DTOs;
+using MsgnR.Server.Services.Media.Mappers;
 
-namespace MessengeR.Server.Services.Contacts;
+namespace MsgnR.Server.Services.Contacts;
 
 public static class ContactMappers
 {

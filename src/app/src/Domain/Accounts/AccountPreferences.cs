@@ -1,5 +1,5 @@
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Values;
 
-namespace MessageR.Server.Domain.Accounts;
+namespace MsgnR.Server.Domain.Accounts;
 
 public readonly record struct AccountPreferences(Base64EncodedData EncodedData);

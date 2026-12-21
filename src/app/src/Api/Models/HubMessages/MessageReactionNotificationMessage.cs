@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using MessageR.Server.Api.Models.Conversations;
+using MsgnR.Server.Api.Models.Conversations;
 
-namespace MessageR.Server.Api.Models.HubMessages;
+namespace MsgnR.Server.Api.Models.HubMessages;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum MessageReactionAction

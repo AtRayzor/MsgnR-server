@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace MessengeR.Server.Services.Account;
+namespace MsgnR.Server.Services.Account;
 
 internal static partial class OffsetParser
 {

@@ -1,6 +1,6 @@
-namespace MessageR.Server.Api.Models.Abstract;
+namespace MsgnR.Server.Api.Models.Abstract;
 
-public interface IContractWithResourceId: IContractWithClaim
+public interface IContractWithResourceId : IContractWithClaim
 {
-    string ResourceId { get;  }
+    string ResourceId { get; }
 }

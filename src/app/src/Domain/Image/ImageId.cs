@@ -1,5 +1,5 @@
-using MessageR.Server.Core;
+using MsgnR.Server.Core.Ids;
 
-namespace MessageR.Server.Domain.Image;
+namespace MsgnR.Server.Domain.Image;
 
-public interface IImageId: ITypeSafeId<Guid>;
+public interface IImageId : ITypeSafeId<Guid>;

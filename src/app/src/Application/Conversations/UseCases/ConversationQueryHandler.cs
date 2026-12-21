@@ -1,11 +1,11 @@
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Domain;
-using MessageR.Server.Domain.Conversation.Specs;
-using MessengeR.Server.Services.Conversations.DTOs;
-using MessengeR.Server.Services.Conversations.Mappers;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Domain;
+using MsgnR.Server.Domain.Conversation.Specs;
+using MsgnR.Server.Services.Conversations.DTOs;
+using MsgnR.Server.Services.Conversations.Mappers;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Conversations.UseCases;
+namespace MsgnR.Server.Services.Conversations.UseCases;
 
 public class ConversationQueryHandler(IReadRepository<Conversation> readRepository)
     : IUseCaseQueryHandler<ConversationQueryDto, ConversationQueryResponseDto>
@@ -25,6 +25,6 @@ public class ConversationQueryHandler(IReadRepository<Conversation> readReposito
             );
         }
 
-        return UseCaseResult.Success(readModel.ToDto());
+        return UseCaseResult.Success<ConversationQueryResponseDto>(readModel.ToDto());
     }
 }

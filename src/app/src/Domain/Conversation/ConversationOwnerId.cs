@@ -1,5 +1,5 @@
-using MessageR.Server.Core;
+using MsgnR.Server.Core.Ids;
 
-namespace MessageR.Server.Domain.Conversation;
+namespace MsgnR.Server.Domain.Conversation;
 
 public readonly record struct ConversationOwnerId(Guid Value) : ITypeSafeId<Guid>;

@@ -1,13 +1,12 @@
 using AwesomeAssertions;
 using MessageR.Server.Core;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Conversation.Specs;
-using MessageR.Server.Domain.Messages.Specs;
 using MessageR.Server.Domain.UserConversations;
-using MessageR.Server.Infrastructure.Db;
-using MessageR.Server.Infrastructure.Specifications;
 using Microsoft.EntityFrameworkCore;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Conversation.Specs;
+using MsgnR.Server.Domain.Messages.Specs;
+using MsgnR.Server.Infrastructure.Db;
 
 namespace MessageR.Server.Infrastructure.Tests.QueryTranslation;
 

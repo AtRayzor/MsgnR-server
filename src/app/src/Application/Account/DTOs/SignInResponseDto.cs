@@ -1,8 +1,6 @@
-using MessageR.Server.Core.Accounts;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Core.Values;
 
-namespace MessengeR.Server.Services.Account.DTOs;
+namespace MsgnR.Server.Services.Account.DTOs;
 
 public closed record SignInResponseDto
 {
@@ -11,8 +9,6 @@ public closed record SignInResponseDto
         public static IdentityResult Instance => field ??= new();
     }
 
-    public sealed record CredentialsResult(
-        SecurityToken AccessToken,
-        SecurityToken RefreshToken
-    ) : SignInResponseDto;
+    public sealed record CredentialsResult(SecurityToken AccessToken, SecurityToken RefreshToken)
+        : SignInResponseDto;
 }

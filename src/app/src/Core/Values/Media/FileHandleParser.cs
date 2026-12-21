@@ -1,4 +1,4 @@
-namespace MessageR.Server.Core.Values;
+namespace MsgnR.Server.Core.Values.Media;
 
 /// <summary>
 /// Provides utilities for parsing file handles from strings.

@@ -1,10 +1,9 @@
 using Mediator;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.Installation;
-using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Domain.Installation;
+using MsgnR.Server.Services.Account.DTOs;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.UseCases;
+namespace MsgnR.Server.Services.Account.UseCases;
 
 public class RegisterInstallationRequestHandler(IAppInstallationRepository repository)
     : IUseCaseRequestHandler<RegisterInstallationRequestDto>

@@ -1,4 +1,4 @@
-namespace MessengeR.Server.Services.Result;
+namespace MsgnR.Server.Services.Result;
 
 public interface IUseCaseResult
 {

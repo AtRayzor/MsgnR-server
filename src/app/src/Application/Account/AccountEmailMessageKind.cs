@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace MessengeR.Server.Services.Account;
+namespace MsgnR.Server.Services.Account;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum AccountEmailMessageKind

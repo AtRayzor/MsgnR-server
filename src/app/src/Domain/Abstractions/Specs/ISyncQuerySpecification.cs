@@ -1,6 +1,6 @@
-using MessageR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.PersistenceModels;
 
-namespace MessageR.Server.Domain;
+namespace MsgnR.Server.Domain.Abstractions.Specs;
 
 public interface ISyncQuerySpecification<TPersistenceModel, TProjection>
     : IQuerySpecification<TPersistenceModel, TProjection>

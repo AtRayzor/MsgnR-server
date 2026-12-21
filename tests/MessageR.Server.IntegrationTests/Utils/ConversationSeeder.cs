@@ -1,7 +1,6 @@
 using Bogus;
 using MessageR.Server.Core.PersistenceModels;
 using MessageR.Server.Core.Utils;
-using MessageR.Server.Infrastructure.Db;
 using MessageR.Tools.TestUtils;
 using Microsoft.EntityFrameworkCore;
 

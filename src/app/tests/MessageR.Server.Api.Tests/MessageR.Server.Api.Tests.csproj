@@ -31,9 +31,9 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.2" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\src\Api\MessageR.Server.Api.csproj" />
+    <Folder Include="Mappers\" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Mappers\" />
+    <ProjectReference Include="..\..\src\Api\MsgnR.Server.Api.csproj" />
   </ItemGroup>
 </Project>

@@ -1,9 +1,9 @@
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.Accounts.Specs;
-using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Media.Mappers;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Accounts.Specs;
+using MsgnR.Server.Services.Account.DTOs;
+using MsgnR.Server.Services.Media.Mappers;
 
-namespace MessengeR.Server.Services.Account.Mappers;
+namespace MsgnR.Server.Services.Account.Mappers;
 
 public static class UserInfoMappers
 {

@@ -1,7 +1,7 @@
-using MessageR.Server.Core.Accounts;
-using MessageR.Server.Core.PersistenceModels.Facets;
+using MsgnR.Server.Core.Accounts;
+using MsgnR.Server.Core.PersistenceModels.Facets;
 
-namespace MessageR.Server.Domain.Accounts;
+namespace MsgnR.Server.Domain.Accounts;
 
 public static class AccountStatusesMapper
 {

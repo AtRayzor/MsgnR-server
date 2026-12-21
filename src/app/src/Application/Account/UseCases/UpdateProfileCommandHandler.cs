@@ -1,13 +1,12 @@
 using Mediator;
-using MessageR.Server.Domain.Accounts;
-using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Services.Account.DTOs;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.UseCases;
+namespace MsgnR.Server.Services.Account.UseCases;
 
-internal sealed class UpdateProfileCommandHandler(
-    IUserAccountRepository repository
-) : ICommandHandler<UpdateProfileDto, UseCaseResult<Unit>>
+internal sealed class UpdateProfileCommandHandler(IUserAccountRepository repository)
+    : ICommandHandler<UpdateProfileDto, UseCaseResult<Unit>>
 {
     public async ValueTask<UseCaseResult<Unit>> Handle(
         UpdateProfileDto command,
@@ -21,7 +20,7 @@ internal sealed class UpdateProfileCommandHandler(
                 statusCode: 400
             );
         }
-        
+
         account.UpdateProfile(
             name: command.Name,
             birthdate: null,

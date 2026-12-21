@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace MessageR.Server.Api.Auth;
+namespace MsgnR.Server.Api.Auth;
 
 public static class AuthCookieHelpers
 {

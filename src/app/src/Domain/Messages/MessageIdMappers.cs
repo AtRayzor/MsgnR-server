@@ -1,7 +1,7 @@
-using MessageR.Server.Core;
-using MessageR.Server.Domain.Conversation;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Domain.Conversation;
 
-namespace MessageR.Server.Domain.Messages;
+namespace MsgnR.Server.Domain.Messages;
 
 public static class MessageIdMappers
 {
@@ -12,13 +12,11 @@ public static class MessageIdMappers
 
     extension(MessageId messageId)
     {
-        public CommentParentId ToCommentParentId() =>
-            CommentParentId.Create(messageId.Value);
+        public CommentParentId ToCommentParentId() => CommentParentId.Create(messageId.Value);
     }
 
     extension(CommentParentId commentParentId)
     {
-        public MessageId ToMessageId() =>
-            MessageId.Create(commentParentId.Value);
+        public MessageId ToMessageId() => MessageId.Create(commentParentId.Value);
     }
 }

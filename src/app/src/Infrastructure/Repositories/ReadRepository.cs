@@ -1,11 +1,13 @@
+using System.Data.Entity;
 using System.Runtime.CompilerServices;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Domain;
-using MessageR.Server.Infrastructure.Db;
-using MessageR.Server.Infrastructure.Specifications;
-using Microsoft.EntityFrameworkCore;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Domain;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Abstractions.Specs;
+using MsgnR.Server.Infrastructure.Db;
+using MsgnR.Server.Infrastructure.Specifications;
 
-namespace MessageR.Server.Infrastructure.Repositories;
+namespace MsgnR.Server.Infrastructure.Repositories;
 
 public class ReadRepository<TPersistenceModel>(MessageRDbContext dbContext)
     : IReadRepository<TPersistenceModel>

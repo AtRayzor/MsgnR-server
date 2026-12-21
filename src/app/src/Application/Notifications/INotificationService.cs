@@ -1,4 +1,4 @@
-namespace MessengeR.Server.Services.Notifications;
+namespace MsgnR.Server.Services.Notifications;
 
 public interface INotificationService
 {

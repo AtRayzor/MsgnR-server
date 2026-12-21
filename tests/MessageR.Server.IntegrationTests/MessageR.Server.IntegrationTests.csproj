@@ -23,7 +23,7 @@
     <PackageReference Include="xunit.v3.mtp-v2" Version="3.2.2" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\server\src\Api\MessageR.Server.Api.csproj" />
+    <ProjectReference Include="..\..\src\app\src\Api\MsgnR.Server.Api.csproj" />
     <ProjectReference Include="..\..\tools\MessageR.Tools.TestUtils\MessageR.Tools.TestUtils.csproj" />
   </ItemGroup>
 </Project>

@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
-using MessageR.Server.Infrastructure.Db;
 using Microsoft.EntityFrameworkCore;
-using Startup;
+using MsgnR.Server.Infrastructure.Db;
+using MsgnR.Server.Startup;
 
-namespace MessageR.Server.Api.Startup.Tasks;
+namespace MsgnR.Server.Api.Startup.Tasks;
 
 /// <summary>
 /// A startup task responsible for applying EF Core database migrations using the configured execution strategy.

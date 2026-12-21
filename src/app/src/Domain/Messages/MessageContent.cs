@@ -1,8 +1,7 @@
 using System.Collections.Immutable;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Conversation;
+using MsgnR.Server.Core.Values;
 
-namespace MessageR.Server.Domain.Messages;
+namespace MsgnR.Server.Domain.Messages;
 
 public sealed record MessageContent(
     MessageText Text,

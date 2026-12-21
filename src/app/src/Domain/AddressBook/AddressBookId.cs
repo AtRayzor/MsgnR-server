@@ -1,5 +1,5 @@
-using MessageR.Server.Core;
+using MsgnR.Server.Core.Ids;
 
-namespace MessageR.Server.Domain.AddressBook;
+namespace MsgnR.Server.Domain.AddressBook;
 
 public readonly record struct AddressBookId(Guid Value) : ITypeSafeId<Guid>;

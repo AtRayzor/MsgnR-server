@@ -1,6 +1,6 @@
-using MessageR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Conversation;
 
-namespace MessageR.Server.Domain.Messages;
+namespace MsgnR.Server.Domain.Messages;
 
 public interface IMessageRepository : IBulkRepository<MessageRoot, MessageId>
 {

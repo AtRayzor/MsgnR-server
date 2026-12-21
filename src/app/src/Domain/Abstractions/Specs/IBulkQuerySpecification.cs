@@ -1,8 +1,8 @@
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Domain.Accounts;
 
-namespace MessageR.Server.Domain;
+namespace MsgnR.Server.Domain.Abstractions.Specs;
 
 public interface IBulkQuerySpecificationBase<TId, TPersistenceModel>
     where TPersistenceModel : IDataPersistenceModel<Guid>

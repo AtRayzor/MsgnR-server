@@ -1,17 +1,15 @@
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Conversation.Specs;
-using MessengeR.Server.Services.Account;
-using MessengeR.Server.Services.Account.UseCases;
-using MessengeR.Server.Services.Conversations;
-using MessengeR.Server.Services.Conversations.Messages;
 using Microsoft.Extensions.Logging;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Domain;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Conversation.Specs;
+using MsgnR.Server.Domain.Installation;
+using MsgnR.Server.Services.Account;
+using MsgnR.Server.Services.Conversations;
+using MsgnR.Server.Services.Conversations.Messages;
 
-namespace MessengeR.Server.Services.Notifications;
+namespace MsgnR.Server.Services.Notifications;
 
 public sealed class NotificationExchange(
     INotificationSource messageNotificationSource,

@@ -1,8 +1,8 @@
-using MessageR.Server.Core;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Image;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Values.Media;
+using MsgnR.Server.Domain.Image;
 
-namespace MessengeR.Server.Services.Media.DTOs;
+namespace MsgnR.Server.Services.Media.DTOs;
 
 public closed record UploadImageRequestDto<TId>(
     TId ResourceOrImageId,
@@ -10,7 +10,8 @@ public closed record UploadImageRequestDto<TId>(
     AltText? AltText,
     DescriptionText? Description,
     ImageData Data
-) where TId : ITypeSafeId<Guid>;
+)
+    where TId : ITypeSafeId<Guid>;
 
 public sealed record UploadNewImageRequestDto<TId>(
     TId OwnerResourceId,
@@ -18,13 +19,8 @@ public sealed record UploadNewImageRequestDto<TId>(
     AltText? AltText,
     DescriptionText? Description,
     ImageData Data
-) : UploadImageRequestDto<TId>(
-    OwnerResourceId,
-    FileHandle,
-    AltText,
-    Description,
-    Data
-) where TId : ITypeSafeId<Guid>;
+) : UploadImageRequestDto<TId>(OwnerResourceId, FileHandle, AltText, Description, Data)
+    where TId : ITypeSafeId<Guid>;
 
 public sealed record UploadUpdatedImageRequestDto<TId>(
     TId Id,

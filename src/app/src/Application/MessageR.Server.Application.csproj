@@ -1,11 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>MessengeR.Server.Services</RootNamespace>
+    <RootNamespace>MsgnR.Server.Services</RootNamespace>
   </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\..\tools\MessageR.Server.Tools.EmailUtils\MessageR.Server.Tools.EmailUtils.csproj" />
-    <ProjectReference Include="..\Domain\MessageR.Server.Domain.csproj" />
-  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Mediator.Abstractions" Version="3.0.1" />
     <PackageReference Include="Mediator.SourceGenerator" Version="3.0.1">
@@ -17,5 +13,9 @@
   <ItemGroup>
     <Folder Include="Contacts\Validation\" />
     <Folder Include="Events\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\MessageR.Server.Tools.EmailUtils\MessageR.Server.Tools.EmailUtils.csproj" />
+    <ProjectReference Include="..\Domain\MsgnR.Server.Domain.csproj" />
   </ItemGroup>
 </Project>

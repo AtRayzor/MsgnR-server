@@ -1,5 +1,0 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <ProjectReference Include="..\Infrastructure\MessageR.Server.Infrastructure.csproj" />
-  </ItemGroup>
-</Project>

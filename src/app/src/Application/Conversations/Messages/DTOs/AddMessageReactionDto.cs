@@ -1,8 +1,7 @@
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Messages;
-using MessengeR.Server.Services.Conversations.DTOs;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Messages;
 
-namespace MessengeR.Server.Services.Conversations.Messages.DTOs;
+namespace MsgnR.Server.Services.Conversations.Messages.DTOs;
 
 public sealed record AddOrUpdateReactionDto(
     ConversationId ConversationId,

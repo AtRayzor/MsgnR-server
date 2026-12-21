@@ -1,8 +1,8 @@
-using MessageR.Server.Api.Bindings;
-using MessageR.Server.Api.Models.Abstract;
-using MessageR.Server.Domain.AddressBook;
+using MsgnR.Server.Api.Bindings;
+using MsgnR.Server.Api.Models.Abstract;
+using MsgnR.Server.Domain.AddressBook;
 
-namespace MessageR.Server.Api.Models.AddressBook;
+namespace MsgnR.Server.Api.Models.AddressBook;
 
 public sealed record ContactsSearchQueryParams(string? Q, IEnumerable<SearchType> SearchTypes);
 

@@ -1,11 +1,13 @@
 using System.Collections.Immutable;
-using MessageR.Server.Core;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.Shared;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Installation;
+using MsgnR.Server.Domain.Shared;
 
-namespace MessageR.Server.Domain.Conversation;
+namespace MsgnR.Server.Domain.Conversation;
 
 public sealed class ConversationRoot : AggregateRoot<ConversationId>
 {

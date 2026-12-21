@@ -2,12 +2,11 @@ using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using MessageR.Server.Api.Auth;
-using MessageR.Server.Api.Models.Abstract;
-using MessageR.Server.Core.Utils;
-using Microsoft.Extensions.Primitives;
+using MsgnR.Server.Api.Auth;
+using MsgnR.Server.Api.Models.Abstract;
+using MsgnR.Server.Core.Utils;
 
-namespace MessageR.Server.Api.Bindings;
+namespace MsgnR.Server.Api.Bindings;
 
 public abstract record BindableContract<TContract>
     where TContract : BindableContract<TContract>

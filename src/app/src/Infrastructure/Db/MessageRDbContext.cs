@@ -1,10 +1,10 @@
 using System.Reflection;
-using MessageR.Server.Core.PersistenceModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using MsgnR.Server.Core.PersistenceModels;
 
-namespace MessageR.Server.Infrastructure.Db;
+namespace MsgnR.Server.Infrastructure.Db;
 
 public class MessageRDbContext(DbContextOptions options)
     : IdentityDbContext<User, IdentityRole<Guid>, Guid>(options)

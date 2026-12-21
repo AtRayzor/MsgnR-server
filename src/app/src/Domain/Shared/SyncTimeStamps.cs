@@ -1,6 +1,6 @@
-using MessageR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.PersistenceModels;
 
-namespace MessageR.Server.Domain.Shared;
+namespace MsgnR.Server.Domain.Shared;
 
 public sealed record SyncTimeStamps(
     DateTimeOffset CreatedAt,

@@ -1,6 +1,7 @@
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Abstractions;
 
-namespace MessageR.Server.Domain.Accounts;
+namespace MsgnR.Server.Domain.Accounts;
 
 public record UserProfile(
     UserProfileId Id,

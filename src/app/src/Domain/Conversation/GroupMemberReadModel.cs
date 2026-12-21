@@ -1,8 +1,9 @@
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.AddressBook;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.AddressBook;
 
-namespace MessageR.Server.Domain.Conversation;
+namespace MsgnR.Server.Domain.Conversation;
 
 public sealed record GroupMemberReadModel(
     GroupMemberId Id,

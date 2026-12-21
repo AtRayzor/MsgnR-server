@@ -1,11 +1,11 @@
 using Mediator;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Domain;
-using MessageR.Server.Domain.AddressBook;
-using MessengeR.Server.Services.Contacts.DTOs;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Domain;
+using MsgnR.Server.Domain.AddressBook;
+using MsgnR.Server.Services.Contacts.DTOs;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Contacts.UseCases;
+namespace MsgnR.Server.Services.Contacts.UseCases;
 
 public class ContactsQueryHandler(IReadRepository<AccountRelationship> repository)
     : IRequestHandler<ContactsQueryDto, UseCaseResult<IEnumerable<ContactQueryResponseDto>>>

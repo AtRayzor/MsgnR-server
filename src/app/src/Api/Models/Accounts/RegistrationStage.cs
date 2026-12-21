@@ -1,4 +1,4 @@
-namespace MessageR.Server.Api.Models.Accounts;
+namespace MsgnR.Server.Api.Models.Accounts;
 
 enum RegistrationStage
 {

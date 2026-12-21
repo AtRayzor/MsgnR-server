@@ -1,14 +1,14 @@
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain;
-using MessageR.Server.Domain.Accounts.Specs;
-using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain;
+using MsgnR.Server.Domain.Accounts.Specs;
+using MsgnR.Server.Services.Account.DTOs;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.UseCases;
+namespace MsgnR.Server.Services.Account.UseCases;
 
 public class AccountPreferencesQueryHandler(
-    IReadRepository<MessageR.Server.Core.PersistenceModels.Account> readRepository
+    IReadRepository<Core.PersistenceModels.Account> readRepository
 ) : IUseCaseQueryHandler<AccountPreferencesQueryDto, AccountPreferencesQueryResponseDto>
 {
     public async ValueTask<UseCaseResult<AccountPreferencesQueryResponseDto>> Handle(

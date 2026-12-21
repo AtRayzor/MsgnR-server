@@ -1,9 +1,9 @@
 using Mediator;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.AddressBook;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.AddressBook;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Contacts.DTOs;
+namespace MsgnR.Server.Services.Contacts.DTOs;
 
 public sealed record AddContactCommandDto(UserAccountId AccountId, ContactId ContactId)
     : ICommand<UseCaseResult<AddContactCommandResponseDto>>;

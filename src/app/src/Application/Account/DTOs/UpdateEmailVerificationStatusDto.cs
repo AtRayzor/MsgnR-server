@@ -1,11 +1,10 @@
 using System.Text.Json.Serialization;
 using Mediator;
-using MessageR.Server.Core.Accounts;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Installation;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.DTOs;
+namespace MsgnR.Server.Services.Account.DTOs;
 
 [JsonConverter(typeof(JsonStringEnumConverter<UpdatedEmailStatus>))]
 public enum UpdatedEmailStatus

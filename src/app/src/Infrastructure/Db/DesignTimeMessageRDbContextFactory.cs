@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace MessageR.Server.Infrastructure.Db;
+namespace MsgnR.Server.Infrastructure.Db;
 
 public class DesignTimeMessageRDbContextFactory : IDesignTimeDbContextFactory<MessageRDbContext>
 {

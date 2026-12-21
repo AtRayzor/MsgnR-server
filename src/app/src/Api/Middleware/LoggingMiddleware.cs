@@ -1,4 +1,4 @@
-namespace MessageR.Server.Api.Middleware;
+namespace MsgnR.Server.Api.Middleware;
 
 public partial class LoggingMiddleware(ILogger<LoggingMiddleware> logger) : IMiddleware
 {

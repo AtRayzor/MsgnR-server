@@ -1,11 +1,11 @@
 using Mediator;
-using MessageR.Server.Domain.Conversation;
-using MessengeR.Server.Services.Conversations.DTOs;
-using MessengeR.Server.Services.Notifications;
-using MessengeR.Server.Services.Result;
 using Microsoft.AspNetCore.Http;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Services.Conversations.DTOs;
+using MsgnR.Server.Services.Notifications;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Conversations.UseCases;
+namespace MsgnR.Server.Services.Conversations.UseCases;
 
 internal sealed class CreateConversationCommandHandler(
     IConversationRepository repository,

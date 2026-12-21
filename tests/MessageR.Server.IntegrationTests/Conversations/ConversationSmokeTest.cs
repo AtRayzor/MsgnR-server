@@ -3,13 +3,13 @@ using AppHost;
 using AwesomeAssertions;
 using Bogus;
 using MessageR.Server.Api.Hub;
-using MessageR.Server.Api.Models.Conversations;
 using MessageR.Server.Core.PersistenceModels;
 using MessageR.Server.Core.Utils;
 using MessageR.Server.IntegrationTests.Utils;
 using MessageR.Tools.TestUtils;
-using MessengeR.Server.Services.Notifications;
 using Microsoft.AspNetCore.SignalR.Client;
+using MsgnR.Server.Api.Models.Conversations;
+using MsgnR.Server.Services.Notifications;
 
 namespace MessageR.Server.IntegrationTests.Conversations;
 

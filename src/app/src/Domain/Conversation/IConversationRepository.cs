@@ -1,4 +1,4 @@
-namespace MessageR.Server.Domain.Conversation;
+namespace MsgnR.Server.Domain.Conversation;
 
 public interface IConversationRepository : IRepository<ConversationRoot, ConversationId>
 {

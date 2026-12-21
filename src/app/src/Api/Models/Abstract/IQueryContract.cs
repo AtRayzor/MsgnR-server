@@ -1,3 +1,4 @@
-namespace MessageR.Server.Api.Models.Abstract;
+namespace MsgnR.Server.Api.Models.Abstract;
 
-public interface IQueryContract<out TParams> : IContractWithParams<TParams> where TParams : notnull;
+public interface IQueryContract<out TParams> : IContractWithParams<TParams>
+    where TParams : notnull;

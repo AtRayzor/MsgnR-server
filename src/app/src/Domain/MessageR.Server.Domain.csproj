@@ -1,8 +1,0 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <ProjectReference Include="..\Core\MessageR.Server.Core.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="LinqKit.Microsoft.EntityFrameworkCore" Version="10.0.11" />
-  </ItemGroup>
-</Project>

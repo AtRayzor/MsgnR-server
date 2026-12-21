@@ -1,7 +1,7 @@
 using Mediator;
-using MessageR.Server.Domain.Accounts;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.DTOs;
+namespace MsgnR.Server.Services.Account.DTOs;
 
 public sealed record SignOutRequestDto(UserAccountId AccountId) : IRequest<UseCaseResult<Unit>>;

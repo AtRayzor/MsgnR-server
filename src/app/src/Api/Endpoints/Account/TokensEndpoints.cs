@@ -1,11 +1,11 @@
 using Mediator;
-using MessageR.Server.Api.Mappers;
-using MessageR.Server.Api.Mappers.Accounts;
-using MessageR.Server.Api.Models.Accounts;
-using MessengeR.Server.Services.Result;
 using Microsoft.AspNetCore.Mvc;
+using MsgnR.Server.Api.Mappers;
+using MsgnR.Server.Api.Mappers.Accounts;
+using MsgnR.Server.Api.Models.Accounts;
+using MsgnR.Server.Services.Result;
 
-namespace MessageR.Server.Api.Endpoints.Account;
+namespace MsgnR.Server.Api.Endpoints.Account;
 
 public static class Tokens
 {
@@ -14,23 +14,20 @@ public static class Tokens
         public IEndpointRouteBuilder MapJwtEndpoints()
         {
             var tokensGroup = endpoints.MapGroup("/accounts/tokens");
-            
-            tokensGroup.MapPost(
-                "/action:refresh",
-                RefreshTokensRequestHandler
-            );
+
+            tokensGroup.MapPost("/action:refresh", RefreshTokensRequestHandler);
 
             return endpoints;
         }
     }
-    
+
     private static async Task<IResult> RefreshTokensRequestHandler(
         RefreshTokensRequest model,
         [FromServices] IMediator mediator,
         HttpContext context,
         CancellationToken ct
-    ) => (await mediator.Send(model.ToDto(), ct))
-        .Map(dto => RefreshTokensResponse.FromDto(dto))
-        .ToResult();
-
+    ) =>
+        (await mediator.Send(model.ToDto(), ct))
+            .Map(dto => RefreshTokensResponse.FromDto(dto))
+            .ToResult();
 }

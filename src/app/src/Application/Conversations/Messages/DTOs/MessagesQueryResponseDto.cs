@@ -1,10 +1,10 @@
-using MessageR.Server.Core;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Messages;
-using MessengeR.Server.Services.Media.DTOs;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Messages;
+using MsgnR.Server.Services.Media.DTOs;
 
-namespace MessengeR.Server.Services.Conversations.Messages.DTOs;
+namespace MsgnR.Server.Services.Conversations.Messages.DTOs;
 
 public sealed record MessagesQueryResponseDto(
     MessageId Id,

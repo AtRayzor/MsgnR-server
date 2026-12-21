@@ -1,7 +1,7 @@
-using MessageR.Server.Api.Bindings;
-using MessageR.Server.Api.Models.Abstract;
+using MsgnR.Server.Api.Bindings;
+using MsgnR.Server.Api.Models.Abstract;
 
-namespace MessageR.Server.Api.Models.Accounts;
+namespace MsgnR.Server.Api.Models.Accounts;
 
 public record UpdateProfileCommandBody(
     string? GivenName,
@@ -11,8 +11,7 @@ public record UpdateProfileCommandBody(
     string? PhoneNumber
 );
 
-public record UpdateProfileCommand(
-    string AccountId,
-    UpdateProfileCommandBody Payload
-) : BindableContract<UpdateProfileCommand>,
-    ICommandContract<UpdateProfileCommandBody>, IContractWithAccountId;
+public record UpdateProfileCommand(string AccountId, UpdateProfileCommandBody Payload)
+    : BindableContract<UpdateProfileCommand>,
+        ICommandContract<UpdateProfileCommandBody>,
+        IContractWithAccountId;

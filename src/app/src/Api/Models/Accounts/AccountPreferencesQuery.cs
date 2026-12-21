@@ -1,8 +1,8 @@
+using MsgnR.Server.Api.Bindings;
+using MsgnR.Server.Api.Models.Abstract;
 
-using MessageR.Server.Api.Bindings;
-using MessageR.Server.Api.Models.Abstract;
+namespace MsgnR.Server.Api.Models.Accounts;
 
-namespace MessageR.Server.Api.Models.Accounts;
-
-public record AccountPreferencesQuery(string AccountId) : 
-    BindableContract<AccountPreferencesQuery>, IContractWithAccountId;
+public record AccountPreferencesQuery(string AccountId)
+    : BindableContract<AccountPreferencesQuery>,
+        IContractWithAccountId;

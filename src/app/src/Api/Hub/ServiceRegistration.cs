@@ -1,7 +1,7 @@
-using MessengeR.Server.Services.Notifications;
 using Microsoft.AspNetCore.SignalR;
+using MsgnR.Server.Services.Notifications;
 
-namespace MessageR.Server.Api.Hub;
+namespace MsgnR.Server.Api.Hub;
 
 public static class ServiceRegistration
 {
@@ -9,12 +9,9 @@ public static class ServiceRegistration
     {
         public IServiceCollection AddHubSupportServices()
         {
-            services
-                .AddSingleton<IInstallationTracker,
-                    InMemoryInstallationTracker>();
+            services.AddSingleton<IInstallationTracker, InMemoryInstallationTracker>();
             services.AddSingleton<INotificationService, NotificationService>();
-            services
-                .AddSingleton<IUserIdProvider, AppInstallationUserIdProvider>();
+            services.AddSingleton<IUserIdProvider, AppInstallationUserIdProvider>();
 
             return services;
         }

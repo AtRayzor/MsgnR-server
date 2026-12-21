@@ -1,11 +1,11 @@
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Domain;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Conversation.Specs;
-using MessengeR.Server.Services.Abstractions.Handlers;
-using MessengeR.Server.Services.Conversations.DTOs;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Domain;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Conversation.Specs;
+using MsgnR.Server.Services.Abstractions.Handlers;
+using MsgnR.Server.Services.Conversations.DTOs;
 
-namespace MessengeR.Server.Services.Conversations.UseCases;
+namespace MsgnR.Server.Services.Conversations.UseCases;
 
 internal sealed class GroupMemberBulkQueryHandler(
     IReadRepository<AccountConversation> readRepository

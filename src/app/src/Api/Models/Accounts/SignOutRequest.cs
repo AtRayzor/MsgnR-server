@@ -1,7 +1,8 @@
-using MessageR.Server.Api.Bindings;
-using MessageR.Server.Api.Models.Abstract;
+using MsgnR.Server.Api.Bindings;
+using MsgnR.Server.Api.Models.Abstract;
 
-namespace MessageR.Server.Api.Models.Accounts;
+namespace MsgnR.Server.Api.Models.Accounts;
 
 public sealed record SignOutRequest(string AccountId)
-    : BindableContract<SignOutRequest>, IContractWithAccountId;
+    : BindableContract<SignOutRequest>,
+        IContractWithAccountId;

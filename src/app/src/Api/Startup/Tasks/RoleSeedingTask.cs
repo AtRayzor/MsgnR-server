@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
-using MessageR.Server.Core.Accounts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Startup;
+using MsgnR.Server.Core.Accounts;
+using MsgnR.Server.Startup;
 
-namespace MessageR.Server.Api.Startup.Tasks;
+namespace MsgnR.Server.Api.Startup.Tasks;
 
 /// <summary>
 /// A startup task that seeds the default application roles into the identity store if they do not already exist.

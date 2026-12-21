@@ -1,6 +1,4 @@
-using MessageR.Server.Core.Values;
-
-namespace MessageR.Server.Api.Models.Conversations;
+namespace MsgnR.Server.Api.Models.Conversations;
 
 public sealed record ConversationQueryResponse(
     string Id,

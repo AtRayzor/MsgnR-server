@@ -1,4 +1,6 @@
-namespace MessageR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Abstractions;
+
+namespace MsgnR.Server.Domain.Conversation;
 
 public sealed record ConversationReadModel(
     ConversationId Id,

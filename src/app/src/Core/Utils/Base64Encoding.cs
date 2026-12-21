@@ -1,9 +1,11 @@
 using System.Runtime.InteropServices;
 using System.Text;
-using MessageR.Server.Core.Values;
-using JsonContent = MessageR.Server.Core.Values.JsonContent;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Values;
+using JsonContent = MsgnR.Server.Core.Values.JsonContent;
+using Values_JsonContent = MsgnR.Server.Core.Values.JsonContent;
 
-namespace MessageR.Server.Core.Utils;
+namespace MsgnR.Server.Core.Utils;
 
 /// <summary>
 /// Provides utilities to encode and decode GUIDs as compact, URL-safe Base64 strings.
@@ -317,10 +319,10 @@ public static class Base64Encoding
 
         public string Decode() => DecodeFromStandardBase64(encodedData.Value);
 
-        public static Base64EncodedData FromJsonContent(JsonContent content) =>
+        public static Base64EncodedData FromJsonContent(Values_JsonContent content) =>
             Base64EncodedData.FromData(content.Value.Trim('"'));
 
-        public JsonContent ToJsonContent() =>
+        public Values_JsonContent ToJsonContent() =>
             JsonContent.CreateValue($"\"{encodedData.Decode()}\"");
     }
 

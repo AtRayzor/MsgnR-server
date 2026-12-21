@@ -1,4 +1,4 @@
-namespace MessageR.Server.Api.Startup.Tasks;
+namespace MsgnR.Server.Api.Startup.Tasks;
 
 public sealed record TestUserOptions(IEnumerable<TestUserOptionsItem> Items)
 {

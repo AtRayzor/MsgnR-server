@@ -2,9 +2,10 @@ using System.Text.Json;
 using AppHost;
 using Aspire.Hosting;
 using MessageR.Server.Api.Hub;
-using MessengeR.Server.Services.Notifications;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
+using MsgnR.Server.Api.Hub;
+using MsgnR.Server.Services.Notifications;
 
 namespace MessageR.Server.IntegrationTests.Utils;
 
@@ -25,11 +26,7 @@ public static class SignalRUtils
 
         public async Task<HubConnection> ConnectToHub(string accessToken)
         {
-            var connection = app.CreateHubConnection(
-                IntegrationNames.Server,
-                "/hub",
-                accessToken
-            );
+            var connection = app.CreateHubConnection(IntegrationNames.Server, "/hub", accessToken);
 
             await connection.StartAsync();
 
@@ -39,36 +36,36 @@ public static class SignalRUtils
         public async ValueTask WithHubConnectionsAsync(
             IEnumerable<string> accessTokens,
             Func<HubConnection[], ValueTask> func
-        ) => await WithHubConnectionsAsync(
-            async () =>
-            {
-                var hubConnectionTasks =
-                    accessTokens
+        ) =>
+            await WithHubConnectionsAsync(
+                async () =>
+                {
+                    var hubConnectionTasks = accessTokens
                         .Select(at => app.ConnectToHub(at))
                         .ToArray();
-                await Task.WhenAll(hubConnectionTasks);
+                    await Task.WhenAll(hubConnectionTasks);
 
-                return hubConnectionTasks.Select(task => task.Result);
-            },
-            func
-        );
+                    return hubConnectionTasks.Select(task => task.Result);
+                },
+                func
+            );
 
         public async ValueTask<T> WithHubConnectionsAsync<T>(
             IEnumerable<string> accessTokens,
             Func<HubConnection[], ValueTask<T>> func
-        ) => await WithHubConnectionsAsync(
-            async () =>
-            {
-                var hubConnectionTasks =
-                    accessTokens
+        ) =>
+            await WithHubConnectionsAsync(
+                async () =>
+                {
+                    var hubConnectionTasks = accessTokens
                         .Select(at => app.ConnectToHub(at))
                         .ToArray();
-                await Task.WhenAll(hubConnectionTasks);
+                    await Task.WhenAll(hubConnectionTasks);
 
-                return hubConnectionTasks.Select(task => task.Result);
-            },
-            func
-        );
+                    return hubConnectionTasks.Select(task => task.Result);
+                },
+                func
+            );
     }
 
     public static async ValueTask WithHubConnectionsAsync(
@@ -119,7 +116,7 @@ public static class SignalRUtils
             {
                 return;
             }
-            
+
             await hubConnection.StartAsync();
         }
 
@@ -134,14 +131,12 @@ public static class SignalRUtils
 
             return ConnectAndReceive();
 
-
             async Task<NotificationBody?> ConnectAndReceive()
             {
                 await hubConnection.ConnectAsync();
 
                 return await tcs.Task;
             }
-
 
             string Receive(NotificationBody notification)
             {
@@ -157,29 +152,20 @@ public static class SignalRUtils
         }
     }
 
-    private static HubConnection BuildHubConnection(
-        string url,
-        string accessToken
-    ) =>
+    private static HubConnection BuildHubConnection(string url, string accessToken) =>
         new HubConnectionBuilder()
-            .WithUrl(
-                url,
-                opt =>
-                {
-                    opt.AccessTokenProvider = () =>
-                        Task.FromResult<string?>(accessToken);
-                }
-            )
+            .WithUrl(url, opt =>
+            {
+                opt.AccessTokenProvider = () => Task.FromResult<string?>(accessToken);
+            })
             .WithAutomaticReconnect()
             .AddJsonProtocol(opt =>
+            {
+                opt.PayloadSerializerOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web)
                 {
-                    opt.PayloadSerializerOptions =
-                        new JsonSerializerOptions(JsonSerializerDefaults.Web)
-                        {
-                            InferClosedTypePolymorphism = true,
-                            AllowOutOfOrderMetadataProperties = true,
-                        };
-                }
-            )
+                    InferClosedTypePolymorphism = true,
+                    AllowOutOfOrderMetadataProperties = true,
+                };
+            })
             .Build();
 }

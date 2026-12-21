@@ -1,10 +1,10 @@
-using MessageR.Server.Api.Bindings;
-using MessageR.Server.Api.Models.Abstract;
-using Microsoft.AspNetCore.Mvc;
+using MsgnR.Server.Api.Bindings;
+using MsgnR.Server.Api.Models.Abstract;
 
-namespace MessageR.Server.Api.Models.Conversations;
+namespace MsgnR.Server.Api.Models.Conversations;
 
 public readonly record struct MessageQueryParams(string Id);
 
 public sealed record MessageQuery(MessageQueryParams Params)
-    : BindableContract<MessageQuery>, IQueryContract<MessageQueryParams>;
+    : BindableContract<MessageQuery>,
+        IQueryContract<MessageQueryParams>;

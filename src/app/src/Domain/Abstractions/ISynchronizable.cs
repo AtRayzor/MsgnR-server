@@ -1,8 +1,11 @@
-namespace MessageR.Server.Domain;
+namespace MsgnR.Server.Domain.Abstractions;
 
 public enum ResourceStatus
 {
-    Created, Deleted, Updated, None
+    Created,
+    Deleted,
+    Updated,
+    None,
 }
 
 public interface ISynchronizable : IEntity

@@ -1,4 +1,6 @@
-namespace MessageR.Server.Api.Models.Conversations;
+using MsgnR.Server.Api.Models.Media;
+
+namespace MsgnR.Server.Api.Models.Conversations;
 
 public sealed record MessageQueryResponse(
     string Id,

@@ -1,6 +1,6 @@
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Accounts;
 
-namespace MessengeR.Server.Services.Account.DTOs;
+namespace MsgnR.Server.Services.Account.DTOs;
 
 public sealed record UpdatedUserInfoQueryDto(UserAccountId AccountId)
     : IUseCaseQuery<UpdatedUserInfoQueryResponseDto>;

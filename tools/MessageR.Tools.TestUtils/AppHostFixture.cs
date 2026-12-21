@@ -4,11 +4,11 @@ using AppHost;
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
-using MessageR.Server.Infrastructure.Db;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Logging;
+using MsgnR.Server.Infrastructure.Db;
 using Projects;
 using Xunit;
 
@@ -30,42 +30,34 @@ public class AppHostFixture : IAsyncLifetime
     }
 
     public DistributedApplication App =>
-        _app
-        ?? throw new InvalidOperationException(
-            "The fixture has not been initialized."
-        );
+        _app ?? throw new InvalidOperationException("The fixture has not been initialized.");
 
     // Aspire distributed application services
     public IServiceProvider Services => App.Services;
 
-    public TData GetDataContext<TData>() where TData : class =>
-        Services.GetRequiredService<TData>();
+    public TData GetDataContext<TData>()
+        where TData : class => Services.GetRequiredService<TData>();
 
-    public AsyncServiceScope CreateServiceScope() =>
-        Services.CreateAsyncScope();
+    public AsyncServiceScope CreateServiceScope() => Services.CreateAsyncScope();
 
-    public HttpClient CreateClient() =>
-        App.CreateHttpClient(IntegrationNames.Server);
+    public HttpClient CreateClient() => App.CreateHttpClient(IntegrationNames.Server);
 
     [Experimental("EXTEXP0001")]
     public async ValueTask InitializeAsync()
     {
         var ct = TestContext.Current.CancellationToken;
-        var builder =
-            await DistributedApplicationTestingBuilder
-                .CreateAsync<MessageR_Server_Api>(
-                    [], //["--environment=Testing", "--urls", "\"http://localhost:50500\""],
-                    configureBuilder: (options, settings) =>
-                    {
-                        options.DisableDashboard = false;
-                        options.AllowUnsecuredTransport = true;
-                        options.EnableResourceLogging = true;
-                        settings.EnvironmentName = "Testing";
-                    },
-                    cancellationToken: ct
-                );
-        
-        
+        var builder = await DistributedApplicationTestingBuilder.CreateAsync<MessageR_Server_Api>(
+            [], //["--environment=Testing", "--urls", "\"http://localhost:50500\""],
+            configureBuilder: (options, settings) =>
+            {
+                options.DisableDashboard = false;
+                options.AllowUnsecuredTransport = true;
+                options.EnableResourceLogging = true;
+                settings.EnvironmentName = "Testing";
+            },
+            cancellationToken: ct
+        );
+
         RemoveUnneededResources(
             builder.Resources,
             IntegrationNames.Client,
@@ -73,32 +65,26 @@ public class AppHostFixture : IAsyncLifetime
         );
 
         builder.Services.AddLogging(logging =>
-            {
-                logging.AddConsole();
-                logging.SetMinimumLevel(LogLevel.Debug);
-            }
-        );
+        {
+            logging.AddConsole();
+            logging.SetMinimumLevel(LogLevel.Debug);
+        });
 
         builder.Services.ConfigureHttpClientDefaults(config =>
-            {
-                config.RemoveAllResilienceHandlers();
-            }
-        );
+        {
+            config.RemoveAllResilienceHandlers();
+        });
 
-        _postgresServerResource = builder
-            .Resources
-            .OfType<PostgresDatabaseResource>()
-            .Single();
+        _postgresServerResource = builder.Resources.OfType<PostgresDatabaseResource>().Single();
 
         builder.Services.AddDbContextFactory<MessageRDbContext>(options =>
-            {
-                var connectionString = _postgresServerResource
-                    .ConnectionStringExpression.GetValueAsync(ct)
-                    .Result;
+        {
+            var connectionString = _postgresServerResource
+                .ConnectionStringExpression.GetValueAsync(ct)
+                .Result;
 
-                options.UseNpgsql(connectionString);
-            }
-        );
+            options.UseNpgsql(connectionString);
+        });
 
         var seederInterfaceType = typeof(IDbSeeder);
 
@@ -109,24 +95,20 @@ public class AppHostFixture : IAsyncLifetime
         }
 
         _app = await builder.BuildAsync(ct);
-        var notificationService =
-            App.Services.GetRequiredService<ResourceNotificationService>();
-        await notificationService
-            .WaitForResourceHealthyAsync(
-                IntegrationNames.Db,
-                cancellationToken: ct
-            );
-        await notificationService
-            .WaitForResourceHealthyAsync(
-                IntegrationNames.MediaBucket,
-                cancellationToken: ct
-            );
+        var notificationService = App.Services.GetRequiredService<ResourceNotificationService>();
+        await notificationService.WaitForResourceHealthyAsync(
+            IntegrationNames.Db,
+            cancellationToken: ct
+        );
+        await notificationService.WaitForResourceHealthyAsync(
+            IntegrationNames.MediaBucket,
+            cancellationToken: ct
+        );
 
-        await notificationService
-            .WaitForResourceHealthyAsync(
-                IntegrationNames.Smtp,
-                cancellationToken: ct
-            );
+        await notificationService.WaitForResourceHealthyAsync(
+            IntegrationNames.Smtp,
+            cancellationToken: ct
+        );
 
         await notificationService.WaitForResourceAsync(
             IntegrationNames.Server,
@@ -136,9 +118,7 @@ public class AppHostFixture : IAsyncLifetime
 
         using var scope = App.Services.CreateScope();
 
-        foreach (var seeder in scope.ServiceProvider.GetServices(
-                     seederInterfaceType
-                 ))
+        foreach (var seeder in scope.ServiceProvider.GetServices(seederInterfaceType))
         {
             if (seeder is not IDbSeeder dbSeeder)
             {
@@ -153,8 +133,7 @@ public class AppHostFixture : IAsyncLifetime
 
     public async Task WaitForClientAsync() =>
         await App
-            .ResourceNotifications
-            .WaitForResourceHealthyAsync("Client")
+            .ResourceNotifications.WaitForResourceHealthyAsync("Client")
             .ConfigureAwait(ConfigureAwaitOptions.None);
 
     public async ValueTask DisposeAsync()
@@ -185,28 +164,19 @@ public class AppHostFixture : IAsyncLifetime
 
     private IEnumerable<(Type ContextType, Type SeederType)> GetSeederTypes()
     {
-        var testAssembly =
-            AppDomain
-                .CurrentDomain
-                .GetAssemblies()
-                .SingleOrDefault(a =>
-                    a.FullName == TestContext.Current.TestAssembly?.AssemblyName
-                )
-            ?? throw new InvalidOperationException(
-                "The test assembly could not be determined."
-            );
+        var testAssembly = AppDomain
+            .CurrentDomain.GetAssemblies()
+            .SingleOrDefault(a => a.FullName == TestContext.Current.TestAssembly?.AssemblyName)
+            ?? throw new InvalidOperationException("The test assembly could not be determined.");
 
         return testAssembly
             .GetTypes()
             .Where(t =>
-                t.CustomAttributes.Any(ca =>
-                    ca.AttributeType == typeof(DataContextAttribute)
-                )
+                t.CustomAttributes.Any(ca => ca.AttributeType == typeof(DataContextAttribute))
             )
             .SelectMany(GetSeederTypesForContext);
 
-        IEnumerable<(Type ContextType, Type SeederType)>
-            GetSeederTypesForContext(Type contextType)
+        IEnumerable<(Type ContextType, Type SeederType)> GetSeederTypesForContext(Type contextType)
         {
             var seederType = typeof(DbSeeder<>).MakeGenericType(contextType);
 
@@ -223,8 +193,7 @@ public class AppHostFixture : IAsyncLifetime
 
         while (!ct.IsCancellationRequested)
         {
-            if (await client.GetAsync("/health", ct) is
-                { IsSuccessStatusCode: true })
+            if (await client.GetAsync("/health", ct) is { IsSuccessStatusCode: true })
             {
                 return;
             }

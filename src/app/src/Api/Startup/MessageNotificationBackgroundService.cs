@@ -1,6 +1,6 @@
-using MessengeR.Server.Services.Notifications;
+using MsgnR.Server.Services.Notifications;
 
-namespace MessageR.Server.Api.Startup;
+namespace MsgnR.Server.Api.Startup;
 
 public class MessagesNotificationBackgroundService(IServiceProvider serviceProvider)
     : BackgroundService

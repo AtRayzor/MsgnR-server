@@ -1,9 +1,8 @@
-using MessageR.Server.Core.PersistenceModels;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using static MessageR.Server.Core.Rules.MaxStringResourceLengths;
+using MsgnR.Server.Core.PersistenceModels;
+using static MsgnR.Server.Core.Rules.MaxStringResourceLengths;
 
-namespace MessageR.Server.Infrastructure.Db.TableConfiguration;
+namespace MsgnR.Server.Infrastructure.Db.TableConfiguration;
 
 internal static class ColumnConfigExtensions
 {

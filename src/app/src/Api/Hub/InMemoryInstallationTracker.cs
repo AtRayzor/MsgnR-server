@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 
-namespace MessageR.Server.Api.Hub;
+namespace MsgnR.Server.Api.Hub;
 
 internal sealed class InMemoryInstallationTracker : IInstallationTracker
 {
@@ -20,10 +20,7 @@ internal sealed class InMemoryInstallationTracker : IInstallationTracker
         && InstallationIdToConnectionIdMap.TryRemove(installationId, out _);
 
     public bool TryRemoveByInstallationId(string installationId) =>
-        InstallationIdToConnectionIdMap.TryRemove(
-            installationId,
-            out var connectionId
-        )
+        InstallationIdToConnectionIdMap.TryRemove(installationId, out var connectionId)
         && ConnectionIdToInstallationIdMap.TryRemove(connectionId, out _);
 
     public string? GetInstallationIdOrNull(string connectionId) =>

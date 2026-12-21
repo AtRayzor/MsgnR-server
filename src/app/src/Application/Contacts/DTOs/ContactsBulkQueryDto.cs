@@ -1,6 +1,6 @@
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Accounts;
 
-namespace MessengeR.Server.Services.Contacts.DTOs;
+namespace MsgnR.Server.Services.Contacts.DTOs;
 
 public sealed record ContactsBulkQueryDto(
     AccountResourceId AccountResourceId,

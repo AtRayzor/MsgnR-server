@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Startup;
+namespace MsgnR.Server.Startup;
 
 /// <summary>
 /// A queue that activates and executes registered <see cref="IWorkerTask"/> instances in order.
@@ -47,9 +47,7 @@ public sealed class TaskQueue(
         return true;
     }
 
-    private bool TryActivateNext(
-        [MaybeNullWhen(returnValue: false)] out IWorkerTask task
-    )
+    private bool TryActivateNext([MaybeNullWhen(returnValue: false)] out IWorkerTask task)
     {
         task = null;
 

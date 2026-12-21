@@ -1,4 +1,4 @@
-namespace MessageR.Server.Infrastructure.Extensions.Upsert;
+namespace MsgnR.Server.Infrastructure.Extensions.Upsert;
 
 /// <summary>
 /// Provides configuration options for an add-or-update (upsert) operation

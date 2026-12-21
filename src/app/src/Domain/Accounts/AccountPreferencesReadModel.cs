@@ -1,7 +1,7 @@
-using JsonContent = MessageR.Server.Core.Values.JsonContent;
+using MsgnR.Server.Domain.Abstractions;
+using JsonContent = MsgnR.Server.Core.Values.JsonContent;
 
-namespace MessageR.Server.Domain.Accounts;
-
+namespace MsgnR.Server.Domain.Accounts;
 
 public record AccountPreferencesReadModel(AccountResourceId Id, JsonContent Content)
     : IReadModel<AccountResourceId>;

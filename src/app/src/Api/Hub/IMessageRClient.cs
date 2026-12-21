@@ -1,7 +1,7 @@
-using MessengeR.Server.Services.Notifications;
 using Microsoft.AspNetCore.Authorization;
+using MsgnR.Server.Services.Notifications;
 
-namespace MessageR.Server.Api.Hub;
+namespace MsgnR.Server.Api.Hub;
 
 public interface IMessageRClient
 {

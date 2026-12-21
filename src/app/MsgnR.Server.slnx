@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/Lib.Tests/">
+    <Project Path="tests/Domain.Tests/Domain.Tests.csproj" />
+    <Project Path="tests/MessageR.Server.Infrastructure.Tests/MessageR.Server.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Lib/">
+    <Project Path="src/Application/MessageR.Server.Application.csproj" />
+    <Project Path="src/Core/MessageR.Server.Core.csproj" />
+    <Project Path="src/Domain/MessageR.Server.Domain.csproj" />
+    <Project Path="src/Infrastructure/MessageR.Server.Infrastructure.csproj" />
+    <Project Path="src/MessageR.Server.Startup/MessageR.Server.Startup.csproj" />
+  </Folder>
+  <Folder Name="/Tools/">
+    <Project Path="tools/MessageR.Server.Tools.EmailUtils/MessageR.Server.Tools.EmailUtils.csproj" />
+  </Folder>
+  <Folder Name="/Web.Tests/">
+    <Project Path="MessageR.Server.Api.Tests/MessageR.Server.Api.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Web/">
+    <Project Path="../host/ServiceDefaults/ServiceDefaults.csproj" />
+    <Project Path="src/Api/MessageR.Server.Api.csproj" />
+    <Project Path="src/MessageR.Server.Auth/MessageR.Server.Auth.csproj" />
+  </Folder>
+</Solution>

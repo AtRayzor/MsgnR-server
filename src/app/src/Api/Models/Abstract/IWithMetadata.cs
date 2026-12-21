@@ -1,6 +1,7 @@
-namespace MessageR.Server.Api.Models.Abstract;
+namespace MsgnR.Server.Api.Models.Abstract;
 
-public interface IWithMetadata<out T> where T : notnull
+public interface IWithMetadata<out T>
+    where T : notnull
 {
-    T Metadata { get;  }
+    T Metadata { get; }
 }

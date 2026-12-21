@@ -1,13 +1,13 @@
 using System.Linq.Expressions;
 using LinqKit;
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.AddressBook;
-using MessageR.Server.Infrastructure.Db;
 using Microsoft.EntityFrameworkCore;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.AddressBook;
+using MsgnR.Server.Infrastructure.Db;
 
-namespace MessageR.Server.Infrastructure.Repositories;
+namespace MsgnR.Server.Infrastructure.Repositories;
 
 public class AddressBookRepository(MessageRDbContext dbContext) : IAddressBookRepository
 {

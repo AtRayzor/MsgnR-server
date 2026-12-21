@@ -1,6 +1,6 @@
-using MessageR.Server.Api.Models.Abstract;
+using MsgnR.Server.Api.Models.Abstract;
 
-namespace MessageR.Server.Api.Models.AddressBook;
+namespace MsgnR.Server.Api.Models.AddressBook;
 
 public record RemoveContactCommand(RemoveContactCommandParams Params)
     : IContractWithParams<RemoveContactCommandParams>;

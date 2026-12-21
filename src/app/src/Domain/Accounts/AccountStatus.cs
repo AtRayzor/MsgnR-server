@@ -1,6 +1,6 @@
-using MessageR.Server.Core.Accounts;
+using MsgnR.Server.Core.Accounts;
 
-namespace MessageR.Server.Domain.Accounts;
+namespace MsgnR.Server.Domain.Accounts;
 
 public readonly record struct AccountStatuses(EmailStatus EmailStatus, AccountStatus AccountStatus);
 

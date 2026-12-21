@@ -1,4 +1,4 @@
-namespace MessageR.Server.Api.Models.Abstract;
+namespace MsgnR.Server.Api.Models.Abstract;
 
 public interface IContractWithSubRequests<out TNew, out TUpdated>
 {
@@ -6,9 +6,8 @@ public interface IContractWithSubRequests<out TNew, out TUpdated>
     IEnumerable<TUpdated> Updated { get; }
 }
 
-public interface
-    IContractWithSubRequests<out TNew, out TUpdated, out TDeleted> :
-    IContractWithSubRequests<TNew, TUpdated>
+public interface IContractWithSubRequests<out TNew, out TUpdated, out TDeleted>
+    : IContractWithSubRequests<TNew, TUpdated>
 {
     IEnumerable<TDeleted> SoftDeleted { get; }
 }

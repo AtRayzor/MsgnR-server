@@ -1,4 +1,4 @@
-namespace MessageR.Server.Core.PersistenceModels.Facets;
+namespace MsgnR.Server.Core.PersistenceModels.Facets;
 
 public interface IAccountStatusFacet
 {

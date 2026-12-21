@@ -1,9 +1,9 @@
 using System.Text.Json;
 using Mediator;
-using MessengeR.Server.Services.Result;
 using Microsoft.Extensions.Logging;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Pipeline;
+namespace MsgnR.Server.Services.Pipeline;
 
 public interface IUseCaseResultLoggingBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>

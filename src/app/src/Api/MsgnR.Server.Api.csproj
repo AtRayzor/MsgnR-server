@@ -7,15 +7,13 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.21.0" />
   </ItemGroup>
-  <ItemGroup Condition="$(Configuration)==Debug">
-    <ProjectReference Include="..\..\..\host\ServiceDefaults\ServiceDefaults.csproj" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\Infrastructure\MessageR.Server.Infrastructure.csproj" />
-    <ProjectReference Include="..\MessageR.Server.Startup\MessageR.Server.Startup.csproj" />
-    <ProjectReference Include="..\Application\MessageR.Server.Application.csproj" />
-  </ItemGroup>
   <ItemGroup>
     <Folder Include="Utils\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\host\ServiceDefaults\ServiceDefaults.csproj" />
+    <ProjectReference Include="..\Application\MessageR.Server.Application.csproj" />
+    <ProjectReference Include="..\Infrastructure\MsgnR.Server.Infrastructure.csproj" />
+    <ProjectReference Include="..\MsgnR.Server.Startup\MsgnR.Server.Startup.csproj" />
   </ItemGroup>
 </Project>

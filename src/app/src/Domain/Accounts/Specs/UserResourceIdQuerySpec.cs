@@ -1,9 +1,11 @@
 using System.Linq.Expressions;
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Utils;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Domain.Abstractions;
+using MsgnR.Server.Domain.Abstractions.Specs;
 
-namespace MessageR.Server.Domain.Accounts.Specs;
+namespace MsgnR.Server.Domain.Accounts.Specs;
 
 public sealed record UserResourceIdReadModel(UserAccountId Id, AccountResourceId ResourceId)
     : IReadModel<UserAccountId>;

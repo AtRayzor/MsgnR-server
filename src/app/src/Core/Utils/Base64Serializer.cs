@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace MessageR.Server.Core.Utils;
+namespace MsgnR.Server.Core.Utils;
 
 /// <summary>
 ///  Provides functionality to serialize objects into Base64

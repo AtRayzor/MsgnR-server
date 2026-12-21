@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace MessageR.Server.Api.ExceptionHandlers;
+namespace MsgnR.Server.Api.ExceptionHandlers;
 
 public partial class ServerErrorExceptionHandler(ILogger<ServerErrorExceptionHandler> logger)
     : IExceptionHandler

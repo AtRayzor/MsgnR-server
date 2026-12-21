@@ -1,13 +1,13 @@
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.Installation;
-using MessageR.Server.Infrastructure.Db;
-using MessageR.Server.Infrastructure.Extensions.Upsert;
 using Microsoft.EntityFrameworkCore;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Installation;
+using MsgnR.Server.Infrastructure.Db;
+using MsgnR.Server.Infrastructure.Extensions.Upsert;
 
-namespace MessageR.Server.Infrastructure.Repositories;
+namespace MsgnR.Server.Infrastructure.Repositories;
 
 internal class AppIntegrationRepository(MessageRDbContext dbContext) : IAppInstallationRepository
 {
@@ -44,9 +44,8 @@ internal class AppIntegrationRepository(MessageRDbContext dbContext) : IAppInsta
             InstallationId = aggregateRoot.ClientId.Value,
         };
 
-        await dbContext.RegisteredInstallations.AddOrUpdateAsync(
-            entity,
-            options => options.ExcludeFromUpdate(e => new { e.Id, e.AccountId })
+        await dbContext.RegisteredInstallations.AddOrUpdateAsync(entity, options =>
+            options.ExcludeFromUpdate(e => new { e.Id, e.AccountId })
         );
     }
 

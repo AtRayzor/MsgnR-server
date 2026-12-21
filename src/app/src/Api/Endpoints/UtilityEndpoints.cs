@@ -1,4 +1,4 @@
-namespace MessageR.Server.Api.Endpoints;
+namespace MsgnR.Server.Api.Endpoints;
 
 public static class UtilityEndpoints
 {

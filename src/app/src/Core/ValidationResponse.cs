@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace MessageR.Server.Core;
+namespace MsgnR.Server.Core;
 
 public readonly record struct ValidationResponse(
     [property: MemberNotNullWhen(false, nameof(ValidationResponse.Message))] bool IsValid,

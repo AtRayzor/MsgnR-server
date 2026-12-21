@@ -1,6 +1,7 @@
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Abstractions;
 
-namespace MessageR.Server.Domain.Conversation;
+namespace MsgnR.Server.Domain.Conversation;
 
 public sealed record ConversationDetailReadModel(
     ConversationId Id,

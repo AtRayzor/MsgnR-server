@@ -1,7 +1,6 @@
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Core.Values;
 
-namespace MessengeR.Server.Services.Contacts.DTOs;
+namespace MsgnR.Server.Services.Contacts.DTOs;
 
 public readonly record struct MatchContactsQueryItem(
     PhoneNumber? Number,

@@ -1,8 +1,7 @@
-using MessageR.Server.Api.Bindings;
-using MessageR.Server.Api.Models.Abstract;
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Api.Bindings;
+using MsgnR.Server.Api.Models.Abstract;
 
-namespace MessageR.Server.Api.Models.Conversations;
+namespace MsgnR.Server.Api.Models.Conversations;
 
 public sealed record CreateConversationCommandPayload(
     string OwnerId,

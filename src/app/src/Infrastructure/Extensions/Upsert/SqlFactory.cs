@@ -1,11 +1,10 @@
 using System.Linq.Expressions;
-using Fyxr.Server.Infrastructure.Extensions.Upsert;
-using MessageR.Server.Core.Utils;
+using MsgnR.Server.Core.Utils;
 using Npgsql;
 using NpgsqlTypes;
 using ZLinq;
 
-namespace MessageR.Server.Infrastructure.Extensions.Upsert;
+namespace MsgnR.Server.Infrastructure.Extensions.Upsert;
 
 internal static class SqlFactory
 {

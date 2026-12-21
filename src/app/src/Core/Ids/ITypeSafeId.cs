@@ -1,4 +1,4 @@
-namespace MessageR.Server.Core;
+namespace MsgnR.Server.Core.Ids;
 
 /// <summary>
 /// Marker interface for type-safe identifier types.

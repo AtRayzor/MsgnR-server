@@ -1,4 +1,4 @@
-namespace MessengeR.Server.Services.Media;
+namespace MsgnR.Server.Services.Media;
 
 public interface IImageService
 {

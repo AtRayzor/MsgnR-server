@@ -1,1 +1,1 @@
-namespace MessengeR.Server.Services.Conversations.Messages.DTOs;
+namespace MsgnR.Server.Services.Conversations.Messages.DTOs;

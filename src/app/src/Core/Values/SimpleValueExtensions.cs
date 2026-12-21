@@ -1,6 +1,6 @@
-using MessageR.Server.Core.Utils;
+using MsgnR.Server.Core.Utils;
 
-namespace MessageR.Server.Core.Values;
+namespace MsgnR.Server.Core.Values;
 
 public static class SimpleValueExtensions
 {

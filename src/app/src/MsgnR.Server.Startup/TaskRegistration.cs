@@ -1,8 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Startup;
 
-namespace MessageR.Server.Startup;
+namespace MsgnR.Server.Startup;
 
 /// <summary>
 /// Extension methods to register and configure the startup task queue.

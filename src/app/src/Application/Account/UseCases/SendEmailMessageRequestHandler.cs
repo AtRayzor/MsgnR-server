@@ -1,12 +1,12 @@
 using Mediator;
-using MessageR.Server.Core.PersistenceModels;
-using MessengeR.Server.Services.Account.DTOs;
-using MessengeR.Server.Services.Account.Messaging;
-using MessengeR.Server.Services.Errors;
-using MessengeR.Server.Services.Result;
 using Microsoft.AspNetCore.Identity;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Services.Account.DTOs;
+using MsgnR.Server.Services.Account.Messaging;
+using MsgnR.Server.Services.Errors;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.UseCases;
+namespace MsgnR.Server.Services.Account.UseCases;
 
 internal class SendEmailMessageRequestHandler(
     UserManager<User> userManager,

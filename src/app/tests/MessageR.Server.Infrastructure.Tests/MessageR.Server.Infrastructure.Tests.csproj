@@ -26,6 +26,6 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.2" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Infrastructure\MessageR.Server.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Infrastructure\MsgnR.Server.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

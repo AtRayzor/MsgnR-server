@@ -1,7 +1,6 @@
-using Mediator;
-using MessageR.Server.Api.Models.Abstract;
+using MsgnR.Server.Api.Models.Abstract;
 
-namespace MessageR.Server.Api.Models.Conversations;
+namespace MsgnR.Server.Api.Models.Conversations;
 
 public closed record BulkSendMessageSubRequestParams(string SenderId)
 {

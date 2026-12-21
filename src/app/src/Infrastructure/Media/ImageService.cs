@@ -1,6 +1,6 @@
-using MessengeR.Server.Services.Media;
+using MsgnR.Server.Services.Media;
 
-namespace MessageR.Server.Infrastructure.Media;
+namespace MsgnR.Server.Infrastructure.Media;
 
 internal class ImageService(BucketClientFactory bucketClientFactory) : IImageService
 {

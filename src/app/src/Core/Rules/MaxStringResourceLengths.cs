@@ -1,4 +1,4 @@
-namespace MessageR.Server.Core.Rules;
+namespace MsgnR.Server.Core.Rules;
 
 public static class MaxStringResourceLengths
 {

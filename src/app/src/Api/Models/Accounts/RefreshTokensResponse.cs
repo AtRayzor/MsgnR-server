@@ -1,8 +1,3 @@
-using MessageR.Server.Core.Accounts;
+namespace MsgnR.Server.Api.Models.Accounts;
 
-namespace MessageR.Server.Api.Models.Accounts;
-
-public sealed record RefreshTokensResponse(
-    string AccessToken,
-    string RefreshToken
-);
+public sealed record RefreshTokensResponse(string AccessToken, string RefreshToken);

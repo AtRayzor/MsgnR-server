@@ -1,4 +1,4 @@
-namespace MessengeR.Server.Services;
+namespace MsgnR.Server.Services;
 
 public interface IUrlsProvider
 {

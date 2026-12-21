@@ -1,12 +1,12 @@
-using MessageR.Server.Core;
-using MessageR.Server.Core.Values;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Abstractions;
 
-namespace MessageR.Server.Domain.Messages;
+namespace MsgnR.Server.Domain.Messages;
 
 public readonly record struct MessageReactionId(Guid Value) : ITypeSafeId<Guid>;
 
-public readonly record struct ReactionSymbol(string Value)
-    : ISimpleValue<string>;
+public readonly record struct ReactionSymbol(string Value) : ISimpleValue<string>;
 
 public readonly record struct ReactorId(Guid Value) : ITypeSafeId<Guid>;
 
@@ -26,11 +26,7 @@ public static class MessageReactionFactory
 {
     extension(MessageReaction)
     {
-        public static MessageReaction Create(
-            Guid id,
-            string symbol,
-            Guid reactorId
-        ) =>
+        public static MessageReaction Create(Guid id, string symbol, Guid reactorId) =>
             new MessageReaction(
                 MessageReactionId.Create(id),
                 ReactionSymbol.CreateValue(symbol),

@@ -1,8 +1,8 @@
 using System.Security.Claims;
-using MessageR.Server.Core.Utils;
-using MessageR.Server.Domain.Accounts;
+using MsgnR.Server.Core.Utils;
+using MsgnR.Server.Domain.Accounts;
 
-namespace MessengeR.Server.Services.Account;
+namespace MsgnR.Server.Services.Account;
 
 internal static class ClaimsFactory
 {

@@ -1,15 +1,16 @@
 using System.Collections.Immutable;
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Shared;
-using MessageR.Server.Infrastructure.Db;
-using MessageR.Server.Infrastructure.Extensions.Upsert;
 using Microsoft.EntityFrameworkCore;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Domain.Installation;
+using MsgnR.Server.Domain.Shared;
+using MsgnR.Server.Infrastructure.Db;
+using MsgnR.Server.Infrastructure.Extensions.Upsert;
 
-namespace MessageR.Server.Infrastructure.Repositories;
+namespace MsgnR.Server.Infrastructure.Repositories;
 
 public class ConversationRepository(MessageRDbContext dbContext) : IConversationRepository
 {

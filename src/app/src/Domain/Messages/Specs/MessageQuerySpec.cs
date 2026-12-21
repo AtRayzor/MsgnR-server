@@ -1,12 +1,13 @@
 using System.Linq.Expressions;
-using MessageR.Server.Core;
-using MessageR.Server.Core.PersistenceModels;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.Conversation;
-using MessageR.Server.Domain.Image;
+using MsgnR.Server.Core.Ids;
+using MsgnR.Server.Core.PersistenceModels;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Core.Values.Media;
+using MsgnR.Server.Domain.Abstractions.Specs;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Conversation;
 
-namespace MessageR.Server.Domain.Messages.Specs;
+namespace MsgnR.Server.Domain.Messages.Specs;
 
 public class MessageQuerySpec
     : SyncQuerySpecification<Message, ConversationMessageReadModel, MessageQuerySpec>,

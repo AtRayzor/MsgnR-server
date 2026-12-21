@@ -1,7 +1,6 @@
-using MessageR.Server.Core.Utils;
-using MessengeR.Server.Services;
+using MsgnR.Server.Services;
 
-namespace MessageR.Server.Api.Services;
+namespace MsgnR.Server.Api.Services;
 
 public class UrlsProvider(IConfiguration configuration) : IUrlsProvider
 {

@@ -1,4 +1,4 @@
-namespace MessageR.Server.Api.Errors;
+namespace MsgnR.Server.Api.Errors;
 
 internal static class ErrorResults
 {
@@ -8,7 +8,7 @@ internal static class ErrorResults
         + "union or closed type has been set to an invalid value. "
         + "This may happen when since the C# compiler does not ensure true exhaustive "
         + "type checkings in all cases.";
-    
+
     public static IResult ShouldNeverBeExecuted() =>
         Results.Problem(ShouldNeverBeExecutedMessage, statusCode: 500);
 }

@@ -1,4 +1,4 @@
-namespace MessengeR.Server.Services.Account;
+namespace MsgnR.Server.Services.Account;
 
 public readonly record struct VerifyAccountMessageModel(string Href);
 

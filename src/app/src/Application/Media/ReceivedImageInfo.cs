@@ -1,9 +1,4 @@
-using MessageR.Server.Core;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Image;
-using MessengeR.Server.Services.Media.DTOs;
-
-namespace MessengeR.Server.Services.Account.Services;
+namespace MsgnR.Server.Services.Media;
 
 /*internal sealed record ReceivedImageInfo(
     ImageOwnerResourceId ResourceId,

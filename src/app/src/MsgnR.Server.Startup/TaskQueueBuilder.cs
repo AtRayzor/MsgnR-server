@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Startup;
+namespace MsgnR.Server.Startup;
 
 /// <summary>
 /// Builder for registering startup worker tasks and constructing a <see cref="TaskQueue"/>.

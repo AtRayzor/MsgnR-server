@@ -1,9 +1,9 @@
 using Mediator;
-using MessageR.Server.Domain.Accounts;
-using MessageR.Server.Domain.Conversation;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Domain.Accounts;
+using MsgnR.Server.Domain.Conversation;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Conversations.DTOs;
+namespace MsgnR.Server.Services.Conversations.DTOs;
 
 public sealed record CreateConversationCommandDto(
     AccountResourceId OwnerResourceId,

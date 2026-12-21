@@ -1,15 +1,14 @@
 using Mediator;
-using MessageR.Server.Core.Values;
-using MessageR.Server.Domain.Accounts;
-using MessengeR.Server.Services.Result;
+using MsgnR.Server.Core.Values;
+using MsgnR.Server.Domain.Installation;
+using MsgnR.Server.Services.Result;
 
-namespace MessengeR.Server.Services.Account.DTOs;
+namespace MsgnR.Server.Services.Account.DTOs;
 
 public readonly union SignInRequestDto(
     SignInRequestDto.IdentityStage,
     SignInRequestDto.CredentialsStage
-)
-    : IRequest<UseCaseResult<SignInResponseDto>>
+) : IRequest<UseCaseResult<SignInResponseDto>>
 {
     public sealed record IdentityStage(Email Email);
 

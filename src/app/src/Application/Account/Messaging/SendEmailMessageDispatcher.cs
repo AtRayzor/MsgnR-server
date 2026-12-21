@@ -1,7 +1,7 @@
 using System.Threading.Channels;
-using MessengeR.Server.Services.Account.DTOs;
+using MsgnR.Server.Services.Account.DTOs;
 
-namespace MessengeR.Server.Services.Account.Messaging;
+namespace MsgnR.Server.Services.Account.Messaging;
 
 public interface ISendEmailMessageRequestSource
 {
@@ -10,7 +10,7 @@ public interface ISendEmailMessageRequestSource
     );
 }
 
-internal class SendEmailMessageRequestDispatcher: ISendEmailMessageRequestSource
+internal class SendEmailMessageRequestDispatcher : ISendEmailMessageRequestSource
 {
     private Channel<SendEmailMessageRequestDto> MessageChannel =>
         field ??= Channel.CreateUnbounded<SendEmailMessageRequestDto>();
