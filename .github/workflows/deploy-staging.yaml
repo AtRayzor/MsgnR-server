@@ -16,8 +16,6 @@ jobs:
     permissions:
       contents: write
       packages: write
-    env: 
-      REGISTRY: "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}"
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -29,7 +27,7 @@ jobs:
         run: |
           source ./get_current_version
           echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "exists=$(./check_for_image.sh ${{ env.REGISTRY }})" >> $GITHUB_OUTPUT
+          echo "exists=$(./check_for_image.sh ${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }})" >> $GITHUB_OUTPUT
       
       - name: Build and Push API App
         if: steps.check.outputs.version !='' && steps.check.outputs.exists == 'false'
@@ -39,15 +37,13 @@ jobs:
           file: ./src/app/api.dockerfile
           push: true
           build-args: "BUILD_CONFIG=staging"
-          tags: "${{ env.REGISTRY }}:${{ steps.check.outputs.version }}"
+          tags: "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
 
   build-and-push-auth:
     runs-on: ubuntu-latest
     permissions:
       contents: write
       packages: write
-    env:
-      REGISTRY: "${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }}"
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -59,7 +55,7 @@ jobs:
         run: |
           source ./get_current_version
           echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "exists=$(./check_for_image.sh ${{ env.REGISTRY }})" >> $GITHUB_OUTPUT
+          echo "exists=$(./check_for_image.sh ${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}" >> $GITHUB_OUTPUT
 
       - name: Build and Push API App
         if: steps.check.outputs.version !='' && steps.check.outputs.exists == 'false'
@@ -69,7 +65,7 @@ jobs:
           file: ./src/app/api.dockerfile
           push: true
           build-args: "BUILD_CONFIG=staging"
-          tags: "${{ env.REGISTRY }}:${{ steps.check.outputs.version }}"
+          tags: "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
   
   cleanup-failed-build:
     if: failure() || cancelled()
@@ -85,7 +81,7 @@ jobs:
       - name: Check If API Tag Exists
         id: check_api_image
         run: |
-          REPO="${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"
+          REPO="${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"
           IMAGE="ghcr.io/$REPO"
           if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
@@ -95,7 +91,7 @@ jobs:
       - name: Check If Auth Tag Exists
         id: check_auth_image
         run: |
-          REPO="${{ env.REGISTRY }}/${{ env.AUTH_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"
+          REPO="${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"
           IMAGE="ghcr.io/$REPO"
           if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
@@ -140,12 +136,12 @@ jobs:
       - name: Update API Image Tag in Manifest
         working-directory: staging/auth
         run: |
-          yq -i '.spec.template.spec.containers[0].image = "${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"' api.yaml
+          yq -i '.spec.template.spec.containers[0].image = "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"' api.yaml
 
       - name: Update Auth Image Tag in Manifest
         working-directory: staging/auth
         run: |
-          yq -i '.spec.template.spec.containers[0].image = "${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"' auth.yaml
+          yq -i '.spec.template.spec.containers[0].image = "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"' auth.yaml
 
       - name: Commit and Push Changes
         working-directory: gitops
