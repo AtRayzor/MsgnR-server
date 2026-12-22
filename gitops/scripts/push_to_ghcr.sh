@@ -21,7 +21,8 @@ VERSION="${GITHUB_TAG:1}"
 if [[ -z $VERSION ]]; then
   exit 0
 fi
-REPO_URI = "${REPO_URI,,}"
+
+REPO_URI ="${REPO_URI,,}"
 IMAGE_URI="${REPO_URI}:${VERSION}"
 
 if docker manifest inspect "$REPO_URI" > /dev/null 2>&1; then
