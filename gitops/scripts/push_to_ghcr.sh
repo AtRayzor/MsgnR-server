@@ -14,7 +14,9 @@ if [[ -z $REPO_URI ]]; then
   exit 1
 fi
 
-source ./get_current_version.sh
+git fetch origin --tags --force > /dev/null 2>&1
+GITHUB_TAG="$(git tag --sort=-v:refname -l "v*" | head -n 1)"
+VERSION="${GITHUB_TAG:1}"
 
 if [[ -z $VERSION ]]; then
   exit 0
