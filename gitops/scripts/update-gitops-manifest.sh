@@ -14,7 +14,11 @@ if [[ -z $MANIFEST_PATH ]]; then
   exit 1
 fi
 
-yq -yi ".spec.template.spec.containers[0].image = \"${IMAGE_URI}\"" "${MANIFEST_PATH}"
+yq -i ".spec.template.spec.containers[0].image = \"${IMAGE_URI}\"" "${MANIFEST_PATH}"
+
+if [[ -n $TEST_MODE ]]; then
+  exit 0
+fi
 
 if [[ -n $TEST_MODE ]]; then
   exit 0
