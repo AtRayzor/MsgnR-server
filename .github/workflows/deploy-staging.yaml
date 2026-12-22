@@ -80,6 +80,7 @@ jobs:
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7
         with:
+          ref: main
           repository: AtRayzor/MsgnR-gitops
           token: ${{ secrets.GITOPS_PAT }}
           path: gitops

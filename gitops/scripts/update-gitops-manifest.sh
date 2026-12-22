@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+TEST_MODE=''
+
 if [[ -z $IMAGE_URI ]]; then
   echo "The required image URI argument was not provided."
   exit 1
@@ -12,7 +14,11 @@ if [[ -z $MANIFEST_PATH ]]; then
   exit 1
 fi
 
-yq -i ".spec.template.spec.containers[0].image = \"${IMAGE_URI}\"" "${MANIFEST_PATH}"
+yq -yi ".spec.template.spec.containers[0].image = \"${IMAGE_URI}\"" "${MANIFEST_PATH}"
+
+if [[ -n $TEST_MODE ]]; then
+  exit 0
+fi
 
 git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@https://github.com"
