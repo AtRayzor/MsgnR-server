@@ -18,9 +18,9 @@ if [[ -z $REVISION ]]; then
   exit 1
 fi
 
-flux push artifact "${OCI_URI}" \
+flux push artifact "${OCI_URI,,}" \
   --path=./deploy \
-  --source="${IMAGE_URI}" \
+  --source="${IMAGE_URI,,}" \
   --revision="${REVISION}"
 
 flux tag artifact "${OCI_URI}" --tag latest
