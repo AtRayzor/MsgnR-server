@@ -29,8 +29,6 @@ fi
 
 OCI_TAGGED_URI="${OCI_URI}:${OCI_SHA}"
 
-if flux list artifacts 
-
 flux push artifact "${OCI_TAGGED_URI}" \
   --path="${MANIFESTS_DIR}" \
   --source="${IMAGE_URI,,}" \
