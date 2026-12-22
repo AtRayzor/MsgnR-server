@@ -1,0 +1,118 @@
+name: Update Staging Version
+
+on:
+  push:
+    branches:
+      - staging
+
+jobs:
+  versionize:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.versionize.version || '0.0.0' }}
+      release_created: ${{ steps.status.outputs.release_created }}
+      is_initial: ${{ steps.init.outputs.is_initial }}
+      updates_pushed: ${{ steps.push.outputs.updates_pushed }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: staging
+          fetch-depth: 0 # Required so Versionize can read full commit and tag history
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11'
+      - name: Install Versionize
+        run: dotnet tool install --global Versionize
+
+      - name: Configure Git user
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@https://github.com"
+
+      - name: Check If Initial
+        id: check
+        run: versionize inspect
+        continue-on-error: true
+
+      - name: Init Versionize
+        if: steps.check.outcome != 'success'
+        id: init
+        run: |
+          echo "is_initial='true'" >> $GITHUB_OUTPUT
+          versionize init --initial-version 0.0.0
+
+      - name: Commit initialization
+        if: steps.init.outcome == 'success'
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "chore: set initial version"
+
+      - name: Run Versionize
+        id: versionize
+        run: |
+          echo "initial_version=$(versionize inspect)" >> $GITHUB_OUTPUT
+          versionize --find-release-commit-via-message --pre-release beta --exit-insignificant-commits
+          echo "version=$(versionize inspect)" >> $GITHUB_OUTPUT
+          echo "release_created='true'" >> $GITHUB_OUTPUT
+        continue-on-error: true
+
+      - name: Debug
+        run: |
+          echo "${{ steps.versionize.outcome }}"
+          echo "${{ steps.versionize.conclusion }}"
+          echo "${{ steps.versionize.outputs.initial_version }}"
+          echo "${{ steps.versionize.outputs.version }}"
+
+      - name: Check If Release Created
+        id: status
+        run: echo "release_created=${{ steps.versionize.outcome == 'success' && steps.versionize.outputs.version != '' &&  steps.versionize.outputs.initial_version != steps.versionize.outputs.version }}" >> $GITHUB_OUTPUT
+
+      - name: Push version bump and tags
+        if: steps.init.outputs.is_initial || steps.versionize.outputs.release_created
+        id: push
+        run: |
+          git push --follow-tags origin staging
+          echo "updates_pushed='true'" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        if: steps.versionize.outputs.release_created
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ steps.versionize.outputs.version }}
+          generate_release_notes: true
+  
+  
+  cleanup-failed-versionize:
+    if: (failure() || cancelled()) && needs.versionize.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: "v${{ needs.versionize.outputs.version }}"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: staging
+      - name: Check If Tag Exists
+        id: check_tag
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Remove Tag
+        if: steps.check_tag.outputs.exists == 'true'
+        run: |
+          git push --delete origin "$TAG"
+      - name: Revert Changes
+        if: needs.versionize.outputs.updates_pushed == 'true'
+        run: |
+          git revert --no-edit "${{ github.sha }}"
+          git push --force-with-lease

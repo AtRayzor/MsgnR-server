@@ -11,120 +11,76 @@ env:
   AUTH_IMAGE_NAME: msgnr-auth
 
 jobs:
-  versionize:
+  get-version:
     runs-on: ubuntu-latest
-    permissions: 
-      contents: write
     outputs: 
-      version: ${{ steps.versionize.version || '0.0.0' }}
-      release_created: ${{ steps.status.outputs.release_created }}
-      is_initial: ${{ steps.init.outputs.is_initial }}
-      updates_pushed: ${{ steps.push.outputs.updates_pushed }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          ref: staging
-          fetch-depth: 0 # Required so Versionize can read full commit and tag history
-      
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '11'
-      - name: Install Versionize
-        run: dotnet tool install --global Versionize
-
-      - name: Configure Git user
-        run: |
-          git config --local user.name "github-actions[bot]"
-          git config --local user.email "github-actions[bot]@https://github.com"
-
-      - name: Check If Initial
-        id: check
-        run: versionize inspect
-        continue-on-error: true  
-      
-      - name: Init Versionize
-        if: steps.check.outcome != 'success'
-        id: init
-        run: | 
-          echo "is_initial='true'" >> $GITHUB_OUTPUT
-          versionize init --initial-version 0.0.0
-          
-      - name: Commit initialization
-        if: steps.init.outcome == 'success'
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          commit_message: "chore: set initial version"
-          
-      - name: Run Versionize
-        id: versionize
-        run: |
-          echo "initial_version=$(versionize inspect)" >> $GITHUB_OUTPUT
-          versionize --find-release-commit-via-message --pre-release beta --exit-insignificant-commits
-          echo "version=$(versionize inspect)" >> $GITHUB_OUTPUT
-          echo "release_created='true'" >> $GITHUB_OUTPUT
-        continue-on-error: true
+      version: ${{ steps.get_version.outputs.version }}
+    steps: 
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        ref: staging
+        fetch-depth: 0
         
-      - name: Debug
-        run: |
-          echo "${{ steps.versionize.outcome }}"
-          echo "${{ steps.versionize.conclusion }}"
-          echo "${{ steps.versionize.outputs.initial_version }}"
-          echo "${{ steps.versionize.outputs.version }}"
-
-      - name: Check If Release Created
-        id: status
-        run: echo "release_created=${{ steps.versionize.outcome == 'success' && steps.versionize.outputs.version != '' &&  steps.versionize.outputs.initial_version != steps.versionize.outputs.version }}" >> $GITHUB_OUTPUT
-      
-      - name: Push version bump and tags
-        if: steps.init.outputs.is_initial || steps.versionize.outputs.release_created
-        id: push
-        run: |
-          git push --follow-tags origin staging
-          echo "updates_pushed='true'" >> $GITHUB_OUTPUT
-
-      - name: Create GitHub Release
-        if: steps.versionize.outputs.release_created
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: v${{ steps.versionize.outputs.version }}
-          generate_release_notes: true
-  
-  
-  cleanup-failed-versionize:
-    if: (failure() || cancelled()) && needs.versionize.outputs.release_created == 'true'
+    - name: Extract Latest Version
+      id: get_version
+      run: |
+        TAG="$(git tag --sort=-v:refname -l "v*" | head -n 1)"
+        echo "version=${$TAG:1}" >> GITHUB_OUTPUT
+    - name: Debug Extract Version
+      run: echo "${{ steps.get_version.outputs.exists }}"
+    
+    
+  check-for-api-image:
+    needs: get-version
+    if: needs.get-version.outputs.version
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env: 
-      TAG: "v${{ needs.versionize.outputs.version }}"
+    outputs: 
+      exists: ${{ steps.check_auth_image.outputs.exists }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           ref: staging
-      - name: Check If Tag Exists
-        id: check_tag
+
+      - name: Check If API Tag Exists
+        id: check_api_image
         run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+          REPO="${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get-version.outputs.version }}"
+          IMAGE="ghcr.io/$REPO"
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Remove Tag
-        if: steps.check_tag.outputs.exists == 'true'
-        run: |
-          git push --delete origin "$TAG"
-      - name: Revert Changes
-        if: needs.versionize.outputs.updates_pushed == 'true'
-        run: |
-          git revert --no-edit "${{ github.sha }}"
-          git push --force-with-lease
+ 
 
-  build-and-push:
-    needs: versionize
-    if: needs.versionize.outputs.release_created
+  check-for-auth-image:
+    needs: get-version
+    if: needs.get-version.outputs.version
+    runs-on: ubuntu-latest
+    outputs:
+      exists: ${{ steps.check_auth_image.outputs.exists }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: staging
+
+      - name: Check If API Tag Exists
+        id: check_auth_image
+        run: |
+          REPO="${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get-version.outputs.version }}"
+          IMAGE="ghcr.io/$REPO"
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-and-push-api:
+    needs: check-for-api-image
+    if: needs.check-for-api-image.outputs.exists == 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -141,7 +97,8 @@ jobs:
           context: ./src/app
           file: ./src/app/api.dockerfile
           push: true
-          tags: ${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.versionize.outputs.version }}
+          build-args: "BUILD_CONFIG=staging"
+          tags: ${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}
 
       - name: Build and Push Auth App
         uses: docker/build-push-action@v6
@@ -149,8 +106,38 @@ jobs:
           context: ./src/app
           file: ./src/app/auth.dockerfile
           push: true
-          tags: ${{ env.REGISTRY }}/${{ env.AUTH_IMAGE_NAME }}:${{ needs.versionize.outputs.version }}
-   
+          tags: ${{ env.REGISTRY }}/${{ env.AUTH_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}
+  
+  build-and-push-auth:
+    needs: check-for-auth-image
+    if: needs.check-for-auth-image.outputs.exists == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: staging
+
+      - name: Build and Push API App
+        uses: docker/build-push-action@v6
+        with:
+          context: ./src/app
+          file: ./src/app/api.dockerfile
+          push: true
+          build-args: "BUILD_CONFIG=staging"
+          tags: ${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}
+
+      - name: Build and Push Auth App
+        uses: docker/build-push-action@v6
+        with:
+          context: ./src/app
+          file: ./src/app/auth.dockerfile
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.AUTH_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}
+
   cleanup-failed-build:
     if: failure() || cancelled()
     runs-on: ubuntu-latest
@@ -165,7 +152,7 @@ jobs:
       - name: Check If API Tag Exists
         id: check_api_image
         run: |
-          REPO="${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.versionize.outputs.version }}"
+          REPO="${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"
           IMAGE="ghcr.io/$REPO"
           if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
@@ -175,7 +162,7 @@ jobs:
       - name: Check If Auth Tag Exists
         id: check_auth_image
         run: |
-          REPO="${{ env.REGISTRY }}/${{ env.AUTH_IMAGE_NAME }}:${{ needs.versionize.outputs.version }}"
+          REPO="${{ env.REGISTRY }}/${{ env.AUTH_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"
           IMAGE="ghcr.io/$REPO"
           if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
@@ -190,7 +177,7 @@ jobs:
           repository: ${{ github.repository }}
           token: '${{ github.token }}'
           package: ${{ env.API_IMAGE_NAME }}
-          delete-tags: "${{ needs.versionize.outputs.version }}"
+          delete-tags: "${{ needs.get_version.outputs.version }}"
         continue-on-error: true
       - name: Remove Auth Tag
         if: steps.check_auth_image.outputs.exists == 'true'
@@ -200,11 +187,13 @@ jobs:
           repository: ${{ github.repository }}
           token: '${{ github.token }}'
           package: ${{ env.AUTH_IMAGE_NAME }}
-          delete-tags: "${{ needs.versionize.outputs.version }}"
+          delete-tags: "${{ needs.get_version.outputs.version }}"
           
   update-gitops-manifests:
     runs-on: ubuntu-latest
-    needs: build-and-push
+    needs: 
+      - build-and-push-api
+      - build-and-push-auth
     permissions: 
       contents: write
     steps:
@@ -218,12 +207,12 @@ jobs:
       - name: Update API Image Tag in Manifest
         working-directory: staging/auth
         run: |
-          yq -i '.spec.template.spec.containers[0].image = "${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.versionize.outputs.version }}"' api.yaml
+          yq -i '.spec.template.spec.containers[0].image = "${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"' api.yaml
 
       - name: Update Auth Image Tag in Manifest
         working-directory: staging/auth
         run: |
-          yq -i '.spec.template.spec.containers[0].image = "${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.versionize.outputs.version }}"' auth.yaml
+          yq -i '.spec.template.spec.containers[0].image = "${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"' auth.yaml
 
       - name: Commit and Push Changes
         working-directory: gitops
@@ -231,7 +220,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
           git add .
-          git commit -m "chore: bump image to ${{ needs.versionize.outputs.version }}"
+          git commit -m "chore: bump image to ${{ needs.get_version.outputs.version }}"
           git push
   push-oci-artifact:
     runs-on: ubuntu-latest
