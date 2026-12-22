@@ -27,7 +27,7 @@ if [[ -z $MANIFESTS_DIR ]]; then
   exit 1
 fi
 
-OCI_URI="$oci://{OCI_URI,,}"
+OCI_URI="oci://{OCI_URI,,}"
 OCI_TAGGED_URI="${OCI_URI}:${OCI_SHA}"
 
 flux push artifact "${OCI_TAGGED_URI}" \
