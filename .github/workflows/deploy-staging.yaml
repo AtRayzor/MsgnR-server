@@ -26,10 +26,10 @@ jobs:
       id: get_version
       run: |
         TAG="$(git tag --sort=-v:refname -l "v*" | head -n 1)"
-        echo "version=${$TAG:1}" >> GITHUB_OUTPUT
+        VERSION="${TAG:1}"
+        echo "version=$VERSION" >> GITHUB_OUTPUT
     - name: Debug Extract Version
       run: echo "${{ steps.get_version.outputs.exists }}"
-    
     
   check-for-api-image:
     needs: get-version
