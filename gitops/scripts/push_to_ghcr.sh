@@ -30,6 +30,5 @@ if docker manifest inspect "$REPO_URI" > /dev/null 2>&1; then
   exit 0;
 fi
 
-source ./get_current_version.sh
 docker build -f ${DOCKERFILE} --progress plain --build-arg BUILD_CONFIG="${BUILD_CONFIG}" -t ${REPO_URI} .
 docker push
