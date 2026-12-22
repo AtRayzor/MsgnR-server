@@ -8,10 +8,14 @@ if [[ -z $IMAGE_URI ]]; then
 fi
 
 if [[ -z $OCI_URI ]]; then
-  echo "The required image OCI URI argument was not provided."
+  echo "The required  OCI URI argument was not provided."
   exit 1
 fi
 
+if [[ -z $OCI_SHA ]]; then
+  echo "The required OCI SHA argument was not provided."
+  exit 1
+fi
 
 if [[ -z $REVISION ]]; then
   echo "The required revision argument was not provided."
@@ -23,11 +27,13 @@ if [[ -z $MANIFESTS_DIR ]]; then
   exit 1
 fi
 
-OCI_URI="oci://${OCI_URI,,}"
+OCI_TAGGED_URI="${OCI_URI}:${OCI_SHA}"
 
-flux push artifact "${OCI_URI}" \
+if flux list artifacts 
+
+flux push artifact "${OCI_TAGGED_URI}" \
   --path="${MANIFESTS_DIR}" \
   --source="${IMAGE_URI,,}" \
   --revision="${REVISION}"
 
-flux tag artifact "${OCI_URI}" --tag latest
+flux tag artifact "${OCI_TAGGED_URI}" --tag latest

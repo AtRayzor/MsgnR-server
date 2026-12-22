@@ -19,29 +19,68 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with: 
+        with:
           ref: staging
+          path: server
       - name: Check If Image Exists
         id: check
-        working-directory: gitops/scripts
+        working-directory: "${{github.workspace}}/server/gitops/scripts"
         run: |
           source ./get_current_version.sh
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "exists=$(./check_for_image.sh ${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }})" >> $GITHUB_OUTPUT
+
       - name: Debug
         run: |
           echo "${{ steps.check.outputs.version }}"
           echo "${{ steps.check.outputs.exists }}"
 
-      - name: Build and Push API App
+      - name: Build and Push Auth App
         if: steps.check.outputs.version !='' && steps.check.outputs.exists == 'false'
         uses: docker/build-push-action@v6
         with:
-          context: ./src/app
-          file: ./src/app/api.dockerfile
+          context: ./server/src/app
+          file: ./server/src/app/api.dockerfile
           push: true
           build-args: "BUILD_CONFIG=staging"
           tags: "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
+
+      - name: Checkout GitOps Manifest Repo
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          repository: AtRayzor/MsgnR-gitops
+          token: ${{ secrets.GITOPS_PAT }}
+          path: gitops
+
+      - name: Update Distribution Manifest
+        
+        working-directory: "${{ github.workspace }}/gitops/staging/kube/auth"
+        env:
+          IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
+          MANIFEST_PATH: "./auth.yaml"
+          VERSION: ${{ steps.check.outputs.version }}
+        run: "${GITHUB_WORKSPACE}/server/gitops/scripts/update-gitops-manifest.sh"
+
+      - name: Docker Login
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY_BASE }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name:  Install Flux CD
+        uses: fluxcd/flux2/action@main
+
+      - name: Build or Update GitOps Manifest
+        working-directory: "${{ github.workspace }}/gitops"
+        env:
+          OCI_URI: "${{ env.REGISTRY_BASE }}/${{ github.repository }}/manifests/${{ env.API_IMAGE_NAME }}"
+          OCI_SHA: "${{ github.sha }}"
+          IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
+          REVISION: "${{ github.ref_name }}@sha1:${{ github.sha }}"
+          MANIFESTS_DIR: "staging/kube/auth"
+        
+        run: "${{ github.workspace }}/server/gitops/scripts/push_oci_artifact.sh"
 
   build-and-push-auth:
     runs-on: ubuntu-latest
@@ -60,14 +99,14 @@ jobs:
         run: |
           source ./get_current_version.sh
           echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "exists=$(./check_for_image.sh ${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }})" >> $GITHUB_OUTPUT
+          echo "exists=$(./check_for_image.sh ${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }})" >> $GITHUB_OUTPUT
 
       - name: Debug
         run: |
           echo "${{ steps.check.outputs.version }}"
           echo "${{ steps.check.outputs.exists }}"
       
-      - name: Build and Push API App
+      - name: Build and Push Auth App
         if: steps.check.outputs.version !='' && steps.check.outputs.exists == 'false'
         uses: docker/build-push-action@v6
         with:
@@ -75,7 +114,7 @@ jobs:
           file: ./server/src/app/api.dockerfile
           push: true
           build-args: "BUILD_CONFIG=staging"
-          tags: "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
+          tags: "${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
 
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7
@@ -87,10 +126,10 @@ jobs:
       
       - name: Update Distribution Manifest
         
-        working-directory: "${{ github.workspace }}/gitops/staging/kube/auth"
+        working-directory: "${{ github.workspace }}/gitops/staging/kube/api"
         env:
           IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
-          MANIFEST_PATH: "./auth.yaml" 
+          MANIFEST_PATH: "./api.yaml" 
           VERSION: ${{ steps.check.outputs.version }} 
         run: "${GITHUB_WORKSPACE}/server/gitops/scripts/update-gitops-manifest.sh"
           
@@ -106,10 +145,12 @@ jobs:
       - name: Build or Update GitOps Manifest
         working-directory: "${{ github.workspace }}/gitops"
         env:
-          OCI_URI: "${{ env.REGISTRY_BASE }}/${{ github.repository }}/manifests/${{ env.AUTH_IMAGE_NAME }}:${{ github.sha }}"
+          OCI_URI: "${{ env.REGISTRY_BASE }}/${{ github.repository }}/manifests/${{ env.AUTH_IMAGE_NAME }}"
+          OCI_SHA: "${{ github.sha }}"
           IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
           REVISION: "${{ github.ref_name }}@sha1:${{ github.sha }}"
-          MANIFESTS_DIR: "staging/kube/auth"
+          MANIFESTS_DIR: "staging/kube/api"
+        
         run: "${{ github.workspace }}/server/gitops/scripts/push_oci_artifact.sh"
 
   cleanup-failed-build:
