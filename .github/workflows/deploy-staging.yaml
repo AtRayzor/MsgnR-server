@@ -42,7 +42,7 @@ jobs:
         id: versionize
         run: |
           echo "initial_version=$(versionize inspect)" >> $GITHUB_OUTPUT
-          versionize --pre-release beta --exit-insignificant-commits
+          versionize --find-release-commit-via-message --pre-release beta --exit-insignificant-commits
           echo "version=$(versionize inspect)" >> $GITHUB_OUTPUT
           echo "release_created='true'" >> $GITHUB_OUTPUT
         continue-on-error: true
