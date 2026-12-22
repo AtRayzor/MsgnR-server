@@ -46,6 +46,13 @@ jobs:
           echo "version=$(versionize inspect)" >> $GITHUB_OUTPUT
           echo "release_created='true'" >> $GITHUB_OUTPUT
         continue-on-error: true
+        
+      - name: Debug
+        run: |
+          echo "${{ steps.versionize.outcome }}"
+          echo "${{ steps.versionize.conclusion }}"
+          echo "${{ steps.versionize.outputs.initial_version }}"
+          echo "${{ steps.versionize.outputs.version }}"
 
       - name: Check If Release Created
         id: status
