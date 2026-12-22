@@ -75,6 +75,35 @@ jobs:
           push: true
           build-args: "BUILD_CONFIG=staging"
           tags: "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
+
+      - name: Checkout GitOps Manifest Repo
+        uses: actions/checkout@v7
+        with:
+          repository: AtRayzor/MsgnR-gitops
+          token: ${{ secrets.GITOPS_PAT }}
+          path: staging
+      
+      - name: Build or Update GitOps Manifest
+        run: |
+          IMAGE_URI="${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }}:${{ steps.check.outputs.version }}" \
+          USER_NAME=${{ user.name }} \
+          EMAIL=${{ user.email }} \
+          VERSION=${{ steps.check.outputs.version }} \
+            ./gitops/scrips/update-gitops-manifest.sh
+          
+      - name: Docker Login
+        uses: docker/login-action@v4
+        with:
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name:  Install Flux CD
+        uses: fluxcd/flux2/action@main
+      
+      - name: Build or Update GitOps Manifest
+        run: |
+          OCI_URI="${{ github.repository }}/manifests:${{ github.sha }}" \
+          REVISION="${{ github.ref_name }}@sha1:${{ github.sha }}" \
+            ./gitops/scrips/push_oci_artifact.sh
   
   cleanup-failed-build:
     if: failure() || cancelled()
@@ -126,63 +155,4 @@ jobs:
           token: '${{ github.token }}'
           package: ${{ env.AUTH_IMAGE_NAME }}
           delete-tags: "${{ needs.get_version.outputs.version }}"
-          
-  update-gitops-manifests:
-    runs-on: ubuntu-latest
-    needs: 
-      - build-and-push-api
-      - build-and-push-auth
-    permissions: 
-      contents: write
-    steps:
-      - name: Checkout GitOps Manifest Repo
-        uses: actions/checkout@v7
-        with:
-          repository: AtRayzor/MsgnR-gitops
-          token: ${{ secrets.GITOPS_PAT }} 
-          path: staging
-
-      - name: Update API Image Tag in Manifest
-        working-directory: staging/auth
-        run: |
-          yq -i '.spec.template.spec.containers[0].image = "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"' api.yaml
-
-      - name: Update Auth Image Tag in Manifest
-        working-directory: staging/auth
-        run: |
-          yq -i '.spec.template.spec.containers[0].image = "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"' auth.yaml
-
-      - name: Commit and Push Changes
-        working-directory: gitops
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
-          git add .
-          git commit -m "chore: bump image to ${{ needs.get_version.outputs.version }}"
-          git push
-  push-oci-artifact:
-    runs-on: ubuntu-latest
-    needs: update-gitops-manifests
-    permissions:
-      contents: read
-      packages: write
-      id-token: write
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v7
-      - name: Set up Flux CLI
-        uses: fluxcd/flux2/action@main
-      - name: Login to GHCR
-        uses: docker/login-action@v4
-        with: 
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
-      - name: Set Up Flux CLI
-        uses: fluxcd/flux2/action@main
-      - name: Push OCI Artifact
-        run: |
-          flux push artifact oci://ghcr.io/${{ github.repository }}/manifests:${{ github.sha }} \
-            --path=./deploy \
-            --source="${{ github.repositoryUrl }}" \
-            --revision="${{ github.ref_name }}@sha1:${{ github.sha }}"
-          flux tag artifact oci://ghcr.io/${{ github.repository }}/manifests:${{ github.sha }} --tag latest
+      
