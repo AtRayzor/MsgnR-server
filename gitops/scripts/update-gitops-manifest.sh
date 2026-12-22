@@ -20,8 +20,8 @@ fi
 
 yq -i ".spec.template.spec.containers[0].image = ${IMAGE_URI}" api.yaml
 
-git config "${USER_NAME}" "github-actions[bot]"
-git config "${EMAIL}" "github-actions[bot]@https://github.com"
+git config user.name "github-actions[bot]"
+git config user.email "github-actions[bot]@https://github.com"
 git add .
 git commit -m "chore: bump image to ${VERSION}"
 git push

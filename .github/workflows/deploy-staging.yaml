@@ -86,8 +86,6 @@ jobs:
       - name: Build or Update GitOps Manifest
         run: |
           IMAGE_URI="${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }}:${{ steps.check.outputs.version }}" \
-          USER_NAME=${{ user.name }} \
-          EMAIL=${{ user.email }} \
           VERSION=${{ steps.check.outputs.version }} \
             ./gitops/scrips/update-gitops-manifest.sh
           
