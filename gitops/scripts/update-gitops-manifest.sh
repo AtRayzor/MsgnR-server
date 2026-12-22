@@ -7,17 +7,7 @@ if [[ -z $IMAGE_URI ]]; then
   exit 1
 fi
 
-if [[ -z $USER_NAME ]]; then
-  echo "The required user name argument was not provided."
-  exit 1
-fi
-
-
-if [[ -z $EMAIL ]]; then
-  echo "The required email argument was not provided."
-  exit 1
-fi
-
+cd gitops
 yq -i ".spec.template.spec.containers[0].image = ${IMAGE_URI}" api.yaml
 
 git config user.name "github-actions[bot]"
