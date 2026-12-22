@@ -84,11 +84,13 @@ jobs:
           token: ${{ secrets.GITOPS_PAT }}
           path: gitops
       
-      - name: Build or Update GitOps Manifest
+      - name: Update Distribution Manifest
+        working-directory: "${{ github.workspace }}/gitops/staging/kube/auth"
         run: |
           IMAGE_URI="${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }}:${{ steps.check.outputs.version }}" \
+          MANIFEST_PATH="./auth.yaml" \
           VERSION=${{ steps.check.outputs.version }} \
-            "${{github.workspace}}/server/gitops/scripts/update-gitops-manifest.sh"
+            "${{ github.workspace }}/server/gitops/scripts/update-gitops-manifest.sh"
           
       - name: Docker Login
         uses: docker/login-action@v4
