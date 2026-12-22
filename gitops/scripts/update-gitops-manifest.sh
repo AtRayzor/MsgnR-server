@@ -24,6 +24,11 @@ if [[ -n $TEST_MODE ]]; then
   exit 0
 fi
 
+if  [[ ! "$(git diff --cached --quiet)" ]] > /dev/null 2>&1; then
+  echo "The repository is already up to date."
+  exit 0
+fi
+
 git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@https://github.com"
 git add .
