@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsAspireSharedProject>true</IsAspireSharedProject>
-  </PropertyGroup>
+  <Version>0.0.0</Version></PropertyGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

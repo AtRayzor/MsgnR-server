@@ -16,20 +16,21 @@ jobs:
     permissions: 
       contents: write
     outputs: 
-      version: ${{ steps.get_version.version }}
-      new_release: ${{ steps.get_version.new_release }}
+      version: ${{ steps.versionize.version || '0.0.0' }}
       release_created: ${{ steps.status.outputs.release_created }}
+      is_initial: ${{ steps.init.outputs.is_initial }}
+      updates_pushed: ${{ steps.push.outputs.updates_pushed }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
+          ref: staging
           fetch-depth: 0 # Required so Versionize can read full commit and tag history
       
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '11'
-
       - name: Install Versionize
         run: dotnet tool install --global Versionize
 
@@ -38,6 +39,24 @@ jobs:
           git config --local user.name "github-actions[bot]"
           git config --local user.email "github-actions[bot]@https://github.com"
 
+      - name: Check If Initial
+        id: check
+        run: versionize inspect
+        continue-on-error: true  
+      
+      - name: Init Versionize
+        if: steps.check.outcome != 'success'
+        id: init
+        run: | 
+          echo "is_initial='true'" >> $GITHUB_OUTPUT
+          versionize init --initial-version 0.0.0
+          
+      - name: Commit initialization
+        if: steps.init.outcome == 'success'
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "chore: set initial version"
+          
       - name: Run Versionize
         id: versionize
         run: |
@@ -56,23 +75,70 @@ jobs:
 
       - name: Check If Release Created
         id: status
-        run: echo "release_created=${{ steps.versionize.outcome == 'success' && steps.versionize.outputs.release != '' &&  steps.versionize.outputs.initial_version != steps.versionize.outputs.version }}"
+        run: echo "release_created=${{ steps.versionize.outcome == 'success' && steps.versionize.outputs.version != '' &&  steps.versionize.outputs.initial_version != steps.versionize.outputs.version }}" >> $GITHUB_OUTPUT
       
+      - name: Push version bump and tags
+        if: steps.init.outputs.is_initial || steps.versionize.outputs.release_created
+        id: push
+        run: |
+          git push --follow-tags origin staging
+          echo "updates_pushed='true'" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        if: steps.versionize.outputs.release_created
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ steps.versionize.outputs.version }}
+          generate_release_notes: true
+  
+  
+  cleanup-failed-versionize:
+    if: (failure() || cancelled()) && needs.versionize.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env: 
+      TAG: "v${{ needs.versionize.outputs.version }}"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: staging
+      - name: Check If Tag Exists
+        id: check_tag
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Remove Tag
+        if: steps.check_tag.outputs.exists == 'true'
+        run: |
+          git push --delete origin "$TAG"
+      - name: Revert Changes
+        if: needs.versionize.outputs.updates_pushed == 'true'
+        run: |
+          git revert --no-edit "${{ github.sha }}"
+          git push --force-with-lease
+
   build-and-push:
     needs: versionize
-    if: ${{ needs.versionize.outputs.release_created }}
+    if: needs.versionize.outputs.release_created
     runs-on: ubuntu-latest
     permissions:
       contents: write
       packages: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
-
+        uses: actions/checkout@v7
+        with: 
+          ref: staging
+      
       - name: Build and Push API App
         uses: docker/build-push-action@v6
         with:
-          context: ./src/server
+          context: ./src/app
           file: api.dockerfile
           push: true
           tags: ${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.versionize.outputs.version }}
@@ -80,38 +146,70 @@ jobs:
       - name: Build and Push Auth App
         uses: docker/build-push-action@v6
         with:
-          context: ./src/server
+          context: ./src/app
           file: auth.dockerfile
           push: true
           tags: ${{ env.REGISTRY }}/${{ env.AUTH_IMAGE_NAME }}:${{ needs.versionize.outputs.version }}
+   
+  cleanup-failed-build:
+    if: failure() || cancelled()
+    runs-on: ubuntu-latest
+    permissions: 
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: staging
           
-  bump-and-tag-release:
+      - name: Check If API Tag Exists
+        id: check_api_image
+        run: |
+          REPO="${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.versionize.outputs.version }}"
+          IMAGE="ghcr.io/$REPO"
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check If Auth Tag Exists
+        id: check_auth_image
+        run: |
+          REPO="${{ env.REGISTRY }}/${{ env.AUTH_IMAGE_NAME }}:${{ needs.versionize.outputs.version }}"
+          IMAGE="ghcr.io/$REPO"
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Remove API Tag
+        if: steps.check_api_image.outputs.exists == 'true'
+        uses: step-security/ghcr-cleanup-action@v1
+        with:
+          owner: ${{ github.repository_owner }}
+          repository: ${{ github.repository }}
+          token: '${{ github.token }}'
+          package: ${{ env.API_IMAGE_NAME }}
+          delete-tags: "${{ needs.versionize.outputs.version }}"
+        continue-on-error: true
+      - name: Remove Auth Tag
+        if: steps.check_auth_image.outputs.exists == 'true'
+        uses: step-security/ghcr-cleanup-action@v1
+        with:
+          owner: ${{ github.repository_owner }}
+          repository: ${{ github.repository }}
+          token: '${{ github.token }}'
+          package: ${{ env.AUTH_IMAGE_NAME }}
+          delete-tags: "${{ needs.versionize.outputs.version }}"
+          
+  update-gitops-manifests:
     runs-on: ubuntu-latest
     needs: build-and-push
     permissions: 
       contents: write
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Push version bump and tags
-        if: ${{ needs.versionize.outputs.release_created }}
-        run: git push --follow-tags origin main
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: v${{ steps.versionize.outputs.version }}
-          generate_release_notes: true
-
-  update-gitops-manifests:
-    runs-on: ubuntu-latest
-    needs: bump-and-tag-release
-    permissions: 
-      contents: write
-    steps:
       - name: Checkout GitOps Manifest Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: AtRayzor/MsgnR-gitops
           token: ${{ secrets.GITOPS_PAT }} 
@@ -144,7 +242,7 @@ jobs:
       id-token: write
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Set up Flux CLI
         uses: fluxcd/flux2/action@main
       - name: Login to GHCR

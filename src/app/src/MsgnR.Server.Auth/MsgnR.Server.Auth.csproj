@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
     <RootNamespace>MessageR.Server.Auth</RootNamespace>
-  </PropertyGroup>
+  <Version>0.0.0</Version></PropertyGroup>
   <ItemGroup Condition="$(Configuration)==Debug">
     <ProjectReference Include="..\..\..\host\ServiceDefaults\ServiceDefaults.csproj" />
   </ItemGroup>

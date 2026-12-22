@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <WarningsNotAsErrors>NU1902,NU1903,NU1904</WarningsNotAsErrors>
     <Configurations>Debug;Release;Staging</Configurations>
-  </PropertyGroup>
+  <Version>0.0.0</Version></PropertyGroup>
   <PropertyGroup Condition="$(Configuration) == Staging">
     <Optimize>true</Optimize>
     <DebugSymbols>true</DebugSymbols>
