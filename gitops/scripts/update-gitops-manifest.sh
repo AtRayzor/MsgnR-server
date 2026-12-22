@@ -7,7 +7,6 @@ if [[ -z $IMAGE_URI ]]; then
   exit 1
 fi
 
-cd gitops
 yq -i ".spec.template.spec.containers[0].image = ${IMAGE_URI}" api.yaml
 
 git config user.name "github-actions[bot]"
