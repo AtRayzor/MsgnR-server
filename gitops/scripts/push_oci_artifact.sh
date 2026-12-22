@@ -2,6 +2,11 @@
 
 set -euo pipefail
 
+if [[ -z $IMAGE_URI ]]; then
+  echo "The required image URI argument was not provided."
+  exit 1
+fi
+
 if [[ -z $OCI_URI ]]; then
   echo "The required image OCI URI argument was not provided."
   exit 1
@@ -15,7 +20,7 @@ fi
 
 flux push artifact "${OCI_URI}" \
   --path=./deploy \
-  --source="${{ github.repositoryUrl }}" \
+  --source="${IMAGE_URI}" \
   --revision="${REVISION}"
 
 flux tag artifact "${OCI_URI}" --tag latest

@@ -107,6 +107,7 @@ jobs:
         working-directory: "${{ github.workspace }}/gitops"
         env:
           OCI_URI: "oci://${{ env.REGISTRY_BASE }}/${{ github.repository }}/manifests/${{ env.AUTH_IMAGE_NAME }}:${{ github.sha }}"
+          IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
           REVISION: "${{ github.ref_name }}@sha1:${{ github.sha }}"
         run: "${{ github.workspace }}/server/gitops/scripts/push_oci_artifact.sh"
 
