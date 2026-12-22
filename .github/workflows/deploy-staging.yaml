@@ -17,7 +17,7 @@ jobs:
       contents: write
       packages: write
     env: 
-      REGISTRY: ${{ REGISTRY_BASE }}/${{ API_IMAGE_NAME }}
+      REGISTRY: "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}"
     steps:
       - name: Checkout
         uses: actions/checkout@v7
