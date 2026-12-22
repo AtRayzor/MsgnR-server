@@ -3,7 +3,7 @@
     <OutputType>Exe</OutputType>
     <UserSecretsId>db3ba6da-dccf-464f-a66a-33a9344f16c9</UserSecretsId>
     <RootNamespace>AppHost</RootNamespace>
-  </PropertyGroup>
+  <Version>0.0.0</Version></PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" Version="13.6.4" />
     <PackageReference Include="Aspire.Hosting.JavaScript" Version="13.6.4" />

@@ -2,7 +2,7 @@
   <PropertyGroup>
     <UserSecretsId>22b3083d-fdac-4f15-bbfa-a7b6280b0f70</UserSecretsId>
     <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
-  </PropertyGroup>
+  <Version>0.0.0</Version></PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.21.0" />
