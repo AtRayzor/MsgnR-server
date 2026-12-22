@@ -18,8 +18,13 @@ if [[ -z $REVISION ]]; then
   exit 1
 fi
 
+if [[ -z $MANIFESTS_DIR ]]; then
+  echo "The required manifests directory argument was not provided."
+  exit 1
+fi
+
 flux push artifact "${OCI_URI,,}" \
-  --path=./deploy \
+  --path="${MANIFESTS_DIR}" \
   --source="${IMAGE_URI,,}" \
   --revision="${REVISION}"
 
