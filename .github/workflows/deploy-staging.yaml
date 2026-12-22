@@ -57,6 +57,11 @@ jobs:
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "exists=$(./check_for_image.sh ${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}" >> $GITHUB_OUTPUT
 
+      - name: Debug
+        run: |
+          echo "${{ steps.check.outputs.version }}"
+          echo "${{ steps.check.outputs.exists }}"
+      
       - name: Build and Push API App
         if: steps.check.outputs.version !='' && steps.check.outputs.exists == 'false'
         uses: docker/build-push-action@v6
