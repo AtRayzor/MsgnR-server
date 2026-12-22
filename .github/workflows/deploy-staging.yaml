@@ -5,144 +5,72 @@ on:
     branches:
       - staging
 env:
-  REGISTRY: ghcr.io
+  REGISTRY_BASE: ghcr.io
   OCI_IMAGE_NAME: msgnr-server
   API_IMAGE_NAME: msgnr-api
   AUTH_IMAGE_NAME: msgnr-auth
 
 jobs:
-  get-version:
-    runs-on: ubuntu-latest
-    permissions: 
-      contents: read
-    outputs: 
-      version: ${{ steps.get_version.outputs.version }}
-    steps: 
-    - name: Checkout
-      uses: actions/checkout@v7
-      with:
-        ref: staging
-        fetch-depth: 0
-
-    - name: Fetch Tags    
-      run: |
-        git fetch --tags --force
-    - name: Extract Latest Version
-      id: get_version
-      run: |
-        TAG="$(git tag --sort=-v:refname -l "v*" | head -n 1)"
-        VERSION="${TAG:1}"
-        echo "version=$VERSION" >> $GITHUB_OUTPUT
-    - name: Debug Extract Version
-      run: echo "${{ steps.get_version.outputs.exists }}"
-    
-  check-for-api-image:
-    needs: get-version
-    if: needs.get-version.outputs.version
-    runs-on: ubuntu-latest
-    outputs: 
-      exists: ${{ steps.check_auth_image.outputs.exists }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          ref: staging
-
-      - name: Check If API Tag Exists
-        id: check_api_image
-        run: |
-          REPO="${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get-version.outputs.version }}"
-          IMAGE="ghcr.io/$REPO"
-          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
- 
-
-  check-for-auth-image:
-    needs: get-version
-    if: needs.get-version.outputs.version
-    runs-on: ubuntu-latest
-    outputs:
-      exists: ${{ steps.check_auth_image.outputs.exists }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          ref: staging
-
-      - name: Check If API Tag Exists
-        id: check_auth_image
-        run: |
-          REPO="${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get-version.outputs.version }}"
-          IMAGE="ghcr.io/$REPO"
-          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-
   build-and-push-api:
-    needs: check-for-api-image
-    if: needs.check-for-api-image.outputs.exists == 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       packages: write
+    env: 
+      REGISTRY: ${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with: 
           ref: staging
+      - name: Check If Image Exists
+        id: check
+        working-directory: ./gitops/scipts
+        run: |
+          source ./get_current_version
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "exists=$(./check_for_image.sh ${{ env.REGISTRY }})" >> $GITHUB_OUTPUT
       
       - name: Build and Push API App
+        if: steps.check.outputs.version !='' && steps.check.outputs.exists == 'false'
         uses: docker/build-push-action@v6
         with:
           context: ./src/app
           file: ./src/app/api.dockerfile
           push: true
           build-args: "BUILD_CONFIG=staging"
-          tags: ${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}
+          tags: "${{ env.REGISTRY }}:${{ steps.check.outputs.version }}"
 
-      - name: Build and Push Auth App
-        uses: docker/build-push-action@v6
-        with:
-          context: ./src/app
-          file: ./src/app/auth.dockerfile
-          push: true
-          tags: ${{ env.REGISTRY }}/${{ env.AUTH_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}
-  
   build-and-push-auth:
-    needs: check-for-auth-image
-    if: needs.check-for-auth-image.outputs.exists == 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       packages: write
+    env:
+      REGISTRY: ${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           ref: staging
+      - name: Check If Image Exists
+        id: check
+        working-directory: ./gitops/scipts
+        run: |
+          source ./get_current_version
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "exists=$(./check_for_image.sh ${{ env.REGISTRY }})" >> $GITHUB_OUTPUT
 
       - name: Build and Push API App
+        if: steps.check.outputs.version !='' && steps.check.outputs.exists == 'false'
         uses: docker/build-push-action@v6
         with:
           context: ./src/app
           file: ./src/app/api.dockerfile
           push: true
           build-args: "BUILD_CONFIG=staging"
-          tags: ${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}
-
-      - name: Build and Push Auth App
-        uses: docker/build-push-action@v6
-        with:
-          context: ./src/app
-          file: ./src/app/auth.dockerfile
-          push: true
-          tags: ${{ env.REGISTRY }}/${{ env.AUTH_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}
-
+          tags: "${{ env.REGISTRY }}:${{ steps.check.outputs.version }}"
+  
   cleanup-failed-build:
     if: failure() || cancelled()
     runs-on: ubuntu-latest
