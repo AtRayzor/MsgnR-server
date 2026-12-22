@@ -36,7 +36,7 @@ jobs:
           echo "${{ steps.check.outputs.exists }}"
 
       - name: Build and Push Auth App
-        if: steps.check.outputs.version !='' && steps.check.outputs.exists == 'false'
+        if:  steps.check.outputs.version != '' &&  steps.check.outputs.exists == 'false'
         uses: docker/build-push-action@v6
         with:
           context: ./server/src/app
