@@ -9,13 +9,14 @@ if [[ -z $REPO_URI ]]; then
   exit 1
 fi
 
+source ./get_current_version.sh
+
 if [[ -z $VERSION ]]; then
   echo "exists=false"
   exit 0
 fi
 
-source ./get_current_version.sh
-IMAGE_URI = "${REPO_URI}:${VERSION}"
+IMAGE_URI="${REPO_URI}:${VERSION}"
 
 if docker manifest inspect "$REPO_URI" > /dev/null 2>&1; then
     echo "exists=true"
