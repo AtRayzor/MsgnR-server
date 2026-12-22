@@ -13,6 +13,7 @@ if [[ -z $REVISION ]]; then
   exit 1
 fi
 
+cd gitops
 curl -s https://fluxcd.io/install.sh | sudo bash
 
 flux push artifact "${OCI_URI}" \

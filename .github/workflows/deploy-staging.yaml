@@ -56,7 +56,7 @@ jobs:
           path: server
       - name: Check If Image Exists
         id: check
-        working-directory: gitops/scripts
+        working-directory: server/gitops/scripts
         run: |
           source ./get_current_version.sh
           echo "version=$VERSION" >> $GITHUB_OUTPUT
@@ -102,7 +102,7 @@ jobs:
         run: |
           OCI_URI="${{ github.repository }}/manifests:${{ github.sha }}" \
           REVISION="${{ github.ref_name }}@sha1:${{ github.sha }}" \
-            ./gitops/scripts/push_oci_artifact.sh 
+            server/gitops/scripts/push_oci_artifact.sh 
 
   cleanup-failed-build:
     if: failure() || cancelled()
