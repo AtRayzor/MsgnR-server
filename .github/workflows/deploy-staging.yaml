@@ -87,7 +87,7 @@ jobs:
         run: |
           IMAGE_URI="${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }}:${{ steps.check.outputs.version }}" \
           VERSION=${{ steps.check.outputs.version }} \
-            ./gitops/scrips/update-gitops-manifest.sh
+           ./gitops/scripts/update-gitops-manifest.sh 
           
       - name: Docker Login
         uses: docker/login-action@v4
@@ -101,8 +101,8 @@ jobs:
         run: |
           OCI_URI="${{ github.repository }}/manifests:${{ github.sha }}" \
           REVISION="${{ github.ref_name }}@sha1:${{ github.sha }}" \
-            ./gitops/scrips/push_oci_artifact.sh
-  
+            ./gitops/scripts/push_oci_artifact.sh 
+
   cleanup-failed-build:
     if: failure() || cancelled()
     runs-on: ubuntu-latest
