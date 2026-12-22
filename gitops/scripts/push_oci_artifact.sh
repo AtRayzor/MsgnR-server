@@ -23,9 +23,9 @@ if [[ -z $MANIFESTS_DIR ]]; then
   exit 1
 fi
 
-OCI_URI="${OCI_URI,,}"
+OCI_URI="oci://${OCI_URI,,}"
 
-flux push artifact "oci://${OCI_URI}" \
+flux push artifact "${OCI_URI}" \
   --path="${MANIFESTS_DIR}" \
   --source="${IMAGE_URI,,}" \
   --revision="${REVISION}"
