@@ -25,7 +25,10 @@ jobs:
         fetch-depth: 0
 
     - name: Fetch Tags    
-      run: git fetch --tags --force
+      run: |
+        git fetch --tags --force
+        echo $(git tag -l)
+      
 
     - name: Extract Latest Version
       id: get_version
