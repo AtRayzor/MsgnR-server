@@ -27,8 +27,7 @@ jobs:
     - name: Fetch Tags    
       run: |
         git fetch --tags --force
-        echo $(git tag -l)
-      
+        echo $(git tag --sort=-v:refname -l "v*" | head -n 1)"
 
     - name: Extract Latest Version
       id: get_version
