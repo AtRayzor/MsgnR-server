@@ -21,8 +21,10 @@ jobs:
       with:
         ref: staging
         fetch-depth: 0
-        fetch-tags: 'true'
-        
+
+    - name: Fetch Tags    
+      run: git fetch --tags --force
+
     - name: Extract Latest Version
       id: get_version
       run: |
