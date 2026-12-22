@@ -23,7 +23,7 @@ jobs:
           ref: staging
       - name: Check If Image Exists
         id: check
-        working-directory: gitops/scipts
+        working-directory: gitops/scripts
         run: |
           source ./get_current_version
           echo "version=$VERSION" >> $GITHUB_OUTPUT
