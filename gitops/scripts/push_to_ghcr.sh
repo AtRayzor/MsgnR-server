@@ -4,7 +4,13 @@ set -euo pipefail
 
 BUILD_CONFIG="Staging"
 
-if [[ -z DOCKERFILE ]]; then
+
+if [[ -z $PAT ]]; then
+  echo "The required PAT argument was not provided"
+  exit 1;
+fi
+
+if [[ -z $DOCKERFILE ]]; then
   echo "The required dockerfile argument was not provided"
   exit 1;
 fi
@@ -31,4 +37,5 @@ if docker manifest inspect "$REPO_URI" > /dev/null 2>&1; then
 fi
 
 docker build -f ${DOCKERFILE} --progress plain --build-arg BUILD_CONFIG="${BUILD_CONFIG}" -t ${IMAGE_URI} .
+echo $PAT | docker login ghcr.io -u AtRayzor --password-stdin
 docker push ${IMAGE_URI}

@@ -29,9 +29,11 @@ jobs:
           registry: ${{ env.REGISTRY_BASE }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build and Push Image
         working-directory: ${{ github.workspace }}/server/src/app
         env: 
+          PAT: ${{ secrets.GITOPS_PAT }}
           DOCKERFILE: api.dockerfile
           REPO_URI: ${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.API_IMAGE_NAME }}
         run: "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh"
