@@ -47,10 +47,10 @@ jobs:
           path: gitops
 
       - name: Update Distribution Manifest
-        working-directory: "${{ github.workspace }}/gitops/staging/kube/auth"
+        working-directory: "${{ github.workspace }}/gitops/staging/kube/api"
         env:
           IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
-          MANIFEST_PATH: "./auth.yaml"
+          MANIFEST_PATH: "./api.yaml"
           VERSION: ${{ steps.check.outputs.version }}
         run: "${GITHUB_WORKSPACE}/server/gitops/scripts/update-gitops-manifest.sh"
 
