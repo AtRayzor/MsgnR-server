@@ -36,4 +36,4 @@ ENV ASPNETCORE_ENVIRONMENT=${BUILD_CONFIG}
 WORKDIR /app
 COPY --from=publish /publish .
 RUN grep -a -c "Staging" MessageR.Server.Api.dll && echo "built as Staging" || echo "NOT Staging"
-ENTRYPOINT ["dotnet", "MessageR.Server.Api.dll"]
+ENTRYPOINT ["dotnet", "MsgnR.Server.Api.dll"]

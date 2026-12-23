@@ -21,4 +21,4 @@ RUN dotnet publish -c Release -o /publish
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /publish .
-ENTRYPOINT ["dotnet", "MessageR.Server.Auth.dll"]
+ENTRYPOINT ["dotnet", "MsgnR.Server.Auth.dll"]
