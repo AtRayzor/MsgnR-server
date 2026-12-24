@@ -41,6 +41,7 @@ jobs:
           source "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh"
           echo "${VERSION}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
       
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7
