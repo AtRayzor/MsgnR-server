@@ -6,17 +6,17 @@ BUILD_CONFIG="Staging"
 
 
 if [[ -z $PAT ]]; then
-  echo "The required PAT argument was not provided" > &2
+  echo "The required PAT argument was not provided" >&2
   exit 1;
 fi
 
 if [[ -z $DOCKERFILE ]]; then
-  echo "The required dockerfile argument was not provided" > &2
+  echo "The required dockerfile argument was not provided" >&2
   exit 1;
 fi
 
 if [[ -z $REPO_URI ]]; then
-  echo "The required image URI argument was not provided." > &2
+  echo "The required image URI argument was not provided." >&2
   exit 1
 fi
 
