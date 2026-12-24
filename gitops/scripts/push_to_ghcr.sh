@@ -33,7 +33,7 @@ fi
 REPO_URI="${REPO_URI,,}"
 IMAGE_URI="${REPO_URI}:${VERSION}"
 
-if docker manifest inspect "$REPO_URI" > /dev/null 2>&1; then
+if docker manifest inspect "$IMAGE_URI" > /dev/null 2>&1; then
   echo "An image alread exists for '${REPO_URI}'." >&2
   exit 0;
 fi
