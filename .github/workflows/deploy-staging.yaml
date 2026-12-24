@@ -92,6 +92,7 @@ jobs:
 
       - name: Build and Push Image
         working-directory: ${{ github.workspace }}/server/src/app
+        id: push
         env:
           PAT: "${{ secrets.GITOPS_PAT }}"
           DOCKERFILE: auth.dockerfile
