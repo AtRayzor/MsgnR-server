@@ -37,7 +37,7 @@ jobs:
           PAT: "${{ secrets.GITOPS_PAT }}"
           DOCKERFILE: api.dockerfile
           REPO_URI: ${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.API_IMAGE_NAME }}
-        run: echo "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh" >> $GITHUB_OUTPUT
+        run: echo "version=$(${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh)" >> $GITHUB_OUTPUT
           
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7
@@ -93,7 +93,11 @@ jobs:
           PAT: "${{ secrets.GITOPS_PAT }}"
           DOCKERFILE: auth.dockerfile
           REPO_URI: ${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.AUTH_IMAGE_NAME }}
+<<<<<<< HEAD
         run: echo "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh" >> $GITHUB_OUTPUT
+=======
+        run: echo "version=$(${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh)" >> $GITHUB_OUTPUT
+>>>>>>> 9454718 (ci: add correct manifest path)
 
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7
