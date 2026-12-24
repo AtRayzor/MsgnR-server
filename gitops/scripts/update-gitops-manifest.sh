@@ -16,8 +16,14 @@ fi
 
 
 if [[ -z ${VERSION:-} ]]; then
-  echo "The required version argument was not provided."
-  exit 1
+  git fetch origin --tags --force > /dev/null 2>&1
+  GITHUB_TAG="$(git tag --sort=-v:refname -l "v*" | head -n 1)"
+  VERSION="${GITHUB_TAG:1}"
+ 
+  if [[ -z ${VERSION:-} ]]; then
+    echo "The required version argument was not provided and it could not be loaded."
+    exit 1
+  fi
 fi
 
 echo "${VERSION}"
