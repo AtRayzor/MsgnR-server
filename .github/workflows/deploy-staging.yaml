@@ -39,6 +39,7 @@ jobs:
           REPO_URI: ${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.API_IMAGE_NAME }}
         run: | 
           source "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh"
+          echo "${VERSION}"
           echo "version=${VERSION}" >> GITHUB_OUTPUT
       
       - name: Checkout GitOps Manifest Repo
