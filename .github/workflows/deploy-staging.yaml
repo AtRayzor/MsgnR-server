@@ -40,7 +40,7 @@ jobs:
         run: | 
           source "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh"
           echo "${VERSION}"
-          echo "version=${VERSION}" >> GITHUB_OUTPUT
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
       
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7
@@ -98,7 +98,7 @@ jobs:
           REPO_URI: ${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.AUTH_IMAGE_NAME }}
         run: |
           source "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh"
-          echo "version=${VERSION}" >> GITHUB_OUTPUT 
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT 
 
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7
