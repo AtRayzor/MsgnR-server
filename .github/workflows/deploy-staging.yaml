@@ -32,11 +32,12 @@ jobs:
 
       - name: Build and Push Image
         working-directory: ${{ github.workspace }}/server/src/app
+        id: push
         env: 
           PAT: "${{ secrets.GITOPS_PAT }}"
           DOCKERFILE: api.dockerfile
           REPO_URI: ${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.API_IMAGE_NAME }}
-        run: "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh"
+        run: echo "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh" >> $GITHUB_OUTPUT
           
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7
@@ -49,9 +50,9 @@ jobs:
       - name: Update Distribution Manifest
         working-directory: "${{ github.workspace }}/gitops/staging/kube/api"
         env:
-          IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.API_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
+          IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.API_IMAGE_NAME }}:${{ steps.push.outputs.version }}"
           MANIFEST_PATH: "./api.yaml"
-          VERSION: ${{ steps.check.outputs.version }}
+          VERSION: ${{ steps.push.outputs.version }}
         run: "${GITHUB_WORKSPACE}/server/gitops/scripts/update-gitops-manifest.sh"
 
       - name:  Install Flux CD
@@ -62,7 +63,7 @@ jobs:
         env:
           OCI_URI: "${{ env.REGISTRY_BASE }}/${{ github.repository }}/manifests/${{ env.API_IMAGE_NAME }}"
           OCI_SHA: "${{ github.sha }}"
-          IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
+          IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ steps.push.outputs.version }}"
           REVISION: "${{ github.ref_name }}@sha1:${{ github.sha }}"
           MANIFESTS_DIR: "staging/kube/auth"
         run: "${{ github.workspace }}/server/gitops/scripts/push_oci_artifact.sh"
@@ -92,7 +93,7 @@ jobs:
           PAT: "${{ secrets.GITOPS_PAT }}"
           DOCKERFILE: auth.dockerfile
           REPO_URI: ${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.AUTH_IMAGE_NAME }}
-        run: "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh"
+        run: echo "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh" >> $GITHUB_OUTPUT
 
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7
@@ -108,9 +109,9 @@ jobs:
       - name: Update Distribution Manifest
         working-directory: "${{ github.workspace }}/gitops/staging/kube/auth"
         env:
-          IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.AUTH_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
+          IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.AUTH_IMAGE_NAME }}:${{ steps.push.outputs.version }}"
           MANIFEST_PATH: "./auth.yaml" 
-          VERSION: ${{ steps.check.outputs.version }} 
+          VERSION: ${{ steps.push.outputs.version }} 
         run: "${GITHUB_WORKSPACE}/server/gitops/scripts/update-gitops-manifest.sh"
 
       - name: Build or Update GitOps Manifest
