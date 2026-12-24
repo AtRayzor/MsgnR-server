@@ -23,8 +23,6 @@ fi
 git fetch origin --tags --force > /dev/null 2>&1
 GITHUB_TAG="$(git tag --sort=-v:refname -l "v*" | head -n 1)"
 export VERSION="${GITHUB_TAG:1}"
-echo "${VERSION}"
-
 
 if [[ -z $VERSION ]]; then
   exit 0
