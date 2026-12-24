@@ -5,17 +5,17 @@ set -euo pipefail
 BUILD_CONFIG="Staging"
 
 
-if [[ -z $PAT ]]; then
+if [[ -z ${PAT:-} ]]; then
   echo "The required PAT argument was not provided" >&2
   exit 1;
 fi
 
-if [[ -z $DOCKERFILE ]]; then
+if [[ -z ${DOCKERFILE:-} ]]; then
   echo "The required dockerfile argument was not provided" >&2
   exit 1;
 fi
 
-if [[ -z $REPO_URI ]]; then
+if [[ -z ${REPO_URI:-} ]]; then
   echo "The required image URI argument was not provided." >&2
   exit 1
 fi
@@ -24,7 +24,7 @@ git fetch origin --tags --force > /dev/null 2>&1
 GITHUB_TAG="$(git tag --sort=-v:refname -l "v*" | head -n 1)"
 export VERSION="${GITHUB_TAG:1}"
 
-if [[ -z $VERSION ]]; then
+if [[ -z ${VERSION:-} ]]; then
   return
 fi
 
@@ -36,6 +36,10 @@ if docker manifest inspect "$IMAGE_URI" > /dev/null 2>&1; then
   return
 fi
 
-docker build -f ${DOCKERFILE} --progress plain --build-arg BUILD_CONFIG="${BUILD_CONFIG}" -t ${IMAGE_URI} .
+docker build -f ${DOCKERFILE} \
+  --progress plain \
+  --build-arg BUILD_CONFIG="${BUILD_CONFIG}" \ 
+  -t ${IMAGE_URI} .
+
 echo $PAT | docker login ghcr.io -u AtRayzor --password-stdin
 docker push ${IMAGE_URI}
