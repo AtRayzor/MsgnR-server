@@ -99,9 +99,11 @@ jobs:
           DOCKERFILE: auth.dockerfile
           REPO_URI: ${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.AUTH_IMAGE_NAME }}
         run: |
-          source "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh"
+          source "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh" || 'true'
+          echo "version=${VERSION}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-
+          cat "$GITHUB_OUTPUT"
+ 
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7
         with:
