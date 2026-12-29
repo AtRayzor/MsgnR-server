@@ -55,7 +55,7 @@ export VERSION_WAS_UPDATED='true'
 
 if [[ ${SHOULD_PUSH} == 'true' ]]; then
   echo "${BUMP_VERSION}"
-  $release_branch="release/${BUMP_VERSION}"
+  release_branch="release/${BUMP_VERSION}"
   git switch -C "${release_branch}"
   git push origin "${release_branch}" --follow-tags
   
