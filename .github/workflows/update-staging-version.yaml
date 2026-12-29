@@ -18,6 +18,7 @@ jobs:
           path: "server"
           fetch-depth: 0
       - name: Update version info
+        working-directory: ${{ github.workspace }}/server
         id: bump
         env:
           CURRENT_BRANCH: "${{ github.ref_name }}"
@@ -27,6 +28,7 @@ jobs:
           source "${SCRIPTS_PATH}/update_version_info.sh"
           echo "was_updated=${VERSION_WAS_UPDATED}" >> $GITHUB_OUTPUT
       - name: Release version
+        working-directory: ${{ github.workspace }}/server
         env:
           SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
