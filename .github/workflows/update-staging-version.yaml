@@ -35,4 +35,5 @@ jobs:
           REPO: "${{ github.repository }}"
         run: 
           source "${SCRIPTS_PATH}/load_version.sh"
+          echo "${VERSION}"
           "${SCRIPTS_PATH}/update-release.sh"
