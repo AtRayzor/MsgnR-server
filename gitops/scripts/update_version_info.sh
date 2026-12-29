@@ -15,6 +15,7 @@ TARGET_BRANCH="${CURRENT_BRANCH:-}" || "$(git branch --show-current)"
 IS_TESTING="${TESTING:-false}"
 SHOULD_PUSH="$([[ ${IS_TESTING} == 'false' ]] &&  echo 'true' || echo 'false' )"
 
+echo "${TARGET_BRANCH}"
 if [[ ! "${TARGET_BRANCH}" =~ main|staging ]]; then
   echo "Version updates are only permitted on the 'main' or 'staging' branch."
   return 
