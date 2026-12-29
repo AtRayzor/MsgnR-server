@@ -20,6 +20,7 @@ jobs:
       - name: Update version info
         id: bump
         env:
+          CURRENT_BRANCH: "${{ github.ref_name }}"
           ROOT_DIR: "${{ github.workspace }}/server"
           SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
         run: |
@@ -29,6 +30,7 @@ jobs:
         env:
           SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+          REPO: "${{ github.repository_owner }}/${{ github.repository }}"
         run: 
           source "${SCRIPTS_PATH}/load_version.sh"
           "${SCRIPTS_PATH}/update-release.sh"
