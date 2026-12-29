@@ -13,10 +13,10 @@ fi
 echo "Creating release with tag '${TAG}'."
 gh release create "${TAG}" \
   --title "Release ${TAG}" \
-  --target "release/${VERSION}"
+  --target "release/${VERSION}" \
   --generate-notes
 gh release create "${TAG}" \
   --title "Release ${TAG}" \
-  --target "${TARGET_BRANCH}"
+  --target "${TARGET_BRANCH}" \
   --generate-notes
 echo "The release was updated to '${TAG}'."
