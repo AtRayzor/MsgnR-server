@@ -11,7 +11,7 @@ apply_version_tag() {
 ROOT_DIR='.'
 export VERSION_WAS_UPDATED='false'
 
-TARGET_BRANCH="${CURRENT_BRANCH}" || "$(git branch --show-current)"
+TARGET_BRANCH="${CURRENT_BRANCH:-}" || "$(git branch --show-current)"
 IS_TESTING="${TESTING:-false}"
 SHOULD_PUSH="$([[ ${IS_TESTING} == 'false' ]] &&  echo 'true' || echo 'false' )"
 
@@ -25,7 +25,8 @@ IFS=':' read -r TAG_NAME OBJECT_TYPE TAG_TIME <<< $GIT_TAG_ITEM
 
 CHANGES="$(git --no-pager  log --pretty='%s;%ct;%h' --date-order --branches ${TARGET_BRANCH} --after ${TAG_TIME:-'315532800'})"
 FEAT_OR_FIX_ITEMS="$(grep -E '^(feat|fix)(\(.*\))?:.*;.*$' <<< ${CHANGES} || echo '')"
-COMMIT_PREFIX="$([[ -n "$(grep -E '^feat.*$' <<< ${FEAT_OR_FIX_ITEMS} || echo '')" ]] && echo 'feat' || echo 'fix')"
+COMMIT_TYPE="$([[ -n "$(grep -E '^feat.*$' <<< ${FEAT_OR_FIX_ITEMS} || echo '')" ]] && echo 'feat' || echo 'fix')"
+COMMIT_PREFIX="release(${COMMIT_TYPE})"
 
 echo 
 
