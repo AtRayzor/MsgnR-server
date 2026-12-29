@@ -29,8 +29,6 @@ FEAT_OR_FIX_ITEMS="$(grep -E '^(feat|fix)(\(.*\))?:.*;.*$' <<< ${CHANGES} || ech
 COMMIT_TYPE="$([[ -n "$(grep -E '^feat.*$' <<< ${FEAT_OR_FIX_ITEMS} || echo '')" ]] && echo 'feat' || echo 'fix')"
 COMMIT_PREFIX="release(${COMMIT_TYPE})"
 
-echo 
-
 if [[ -z ${FEAT_OR_FIX_ITEMS} ]]; then
   return 
 fi
@@ -56,6 +54,7 @@ apply_version_tag "${VERSION_TAG}" "$(git rev-parse HEAD)"
 export VERSION_WAS_UPDATED='true'
 
 if [[ ${SHOULD_PUSH} == 'true' ]]; then
+  echo "${BUMP_VERSION}"
   $release_branch="release/${BUMP_VERSION}"
   git switch -C "${release_branch}"
   git push origin "${release_branch}" --follow-tags
