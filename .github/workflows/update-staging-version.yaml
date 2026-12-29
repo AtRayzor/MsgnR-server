@@ -31,7 +31,7 @@ jobs:
         working-directory: ./server
         env:
           SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
-          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+          GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
           REPO: "${{ github.repository_owner }}/${{ github.repository }}"
         run: 
           source "${SCRIPTS_PATH}/load_version.sh"
