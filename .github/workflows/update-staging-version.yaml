@@ -33,7 +33,7 @@ jobs:
           SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
           GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
           REPO: "${{ github.repository }}"
-        run: 
+        run: |
           source "${SCRIPTS_PATH}/load_version.sh"
           echo "${VERSION}"
           "${SCRIPTS_PATH}/update-release.sh"
