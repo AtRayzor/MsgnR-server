@@ -56,7 +56,7 @@ export VERSION_WAS_UPDATED='true'
 if [[ ${SHOULD_PUSH} == 'true' ]]; then
   echo "${BUMP_VERSION}"
   git switch ${TARGET_BRANCH}
-  git pull --rebase -X theirs
+  git pull origin --rebase -X theirs
   git push origin ${TARGET_BRANCH} --follow-tags
  
   release_branch="release/${BUMP_VERSION}"
