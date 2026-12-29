@@ -10,7 +10,8 @@ if [[ -z "${VERSION}" ]] || [[ "${TAG}" == "${RELEASE_TAG}" ]]; then
   exit 0
 fi
 
+echo "Creating release with tag '${TAG}'."
 gh release create "${TAG}" \
   --title "Release ${TAG}" \
   --generate-notes
-echo "The release was updated to ${TAG}."
+echo "The release was updated to '${TAG}'."
