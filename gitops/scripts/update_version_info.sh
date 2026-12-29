@@ -45,15 +45,17 @@ fi
 VERSION_TAG="v${BUMP_VERSION}"
 "${SCRIPTS_PATH}/write_change_log.sh" > "${ROOT_DIR}/CHANGELOG.md"
 
+if [[ "${IS_TESTING}" == 'false' ]]; then
+  git config user.name "github-actions[bot]"
+  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+fi
+
 git add "${ROOT_DIR}";git commit -m "${COMMIT_PREFIX}: release ${VERSION_TAG}"
 apply_version_tag "${VERSION_TAG}" "$(git rev-parse HEAD)"
 
 export VERSION_WAS_UPDATED='true'
 
 if [[ ${SHOULD_PUSH} == 'true' ]]; then
-  git config user.name "github-actions[bot]"
-  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-  
   $release_branch="release/${BUMP_VERSION}"
   git switch -C "${release_branch}"
   git push origin "${release_branch}" --follow-tags
