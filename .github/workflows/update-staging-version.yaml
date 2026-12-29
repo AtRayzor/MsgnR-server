@@ -25,3 +25,10 @@ jobs:
         run: |
           source "${SCRIPTS_PATH}/update_version_info.sh"
           echo "was_updated=${VERSION_WAS_UPDATED}" >> $GITHUB_OUTPUT
+      - name: Release version
+        env:
+          SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        run: 
+          source "${SCRIPTS_PATH}/load_version.sh"
+          "${SCRIPTS_PATH}/update-release.sh"
