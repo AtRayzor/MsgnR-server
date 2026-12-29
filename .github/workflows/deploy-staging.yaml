@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - staging
+  workflow_call:
 env:
   REGISTRY_BASE: ghcr.io
   OCI_IMAGE_NAME: msgnr-server
@@ -36,12 +37,12 @@ jobs:
         env: 
           PAT: "${{ secrets.GITOPS_PAT }}"
           DOCKERFILE: api.dockerfile
-          REPO_URI: ${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.API_IMAGE_NAME }}
-        run: | 
-          source "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh" || 'true'
-          echo "version=${VERSION}"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          cat "$GITHUB_OUTPUT"
+          REPO_URI: "${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.API_IMAGE_NAME }}"
+          SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
+        run: |
+          source "${SCRIPTS_PATH}/load_version.sh"
+          "${SCRIPTS_PATH}/push_to_ghcr.sh"
+          "version=${VERSION}" >> $GITHUB_OUTPUT
       
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7
@@ -57,21 +58,28 @@ jobs:
           IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.API_IMAGE_NAME }}:${{ steps.push.outputs.version }}"
           MANIFEST_PATH: "./api.yaml"
           VERSION: ${{ steps.push.outputs.version }}
-        run: "${GITHUB_WORKSPACE}/server/gitops/scripts/update-gitops-manifest.sh"
+          SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
+        run: "${SCRIPTS_PATH}/update-gitops-manifest.sh"
 
-      - name:  Install Flux CD
-        uses: fluxcd/flux2/action@main
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v5
+        with:
+          version: 'latest'
 
-      - name: Build or Update GitOps Manifest
+      - name: Update infrastructure
         working-directory: "${{ github.workspace }}/gitops"
         env:
-          OCI_URI: "${{ env.REGISTRY_BASE }}/${{ github.repository }}/manifests/${{ env.API_IMAGE_NAME }}"
-          OCI_SHA: "${{ github.sha }}"
-          IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ steps.push.outputs.version }}"
-          REVISION: "${{ github.ref_name }}@sha1:${{ github.sha }}"
-          MANIFESTS_DIR: "staging/kube/auth"
-        run: "${{ github.workspace }}/server/gitops/scripts/push_oci_artifact.sh"
-
+          IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.API_IMAGE_NAME }}:${{ steps.push.outputs.version }}"
+          KUBECONFIG: "${{ github.workspace }}/gitops/k3s.yaml"
+          MANIFESTS_PATH: "${{ github.workspace }}/gitops/staging/kube/api"
+          ENCODED_KUBECONFIG: "${{ secrets.KUBECONFIG }}"
+          SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
+        run: |
+          echo "${ENCODED_KUBECONFIG}" | base64 -d  > $KUBECONFIG
+          source "${SCRIPTS_PATH}/check_if_should_redeploy.sh"
+          "${SCRIPTS_PATH}/update-infrastructure.sh"
+          rm $KUBECONFIG
+          
   build-and-push-auth:
     runs-on: ubuntu-latest
     permissions:
@@ -97,13 +105,14 @@ jobs:
         env:
           PAT: "${{ secrets.GITOPS_PAT }}"
           DOCKERFILE: auth.dockerfile
-          REPO_URI: ${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.AUTH_IMAGE_NAME }}
+          REPO_URI: "${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.AUTH_IMAGE_NAME }}"
+          VERSION: "${{ steps.push.outputs.version }}"
+          SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
         run: |
-          source "${{ github.workspace }}/server/gitops/scripts/push_to_ghcr.sh" || 'true'
-          echo "version=${VERSION}"
-          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          cat "$GITHUB_OUTPUT"
- 
+          source "${SCRIPTS_PATH}/load_version.sh"
+          "${SCRIPTS_PATH}/push_to_ghcr.sh"
+          "version=${VERSION}" >> $GITHUB_OUTPUT
+
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7
         with:
@@ -112,76 +121,32 @@ jobs:
           token: ${{ secrets.GITOPS_PAT }}
           path: gitops
 
-      - name:  Install Flux CD
-        uses: fluxcd/flux2/action@main
-
       - name: Update Distribution Manifest
         working-directory: "${{ github.workspace }}/gitops/staging/kube/auth"
         env:
           IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.AUTH_IMAGE_NAME }}:${{ steps.push.outputs.version }}"
-          MANIFEST_PATH: "./auth.yaml" 
-          VERSION: ${{ steps.push.outputs.version }} 
-        run: "${GITHUB_WORKSPACE}/server/gitops/scripts/update-gitops-manifest.sh"
+          MANIFEST_PATH: "./auth.yaml"
+          VERSION: ${{ steps.push.outputs.version }}
+          SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
+        run: "${SCRIPTS_PATH}/update-gitops-manifest.sh"
 
-      - name: Build or Update GitOps Manifest
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v5
+        with:
+          version: 'latest'
+
+      - name: Update infrastructure
         working-directory: "${{ github.workspace }}/gitops"
         env:
-          OCI_URI: "${{ env.REGISTRY_BASE }}/${{ github.repository }}/manifests/${{ env.AUTH_IMAGE_NAME }}"
-          OCI_SHA: "${{ github.sha }}"
-          IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }}:${{ steps.check.outputs.version }}"
-          REVISION: "${{ github.ref_name }}@sha1:${{ github.sha }}"
-          MANIFESTS_DIR: "staging/kube/api"
-        
-        run: "${{ github.workspace }}/server/gitops/scripts/push_oci_artifact.sh"
-
-  cleanup-failed-build:
-    if: failure() || cancelled()
-    runs-on: ubuntu-latest
-    permissions: 
-      contents: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          ref: staging
+          KUBECONFIG: "${{ github.workspace }}/gitops/k3s.yaml"
+          MANIFESTS_PATH: "${{ github.workspace }}/gitops/staging/kube/auth"
+          ENCODED_KUBECONFIG: "${{ secrets.KUBECONFIG }}"
+          SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
+        run: |
+          echo "${ENCODED_KUBECONFIG}" | base64 -d  > "$KUBECONFIG"
+          source "${SCRIPTS_PATH}/check_if_should_redeploy.sh"
+          "${SCRIPTS_PATH}/update-infrastructure.sh"
+          rm "$KUBECONFIG"
           
-      - name: Check If API Tag Exists
-        id: check_api_image
-        run: |
-          REPO="${{ env.REGISTRY_BASE }}/${{ env.API_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"
-          IMAGE="ghcr.io/$REPO"
-          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Check If Auth Tag Exists
-        id: check_auth_image
-        run: |
-          REPO="${{ env.REGISTRY_BASE }}/${{ env.AUTH_IMAGE_NAME }}:${{ needs.get_version.outputs.version }}"
-          IMAGE="ghcr.io/$REPO"
-          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Remove API Tag
-        if: steps.check_api_image.outputs.exists == 'true'
-        uses: step-security/ghcr-cleanup-action@v1
-        with:
-          owner: ${{ github.repository_owner }}
-          repository: ${{ github.repository }}
-          token: '${{ github.token }}'
-          package: ${{ env.API_IMAGE_NAME }}
-          delete-tags: "${{ needs.get_version.outputs.version }}"
-        continue-on-error: true
-      - name: Remove Auth Tag
-        if: steps.check_auth_image.outputs.exists == 'true'
-        uses: step-security/ghcr-cleanup-action@v1
-        with:
-          owner: ${{ github.repository_owner }}
-          repository: ${{ github.repository }}
-          token: '${{ github.token }}'
-          package: ${{ env.AUTH_IMAGE_NAME }}
-          delete-tags: "${{ needs.get_version.outputs.version }}"
-      
+
+    

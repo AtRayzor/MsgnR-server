@@ -14,16 +14,9 @@ if [[ -z ${MANIFEST_PATH:-} ]]; then
   exit 1
 fi
 
-
 if [[ -z ${VERSION:-} ]]; then
-  git fetch origin --tags --force > /dev/null 2>&1
-  GITHUB_TAG="$(git tag --sort=-v:refname -l "v*" | head -n 1)"
-  VERSION="${GITHUB_TAG:1}"
- 
-  if [[ -z ${VERSION:-} ]]; then
-    echo "The required version argument was not provided and it could not be loaded."
-    exit 1
-  fi
+  echo "The required version argument was not provided and it could not be loaded."
+  exit 1
 fi
 
 echo "${VERSION}"
@@ -42,7 +35,7 @@ git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@https://github.com"
 git add .
 git commit -m "chore: bump image to ${VERSION}" \
-  || echo "No changes were made to the repository."
+  || (echo "No changes were made to the repository.";exit 0)
 git push
 
 
