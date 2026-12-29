@@ -42,7 +42,7 @@ jobs:
         run: |
           source "${SCRIPTS_PATH}/load_version.sh"
           "${SCRIPTS_PATH}/push_to_ghcr.sh"
-          "version=${VERSION}" >> $GITHUB_OUTPUT
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
       
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7
@@ -111,7 +111,7 @@ jobs:
         run: |
           source "${SCRIPTS_PATH}/load_version.sh"
           "${SCRIPTS_PATH}/push_to_ghcr.sh"
-          "version=${VERSION}" >> $GITHUB_OUTPUT
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
 
       - name: Checkout GitOps Manifest Repo
         uses: actions/checkout@v7

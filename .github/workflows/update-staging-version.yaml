@@ -22,4 +22,6 @@ jobs:
         env:
           ROOT_DIR: "${{ github.workspace }}/server"
           SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
-        run: "${SCRIPTS_PATH}/update_version_info.sh"
+        run: |
+          source "${SCRIPTS_PATH}/update_version_info.sh"
+          echo "${VERSION_WAS_UPDATED}" >> $GITHUB_OUTPUT
