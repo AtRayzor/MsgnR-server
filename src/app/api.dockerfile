@@ -18,10 +18,11 @@ RUN dotnet restore
 
 FROM restore AS build
 ARG BUILD_CONFIG
+ARG VERSION
 WORKDIR /workspace
 COPY --exclude=src/*.Auth src/ src/
 COPY tools/ tools/
-RUN dotnet build MsgnR.Server.slnx -c ${BUILD_CONFIG} -o /build 
+RUN dotnet build MsgnR.Server.slnx -c ${BUILD_CONFIG} -p:Version=${VERSION} -o /build 
 
 FROM build AS publish 
 ARG BUILD_CONFIG

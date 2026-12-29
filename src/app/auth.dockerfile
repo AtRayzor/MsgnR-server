@@ -1,3 +1,5 @@
+ARG BUILD_CONFIG
+
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 WORKDIR /app
 EXPOSE 80
@@ -11,12 +13,15 @@ RUN dotnet sln add src/**/*.csproj --include-references false
 RUN dotnet restore
 
 FROM restore AS build
+ARG BUILD_CONFIG
+ARG VERSION
 WORKDIR /workspace
 COPY --parents src/*.Auth/ ./
-RUN dotnet build -c Release -o /build 
+RUN dotnet build -c ${BUILD_CONFIG} -p:Version=${VERSION} -o /build 
 
 FROM build AS publish 
-RUN dotnet publish -c Release -o /publish 
+ARG BUILD_CONFIG
+RUN dotnet publish -c ${BUILD_CONFIG} -o /publish 
 
 FROM base AS final
 WORKDIR /app
