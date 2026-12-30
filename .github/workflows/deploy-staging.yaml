@@ -23,6 +23,8 @@ jobs:
         with:
           ref: staging
           path: server
+          fetch-depth: 0
+          fetch-tags: 'true'
 
       - name: Docker Login
         uses: docker/login-action@v4
@@ -32,7 +34,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and Push Image
-        working-directory: ${{ github.workspace }}/server/src/app
+        working-directory: ./server/src/app
         id: push
         env: 
           PAT: "${{ secrets.GITOPS_PAT }}"
@@ -49,8 +51,9 @@ jobs:
         with:
           ref: main
           repository: AtRayzor/MsgnR-gitops
-          token: ${{ secrets.GITOPS_PAT }}
+          token: '${{ secrets.ACTIONS_PAT }}'
           path: gitops
+          fetch-depth: 0
 
       - name: Update Distribution Manifest
         working-directory: "${{ github.workspace }}/gitops/staging/kube/api"
@@ -74,6 +77,9 @@ jobs:
           MANIFESTS_PATH: "${{ github.workspace }}/gitops/staging/kube/api"
           ENCODED_KUBECONFIG: "${{ secrets.KUBECONFIG }}"
           SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
+          NAMESPACE: "msgnr-stg"
+          DEPLOYMENT: api
+          VERSION: "${{ steps.push.outputs.version }}"
         run: |
           echo "${ENCODED_KUBECONFIG}" | base64 -d  > $KUBECONFIG
           source "${SCRIPTS_PATH}/check_if_should_redeploy.sh"
@@ -91,6 +97,9 @@ jobs:
         with:
           ref: staging
           path: server
+          token: '${{ github.token }}'
+          fetch-tags: 'true'
+          fetch-depth: 0
 
       - name: Docker Login
         uses: docker/login-action@v4
@@ -108,6 +117,7 @@ jobs:
           REPO_URI: "${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.AUTH_IMAGE_NAME }}"
           VERSION: "${{ steps.push.outputs.version }}"
           SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
+          BUILD_CONFIG: Release
         run: |
           source "${SCRIPTS_PATH}/load_version.sh"
           "${SCRIPTS_PATH}/push_to_ghcr.sh"
@@ -118,8 +128,8 @@ jobs:
         with:
           ref: main
           repository: AtRayzor/MsgnR-gitops
-          token: ${{ secrets.GITOPS_PAT }}
           path: gitops
+          token: '${{ secrets.ACTIONS_PAT }}'
 
       - name: Update Distribution Manifest
         working-directory: "${{ github.workspace }}/gitops/staging/kube/auth"
@@ -138,10 +148,14 @@ jobs:
       - name: Update infrastructure
         working-directory: "${{ github.workspace }}/gitops"
         env:
+          IMAGE_URI: "${{ env.REGISTRY_BASE }}/${{ github.actor }}/${{ env.AUTH_IMAGE_NAME }}:${{ steps.push.outputs.version }}"
           KUBECONFIG: "${{ github.workspace }}/gitops/k3s.yaml"
           MANIFESTS_PATH: "${{ github.workspace }}/gitops/staging/kube/auth"
           ENCODED_KUBECONFIG: "${{ secrets.KUBECONFIG }}"
           SCRIPTS_PATH: "${{ github.workspace }}/server/gitops/scripts"
+          NAMESPACE: msgnr-stg
+          DEPLOYMENT: auth
+          VERSION: "${{ steps.push.outputs.version }}"
         run: |
           echo "${ENCODED_KUBECONFIG}" | base64 -d  > "$KUBECONFIG"
           source "${SCRIPTS_PATH}/check_if_should_redeploy.sh"
