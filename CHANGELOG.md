@@ -47,6 +47,7 @@
 - fix typo in sln name. (c372e1c)
 
 ### Other Changes
+- update release to match the current version tag (3ff9dde)
 - update release to match the current version tag (ac93d14)
 - update release to match the current version tag (3cad5b6)
 - update release to match the current version tag (3a5f3c7)
