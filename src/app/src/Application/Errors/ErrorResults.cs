@@ -11,5 +11,5 @@ internal static class ErrorResults
         + "This may happen when since the C# compiler does not ensure true exhaustive "
         + "type checkings in all cases.";
 
-    public static ErrorResponse ShouldNeverBeExecuted() => new(ShouldNeverBeExecutedMessage);
+    public static ErrorResponse ShouldNeverBeExecuted() => new ErrorResponse.Standard(ShouldNeverBeExecutedMessage);
 }

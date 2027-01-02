@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Validation;
 using MsgnR.Server.Services.Result;
 using AspNetCoreProblemDetails = Microsoft.AspNetCore.Mvc.ProblemDetails;
 
@@ -18,12 +19,24 @@ public static class ErrorMapper
 
     public static ExtendedProblemDetails MapToProblemDetails(ErrorResponse errorResponse)
     {
-        return new ExtendedProblemDetails
+
+
+
+        return errorResponse switch
         {
-            Status = errorResponse.StatusCode,
-            Detail = errorResponse.PublicMessage,
-            FieldErrors = errorResponse.FieldErrors,
-            Tags = errorResponse.Tags,
+            ErrorResponse.ValidationError validationError =>
+                new ExtendedProblemDetails
+                {
+                    Status = validationError.StatusCode,
+                    Detail = errorResponse.PublicMessage,
+                    FieldErrors = validationError.FieldErrors,
+                    Tags = validationError.Tags,
+                },
+            _=> new ExtendedProblemDetails
+            {
+                Status = errorResponse.StatusCode,
+                Detail = errorResponse.PublicMessage,
+            },
         };
     }
 }

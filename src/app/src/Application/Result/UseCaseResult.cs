@@ -57,7 +57,7 @@ public static class UseCaseResult
     /// <param name="message">The error message.</param>
     /// <returns>A failed use case result.</returns>
     public static UseCaseResult<T> Failure<T>(string message) =>
-        Failure<T>(new ErrorResponse(message));
+        Failure<T>(new ErrorResponse.Standard(message));
 
     /// <summary>
     /// Creates a failed use case result with an error message and status code.
@@ -67,7 +67,7 @@ public static class UseCaseResult
     /// <param name="statusCode">The HTTP status code.</param>
     /// <returns>A failed use case result.</returns>
     public static UseCaseResult<T> Failure<T>(string message, int statusCode) =>
-        Failure<T>(new ErrorResponse(message, StatusCode: statusCode), statusCode);
+        Failure<T>(new ErrorResponse.Standard(message, StatusCode: statusCode), statusCode);
 
     /// <summary>
     /// Creates a failed use case result with internal and public error messages.
@@ -77,7 +77,7 @@ public static class UseCaseResult
     /// <param name="publicMessage">The user-facing error message.</param>
     /// <returns>A failed use case result.</returns>
     public static UseCaseResult<T> Failure<T>(string message, string publicMessage) =>
-        Failure<T>(new ErrorResponse(message, publicMessage));
+        Failure<T>(new ErrorResponse.Standard(message, publicMessage));
 
     /// <summary>
     /// Creates a failed use case result with internal and public error messages, and a status code.
@@ -91,44 +91,11 @@ public static class UseCaseResult
         string message,
         string publicMessage,
         int statusCode
-    ) => Failure<T>(new ErrorResponse(message, publicMessage, StatusCode: statusCode), statusCode);
+    ) => Failure<T>(new ErrorResponse.Standard(message, publicMessage, StatusCode: statusCode), statusCode);
 
-    /// <summary>
-    /// Creates a failed use case result with internal and public error messages, and metadata tags.
-    /// </summary>
-    /// <typeparam name="T">The type of the DTO.</typeparam>
-    /// <param name="message">The internal error message.</param>
-    /// <param name="publicMessage">The user-facing error message.</param>
-    /// <param name="tags">Additional metadata tags.</param>
-    /// <returns>A failed use case result.</returns>
-    public static UseCaseResult<T> Failure<T>(
-        string message,
-        string publicMessage,
-        Dictionary<string, string> tags
-    ) => Failure<T>(new ErrorResponse(message, publicMessage, Tags: tags));
-
-    /// <summary>
-    /// Creates a failed use case result with internal and public error messages, status code, and metadata tags.
-    /// </summary>
-    /// <typeparam name="T">The type of the DTO.</typeparam>
-    /// <param name="message">The internal error message.</param>
-    /// <param name="publicMessage">The user-facing error message.</param>
-    /// <param name="statusCode">The HTTP status code.</param>
-    /// <param name="tags">Additional metadata tags.</param>
-    /// <returns>A failed use case result.</returns>
-    public static UseCaseResult<T> Failure<T>(
-        string message,
-        string publicMessage,
-        int statusCode,
-        Dictionary<string, string> tags
-    ) =>
-        Failure<T>(
-            new ErrorResponse(message, publicMessage, StatusCode: statusCode, Tags: tags),
-            statusCode
-        );
-
+    
     public static UseCaseResult<T> Failure<T>(Exception exception) =>
-        Failure<T>(new ErrorResponse(Message: exception.Message, StatusCode: 500));
+        (FailureResult)exception;
 }
 
 /// <summary>
@@ -142,7 +109,7 @@ public readonly struct UseCaseResult<T> : IUnion, IUseCaseResult<T>
     private readonly SuccessResult<T> _successResult;
 
     private readonly FailureResult _failureResult = new(
-        new ErrorResponse("The use case result was never assigned a value.")
+        new ErrorResponse.Standard("The use case result was never assigned a value.")
     );
 
     public object Value =>
@@ -225,9 +192,6 @@ public readonly record struct FailureResult(ErrorResponse Error)
 
     public static implicit operator FailureResult(Exception exception) =>
         new(
-            new ErrorResponse(
-                Message: $"{exception.Message}\n{string.Join('\n', exception.StackTrace)}",
-                StatusCode: 500
-            )
+            new ErrorResponse.RuntimeError(exception)
         );
 }

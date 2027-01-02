@@ -30,16 +30,30 @@ public partial class UseCaseResultLoggingBehavior<TRequest, TResponse>(
             );
         }
 
+        var json = JsonSerializer.Serialize(message);
+
         if (result is FailureResult failureResult)
         {
-            var json = JsonSerializer.Serialize(message);
-            LogError(
-                logger,
-                modelName,
-                json,
-                failureResult.Error.Message,
-                failureResult.Error.StatusCode
-            );
+            switch (failureResult.Error)
+            {
+                case ErrorResponse.RuntimeError(var exception):
+                {
+                    LogRuntimeError(logger, modelName, json, exception);
+                }
+                    break;
+                default:
+                {
+                    LogError(
+                        logger,
+                        modelName,
+                        json,
+                        failureResult.Error.Message,
+                        failureResult.Error.StatusCode
+                    );
+                }
+                    break;
+            }
+
             return returned;
         }
 
@@ -48,13 +62,17 @@ public partial class UseCaseResultLoggingBehavior<TRequest, TResponse>(
         return returned;
     }
 
-    [LoggerMessage(LogLevel.Information, message: "Handling request with model of type {model}")]
+    [LoggerMessage(
+        LogLevel.Information,
+        message: "Handling request with model of type {model}"
+    )]
     private static partial void LogRequest(ILogger logger, string model);
 
     [LoggerMessage(
         LogLevel.Error,
-        message: "An error occured while trying to handle a request for the model '{model}' with payload {json}."
-            + "\nError: {error}\nStatusCode: {statusCode}"
+        message:
+        "An error occured while trying to handle a request for the model '{model}' with payload {json}."
+        + "\nError: {error}\nStatusCode: {statusCode}"
     )]
     private static partial void LogError(
         ILogger logger,
@@ -62,6 +80,18 @@ public partial class UseCaseResultLoggingBehavior<TRequest, TResponse>(
         string json,
         string error,
         int statusCode
+    );
+
+    [LoggerMessage(
+        LogLevel.Error,
+        message:
+        "A runtime exception was thrown while trying to handle a request for the model '{model}' with payload {json}."
+    )]
+    private static partial void LogRuntimeError(
+        ILogger logger,
+        string model,
+        string json,
+        Exception exception
     );
 
     [LoggerMessage(

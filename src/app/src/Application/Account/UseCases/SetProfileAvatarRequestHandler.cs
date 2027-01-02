@@ -21,9 +21,7 @@ public class SetProfileAvatarRequestHandler(
     {
         if (await accountRepository.GetAsync(request.AccountId) is not { } account)
         {
-            return UseCaseResult.Failure<Unit>(
-                new ErrorResponse("The requested account was not found.", StatusCode: 404)
-            );
+            return UseCaseResult.Failure<Unit>("The requested account was not found.", statusCode: 404);
         }
         var key = $"avatar/{account.ResourceId.ToBase64()}";
 
