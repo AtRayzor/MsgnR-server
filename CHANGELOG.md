@@ -31,6 +31,10 @@
 - implement client side auth functionality (a7ffca3)
 
 ### Bug Fixes
+- allow group fallback color to be null for pair chats (e44932e)
+- log runtime error thrown during conversation creation (f73df25)
+- print complete runtime error messages (40e350b)
+- import async execution methods from EFCore namespace (e3d05bd)
 - regenerate migrations after failure in staging env (60f5ce3)
 - prevent unnecessary crashes (d132a39)
 - insure timely message delivery (022f404)
@@ -48,6 +52,8 @@
 - fix typo in sln name. (c372e1c)
 
 ### Other Changes
+- remove whitespace from stderr redirect (546018e)
+- ensure all manifests are reloaded (160b606)
 - ensure tags are fetched from remote (c586bb8)
 - add new release if none is found matching current version tag (3a3300e)
 - deploy releases to cluster (842e282)
