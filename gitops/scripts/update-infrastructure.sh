@@ -6,10 +6,5 @@ if [[ "${SHOULD_REDEPLOY}" == 'false' ]]; then
   exit 0
 fi
 
-for manifest in ${MANIFESTS_PATH}/*.yaml; do
-  kubectl delete -f "${manifest}" 2 >&1 || 'true' 
-done 
-
-for manifest in ${MANIFESTS_PATH}/*.yaml; do
-  kubectl apply -f "${manifest}" 2 >&1 || 'true'
-done 
+kubectl delete -Rf "${MANIFESTS_PATH}" 2 >&1 || 'true' 
+kubectl apply -Rf "${MANIFESTS_PATH}" 2 >&1 || 'true' 
