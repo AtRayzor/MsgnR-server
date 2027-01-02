@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MsgnR.Server.Infrastructure.Migrations
 {
     [DbContext(typeof(MessageRDbContext))]
-    [Migration("20261224181103_Initial")]
+    [Migration("20270102003912_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
