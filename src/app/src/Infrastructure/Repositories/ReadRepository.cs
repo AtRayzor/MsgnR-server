@@ -1,5 +1,5 @@
-using System.Data.Entity;
 using System.Runtime.CompilerServices;
+using Microsoft.EntityFrameworkCore;
 using MsgnR.Server.Core.PersistenceModels;
 using MsgnR.Server.Domain;
 using MsgnR.Server.Domain.Abstractions;
