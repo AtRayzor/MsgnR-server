@@ -13,26 +13,22 @@ public sealed class ConversationRoot : AggregateRoot<ConversationId>
 {
     private ConversationRoot(
         ConversationId id,
-        GroupId groupId,
-        GroupName? groupName,
-        ImmutableArray<GroupMemberId> groupMemberIds,
         AccountResourceId ownerResourceId,
         SyncTimeStamps syncTimeStamps
     )
         : base(id)
     {
-        Group = new Group(groupId, groupMemberIds, groupName);
+        
         OwnerResourceId = ownerResourceId;
         SyncTimeStamps = syncTimeStamps;
     }
 
-    public Group Group { get; private set; }
+    public Group Group { get; private set; } = null!;
     public AccountResourceId OwnerResourceId { get; }
     public AppInstallationClientId[] InstallationIds { get; private set; } = [];
 
     public ConversationMessageId[] MessageIds { get; private init; } = [];
 
-    public FallbackColor FallbackColor { get; private init; }
 
     public ConversationType Type =>
         Group switch
@@ -59,11 +55,11 @@ public sealed class ConversationRoot : AggregateRoot<ConversationId>
         IEnumerable<ConversationMessageId>? messageIds = null,
         IEnumerable<AppInstallationClientId>? installationIds = null
     ) =>
-        new(id, groupId, groupName, [.. groupMemberIds ?? []], ownerResourceId, syncTimeStamps)
+        new(id, ownerResourceId, syncTimeStamps)
         {
             InstallationIds = [.. installationIds ?? []],
             MessageIds = [.. messageIds ?? []],
-            FallbackColor = fallbackColor,
+            Group = new Group(groupId, [.. groupMemberIds ?? []], groupName, FallbackColor: fallbackColor),
         };
 
     public static ConversationRoot New(

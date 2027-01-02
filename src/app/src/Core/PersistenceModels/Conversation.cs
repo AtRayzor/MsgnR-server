@@ -10,7 +10,7 @@ public class Conversation
     public virtual ICollection<AccountConversation> Memberships { get; set; } = [];
     public virtual Image? DisplayPhoto { get; set; }
 
-    public string FallbackColor { get; set; } = null!;
+    public string? FallbackColor { get; set; }
 
     public Guid GroupId { get; set; }
     public string? GroupName { get; set; }

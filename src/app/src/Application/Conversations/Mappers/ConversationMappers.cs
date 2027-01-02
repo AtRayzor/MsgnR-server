@@ -14,6 +14,7 @@ public static class ConversationDetailsMappers
                 OwnerId: readModel.OwnerId,
                 GroupId: readModel.GroupId,
                 GroupName: readModel.GroupName,
+                GroupFallbackColor: readModel.FallbackColor,
                 MemberIds: [.. readModel.MemberIds],
                 MessageCount: readModel.MessageIds.Length
             );

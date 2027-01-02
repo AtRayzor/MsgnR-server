@@ -51,6 +51,7 @@ public static class ConversationMappers
                 GroupId: dto.GroupId.ToBase64(),
                 OwnerId: dto.OwnerId.ToBase64(),
                 GroupName: dto.GroupName.Value,
+                GroupFallbackColor: dto.GroupFallbackColor?.Value,
                 GroupMemberIds: dto.MemberIds.ToBase64(),
                 MessageCount: dto.MessageCount
             );

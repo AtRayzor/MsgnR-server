@@ -5,6 +5,7 @@ public sealed record ConversationQueryResponse(
     string GroupId,
     string OwnerId,
     string? GroupName,
+    string? GroupFallbackColor,
     IEnumerable<string> GroupMemberIds,
     int MessageCount
 );

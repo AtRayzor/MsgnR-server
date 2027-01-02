@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using MsgnR.Server.Core.Values;
 using MsgnR.Server.Domain.Abstractions;
 using MsgnR.Server.Domain.Accounts;
 
@@ -8,5 +9,6 @@ public record Group(
     GroupId Id,
     ImmutableArray<GroupMemberId> MemberIds,
     GroupName? Name = null,
-    GroupDisplayImage? DisplayPhoto = null
+    GroupDisplayImage? DisplayPhoto = null,
+    FallbackColor? FallbackColor = null
 ) : IEntity<GroupId>;

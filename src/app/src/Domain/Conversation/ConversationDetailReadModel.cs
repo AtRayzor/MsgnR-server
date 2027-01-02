@@ -8,7 +8,7 @@ public sealed record ConversationDetailReadModel(
     ConversationOwnerId OwnerId,
     GroupId GroupId,
     GroupName GroupName,
-    FallbackColor FallbackColor,
+    FallbackColor? FallbackColor,
     GroupMemberId[] MemberIds,
     ConversationMessageId[] MessageIds
 ) : BulkQueryReadModel, IBulkQueryReadModel<ConversationId>;

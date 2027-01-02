@@ -25,7 +25,7 @@ namespace MsgnR.Server.Infrastructure.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    FallbackColor = table.Column<string>(type: "character varying(9)", maxLength: 9, nullable: false),
+                    FallbackColor = table.Column<string>(type: "character varying(9)", maxLength: 9, nullable: true),
                     GroupId = table.Column<Guid>(type: "uuid", nullable: false),
                     GroupName = table.Column<string>(type: "text", nullable: true),
                     ClientId = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: true),

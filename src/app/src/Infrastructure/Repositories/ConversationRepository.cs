@@ -36,6 +36,7 @@ public class ConversationRepository(MessageRDbContext dbContext) : IConversation
             ResourceCreatedAt = aggregateRoot.SyncTimeStamps.CreatedAt,
             ResourceUpdatedAt = aggregateRoot.SyncTimeStamps.UpdatedAt,
             ResourceDeletedAt = aggregateRoot.SyncTimeStamps.SoftDeletedAt,
+            FallbackColor = aggregateRoot.Group.FallbackColor?.Value,
         };
 
         await dbContext.Conversations.AddOrUpdateAsync(entity, opt =>

@@ -54,7 +54,7 @@ public class ConversationDetailsQuerySpec
                 .Single(),
             GroupId: GroupId.Create(e.GroupId),
             GroupName: GroupName.CreateValueOrNull(e.GroupName),
-            FallbackColor: FallbackColor.CreateValue(e.FallbackColor),
+            FallbackColor: FallbackColor.CreateValueOrNull(e.FallbackColor),
             MemberIds: e.MemberAccounts.AsQueryable()
                 .Select(ma => GroupMemberId.Create(ma.PublicId))
                 .ToArray(),
