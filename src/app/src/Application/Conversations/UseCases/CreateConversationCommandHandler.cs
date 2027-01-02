@@ -49,12 +49,9 @@ internal sealed class CreateConversationCommandHandler(
         {
             return UseCaseResult.Failure<CreateConversationResponseDto>(e.Message, e.StatusCode);
         }
-        catch (Exception)
+        catch (Exception exc)
         {
-            return UseCaseResult.Failure<CreateConversationResponseDto>(
-                "The requested conversation was not created.",
-                500
-            );
+            return exc;
         }
 
         return UseCaseResult.Success(
