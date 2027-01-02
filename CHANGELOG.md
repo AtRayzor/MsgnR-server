@@ -1,4 +1,4 @@
-## Release (2026-12-30)
+## Release (2027-01-02)
 
 ### Features
 - regenerate missing migrations lost during refactor (78d2920)
@@ -31,6 +31,7 @@
 - implement client side auth functionality (a7ffca3)
 
 ### Bug Fixes
+- regenerate migrations after failure in staging env (60f5ce3)
 - prevent unnecessary crashes (d132a39)
 - insure timely message delivery (022f404)
 - register missing service (c4c9e77)
@@ -47,6 +48,10 @@
 - fix typo in sln name. (c372e1c)
 
 ### Other Changes
+- ensure tags are fetched from remote (c586bb8)
+- add new release if none is found matching current version tag (3a3300e)
+- deploy releases to cluster (842e282)
+- update release to match the current version tag (87cfe0e)
 - update release to match the current version tag (3ff9dde)
 - update release to match the current version tag (ac93d14)
 - update release to match the current version tag (3cad5b6)
