@@ -48,6 +48,7 @@
 - fix typo in sln name. (c372e1c)
 
 ### Other Changes
+- add new release if none is found matching current version tag (3a3300e)
 - deploy releases to cluster (842e282)
 - update release to match the current version tag (87cfe0e)
 - update release to match the current version tag (3ff9dde)
